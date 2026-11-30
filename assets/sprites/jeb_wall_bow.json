@@ -1,0 +1,11 @@
+{
+  "frames": 5,
+  "frame_w": 189,
+  "frame_h": 253,
+  "ms_per_frame": 200,
+  "loop": false,
+  "align": "feet",
+  "anchor_x": 95,
+  "anchor_y": 250,
+  "source": "jebusite_archer.png"
+}

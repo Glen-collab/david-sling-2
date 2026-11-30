@@ -1,0 +1,21 @@
+{
+  "frames": 8,
+  "frame_w": 151,
+  "frame_h": 356,
+  "ms_per_frame": 62,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 69,
+  "anchor_y": 354,
+  "source": "jeb_spear_attention.mp4",
+  "video_frames": [
+    1,
+    3,
+    4,
+    5,
+    7,
+    9,
+    10,
+    11
+  ]
+}

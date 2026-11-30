@@ -1,0 +1,11 @@
+{
+  "frames": 8,
+  "frame_w": 331,
+  "frame_h": 245,
+  "ms_per_frame": 140,
+  "loop": false,
+  "align": "feet",
+  "anchor_x": 181,
+  "anchor_y": 242,
+  "source": "jeb_sling_throw_sheet.png"
+}

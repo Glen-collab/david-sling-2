@@ -64,10 +64,18 @@ const JR = {
     //  the gate David hits the up arrow and it goes to the cut scene") the gate of the stronghold: his fortress wall up
     //  close; slingers on its wall-walk (waist-up over the cornice at COVER), spearmen in front of it; GATE: its doors'
     //  columns, where Up goes in
-    CITADEL: { SPEAR: [[17, 4], [32, 4]], SLINGERS: [12, 24, 36], COVER: 152, GATE: [46, 56] },
-    SLING_HP: 2, SLING_K: 0.9, SLING_Y: 14, DOWN: 92,   // (DOWN: px they sink behind cover between shots)
+    //  (Glen 11-30: "hiding behind the castle top of the wall so we don't see their legs and they just hurl rocks and
+    //  spears and bows and arrows down ... instead of having them run away lets just have them fade out when hit")
+    //  WALL: [column, kind] on the wall-walk: "sling", "arch", "wspear" (his three clips); GROUND: his spearman at
+    //  attention, who throws ("This standing at attention one can go on the ground")
+    CITADEL: { GROUND: [17, 31], WALL: [[12, "sling"], [22.1, "arch"], [28.3, "wspear"], [38.5, "sling"], [43.6, "arch"]],   // (at his crenels)
+      COVER: 122, MERLON: 150, GATE: [46, 56] },   // (COVER: their belts; MERLON: the wall-walk, the battlements drawn back over them down to it)
+    SLING_HP: 2, DOWN: 190,   // (DOWN: px they sink behind cover between shots: all of him out of sight)
+    JEB_K: 1.0, WAIST: 112,   // (his clips' size (David's is 1); WAIST: sheet px from his feet up to his belt, under the cover line)
+    GSPEAR_HP: 3, G_NEAR: 11, G_WAIT: [1.4, 2.4], G_RISE: 1.5,   // (the ground spearman: tiles: he throws when you're this near; s between; s to throw)
+    FADE: 0.8,                 // (s: hit for the last time, he fades where he stands)
     HIDE: [1.6, 2.6], RISE: 1.1, NEAR: 15,   // (s down behind cover between shots; s up drawing/whirling (hit him then); tiles: in range)
-    SHOT: { ARROW: 620, STONE: 520, GRAV_A: 420, GRAV_S: 700, BLOCK: 46 },
+    SHOT: { ARROW: 620, STONE: 520, SPEAR: 540, GRAV_A: 420, GRAV_S: 700, GRAV_P: 360, BLOCK: 46 },
   },
 };
 const jr = { found: {}, stand: null, fade: 0, falls: 0, shown: null, ended: false, film: false, water: null, cp: null, top: null, mid: null, jeb: [],
@@ -203,18 +211,17 @@ function jrZionFoes(c) {
   const X = k => (c + k) * T, Z = JR.ZION, C = Z.CITADEL, cc = roomById("citadel").c0, XC = k => (cc + k) * T;
   region.beasts = region.beasts.filter(b => !((b.room === "zion" || b.room === "citadel") && b.kind === "phil"));
   region.philTold = region.philFled = true;   // (not the Philistines' words)
-  const spear = (rm, col, range) => beast("phil", rm, col, { y: GR * T, hy: GR * T, range: range * T, state: "wait", hp: Z.SPEAR_HP, alpha: 1, k: Z.SPEAR_K,
-    sk: { wait: "gath_guard_walk", charge: "gath_guard_lunge", run: "gath_guard_walk", drop: "gath_guard_waveoff", flee: "gath_guard_walk", noGear: true,
-          tell: "Jebusite spearmen! Three stones (or one charged, or the sword) and he runs." } });
+  // (Glen 11-30) his spearman at attention, on the ground: he throws his spear when you come near
+  const spear = (rm, x) => jr.foes.push({ room: rm, kind: "gspear", x, y: GR * T, hp: Z.GSPEAR_HP, st: "hide", t: 0, wait: 0.6, flash: 0, gone: 0 });
   jr.foes = []; jr.shots = []; jr.battle = false; jr.battleOn = false; jr.won = jrHas("jr_end"); jr.inGate = false;
   if (jr.won) return;
   if (!jrHas("jr_street")) {   // the street: spearmen, archers over the roofs
-    for (const [k, range] of Z.SPEAR) spear("zion", c + k, range);
+    for (const [k] of Z.SPEAR) spear("zion", X(k));
     for (const k of Z.ARCHERS) jr.foes.push({ room: "zion", kind: "arch", x: X(k) + T / 2, y: FOOT - KIT.t_house.h + 14, hp: Z.ARCH_HP, st: "hide", t: Math.random(), flash: 0, gone: 0 });
   }
-  // the gate: spearmen in front of the wall, slingers on it
-  for (const [k, range] of C.SPEAR) spear("citadel", cc + k, range);
-  for (const k of C.SLINGERS) jr.foes.push({ room: "citadel", kind: "sling", x: XC(k), y: C.COVER, hp: Z.SLING_HP, st: "hide", t: Math.random() * 1.5, flash: 0, gone: 0 });
+  // the gate: spearmen in front of the wall; slingers, archers and spear throwers behind its top
+  for (const k of C.GROUND) spear("citadel", XC(k));
+  for (const [k, kind] of C.WALL) jr.foes.push({ room: "citadel", kind, x: XC(k), y: C.COVER, hp: kind === "arch" ? Z.ARCH_HP : Z.SLING_HP, st: "hide", t: Math.random() * 1.5, flash: 0, gone: 0 });
 }
 // a stone of the bridge: there to stand on (seen: the sand has shown it)
 function jrStone(c, seen = false) {
@@ -241,7 +248,7 @@ function jrUpdate(dt, r) {
   //  starts again (it only started coming up out of the watercourse, so the archers stayed down and it couldn't be won)
   if (r.id === "zion" && !jrHas("jr_street") && !jr.won && !jr.battleOn && !jr.battle && !region.trans && free && !hb.cine && !region.script.length) jrZionBattle();
   if (r.id === "citadel" && !jr.won && !jr.battle && !region.trans && free) { jr.battle = jr.battleOn = true;
-    hbTell("citadel", "Slingers on the wall! Your shield (G) toward them; hit them as they rise. Then the gate."); }
+    hbTell("citadel", "Jebusites on the wall, and spearmen at the gate! Your shield (G) toward them; hit the ones on the wall as they rise."); }
   if ((r.id === "zion" || r.id === "citadel") && !jr.won) jrBattle(dt, d);
   // the gate, once they've all run: Up at it, and in (5:7)
   if (r.id === "citadel" && jr.won && !jrHas("jr_end") && !jr.inGate && free && d.onGround) {
@@ -424,20 +431,22 @@ function jrBattle(dt, d) {
   // (one at a time: only the nearest of them shoots, so he's never shot from behind while he holds his shield to another)
   const rm = region.room.id, foes = jr.foes.filter(f => f.room === rm);   // (this room's: the street's, or the gate's)
   let first = null;
-  for (const f of foes) if (f.hp > 0 && f.y !== null && Math.abs(f.x - d.x) < Z.NEAR * T && (!first || Math.abs(f.x - d.x) < Math.abs(first.x - d.x))) first = f;
+  for (const f of foes) if (f.hp > 0 && f.y !== null && Math.abs(f.x - d.x) < (f.kind === "gspear" ? Z.G_NEAR : Z.NEAR) * T && (!first || Math.abs(f.x - d.x) < Math.abs(first.x - d.x))) first = f;
   for (const f of foes) {
-    f.t += dt; f.flash = Math.max(0, f.flash - dt);
+    f.t += dt; f.flash = Math.max(0, f.flash - dt); f.cool = Math.max(0, (f.cool || 0) - dt); f.loose = Math.max(0, (f.loose || 0) - dt);
     if (f.hp <= 0) { f.gone += dt; continue; }
-    if (f.kind === "sling" && f.y === null) continue;   // (till the wall's drawn: where its top is)
-    const near = f === first;
-    if (f.st === "hide" && f.t > (f.wait || Z.HIDE[0]) && near && jr.battle) { f.st = "up"; f.t = 0; }
-    else if (f.st === "up" && f.t > Z.RISE) {   // he looses, then down again
-      const sx = f.x - 10 * Math.sign(f.x - d.x), sy = f.y - (f.kind === "arch" ? 58 : 70), sp = f.kind === "arch" ? S.ARROW : S.STONE;
-      const dx = d.x - sx, dy = d.y - 50 - sy, L = Math.hypot(dx, dy) || 1, g = f.kind === "arch" ? S.GRAV_A : S.GRAV_S;
+    if (f.y === null) continue;
+    const near = f === first, ground = f.kind === "gspear", rise = ground ? Z.G_RISE : Z.RISE;
+    if (f.st === "hide" && f.t > (f.wait || Z.HIDE[0]) && near && jr.battle) { f.st = "up"; f.t = 0; f.face = d.x < f.x ? -1 : 1; }
+    else if (f.st === "up" && f.t > rise) {   // he looses, then down again (the spearman: back to attention)
+      const k = f.kind, sk = SCALE * Z.JEB_K, hand = ground ? 150 * sk : (165 - Z.WAIST) * sk;
+      const sx = f.x + 30 * sk * (f.face || 1), sy = f.y - hand, sp = k === "arch" ? S.ARROW : k === "sling" ? S.STONE : S.SPEAR;
+      const dx = d.x - sx, dy = d.y - 50 - sy, L = Math.hypot(dx, dy) || 1, g = k === "arch" ? S.GRAV_A : k === "sling" ? S.GRAV_S : S.GRAV_P;
       const tt = L / sp;   // (aimed with the drop in it)
-      jr.shots.push({ kind: f.kind, x: sx, y: sy, vx: dx / tt, vy: dy / tt - g * tt / 2, g, t: 0 });
-      sfx("sling_throw_quick", sx, 0.5, f.kind === "arch" ? 1.4 : 1);
-      f.st = "hide"; f.t = 0; f.wait = Z.HIDE[0] + Math.random() * (Z.HIDE[1] - Z.HIDE[0]);
+      jr.shots.push({ kind: k === "arch" ? "arch" : k === "sling" ? "sling" : "spear", x: sx, y: sy, vx: dx / tt, vy: dy / tt - g * tt / 2, g, t: 0 });
+      sfx("sling_throw_quick", sx, 0.5, k === "arch" ? 1.4 : k === "sling" ? 1 : 0.7);
+      f.st = "hide"; f.t = 0; f.loose = 0.35;
+      const [w0, w1] = ground ? Z.G_WAIT : Z.HIDE; f.wait = w0 + Math.random() * (w1 - w0);
     }
   }
   for (let i = jr.shots.length - 1; i >= 0; i--) {
@@ -455,19 +464,25 @@ function jrBattle(dt, d) {
   // all of them run: the street, then the gate
   if (jr.battle && foes.every(f => f.hp <= 0) && !jrSpears(rm).length) {
     if (rm === "zion" && !jrHas("jr_street")) { regionAdd("taken", "jr_street"); jr.battle = jr.battleOn = false; jr.shots.length = 0;
-      rPlay([{ wait: 1 }, HB_SAY("Joab", "“They’re running for the citadel! After them!”"), { fn() { toast("On to the gate of the stronghold (right)."); } }]); }
+      rPlay([{ wait: 1 }, HB_SAY("Joab", "“The street is ours! The rest are at the citadel. After them!”"), { fn() { toast("On to the gate of the stronghold (right)."); } }]); }
     if (rm === "citadel" && !jr.won) { jr.won = true; jr.battle = false; jr.shots.length = 0;
-      rPlay([{ wait: 1 }, HB_SAY("Joab", "“They’ve run! The stronghold is ours! The gate, David!”")]); }
+      rPlay([{ wait: 1 }, HB_SAY("Joab", "“They’re gone from the wall! The stronghold is ours! The gate, David!”")]); }
   }
 }
 function jrFoeHit(s) {
   const r = region.room; if (!r || (r.id !== "zion" && r.id !== "citadel")) return false;
   for (const f of jr.foes) {
     if (f.room !== r.id) continue;
-    if (f.hp <= 0 || f.y === null || Math.abs(s.x - f.x) > 30 || s.y > f.y + 6 || s.y < f.y - 120) continue;
-    if (f.st !== "up") { stoneHit(s, 0.4); if (!jr.coverTold) { jr.coverTold = true; toast("He's down behind cover. Hit him as he rises!"); } return true; }
-    f.hp--; f.flash = 0.3; f.st = "hide"; f.t = 0; f.wait = JR.ZION.HIDE[1]; stoneHit(s); sfx("lion_hit", f.x, 0.5, 1.4);
-    toast(f.hp > 0 ? "Got him! Once more." : f.kind === "arch" ? "He drops his bow and runs!" : "He drops his sling and runs!");
+    if (f.hp <= 0 || f.y === null) continue;
+    const ground = f.kind === "gspear", sk = SCALE * JR.ZION.JEB_K;
+    if (ground ? (Math.abs(s.x - f.x) > 28 * sk + 8 || s.y > f.y + 4 || s.y < f.y - 230 * sk) : (Math.abs(s.x - f.x) > 30 || s.y > f.y - 20 || s.y < f.y - 110)) continue;
+    if (f.cool > 0) return true;   // (one sword stroke, one hit)
+    if (!ground && f.st !== "up") { if (!s.sword) stoneHit(s, 0.4); if (!jr.coverTold) { jr.coverTold = true; toast("He's down behind cover. Hit him as he rises!"); } return true; }
+    f.hp -= s.charged ? 2 : 1; f.flash = 0.3; f.cool = 0.35; if (!s.sword) stoneHit(s); sfx("lion_hit", f.x, 0.5, 1.4);
+    if (!ground) { f.st = "hide"; f.t = 0; f.wait = JR.ZION.HIDE[1]; }
+    else if (f.st === "up") { f.st = "hide"; f.t = 0; f.wait = JR.ZION.G_WAIT[1]; }   // (knocked out of his throw)
+    if (f.hp <= 0) { f.hp = 0; f.gone = 0; }
+    toast(f.hp > 0 ? "Got him! Once more." : "Got him! He's gone.");
     return true;
   }
   return false;
@@ -539,21 +554,37 @@ function jrDraw(camX) {
 // the battle in Zion: the archers waist-up over the roofs and the slingers over the citadel's wall (Glen's Philistine
 //  archer and slinger clips stand in), only from the roof line or the wall's top up; their arrows and stones
 function jrDrawBattle(camX) {
-  const Z = JR.ZION;
+  // (Glen 11-30) his Jebusites: on the wall, all of him behind its top but his waist up (clipped at the cover line),
+  //  down out of sight between shots; on the ground, his spearman at attention; the last hit fades him where he stands
+  const Z = JR.ZION, k = Z.JEB_K, sk = SCALE * k;
+  const SHEET = { arch: "jeb_wall_bow", sling: "jeb_wall_sling", wspear: "jeb_wall_spear" };
+  const RELEASE = { arch: 4, sling: 7, wspear: 8 };   // (each sheet's frame where it's let go: shown as he looses)
   for (const f of jr.foes) {
-    if (f.y === null) continue;
-    const a = f.hp > 0 ? 1 : Math.max(0, 1 - f.gone / 0.8); if (a <= 0) continue;
-    const arch = f.kind === "arch", nm = arch ? "phil_bow" : "phil_sling", S = SPR[nm]; if (!S) continue;
-    const u = f.st === "up" ? Math.min(1, f.t / Z.RISE) : 0;
-    let fr;
-    if (arch) fr = f.st === "up" ? [0, 1, 5, 6, 7, 8, 9, 10][Math.min(7, Math.floor(u * 8))] : 11;
-    else fr = f.st === "up" ? Math.min(9, Math.floor(u * 10)) : 11;
-    const rise = f.hp <= 0 ? f.gone * 140 : f.st === "up" ? Math.max(0, 1 - f.t / 0.25) * Z.DOWN : Z.DOWN;   // (down behind cover between shots; sinking away when he runs)
-    const face = david.x < f.x ? -1 : 1;
-    ctx.save(); ctx.beginPath(); ctx.rect(f.x - camX - 200, f.y - 400, 400, 400); ctx.clip();
-    drawSprite(nm, fr, f.x - camX, f.y + (arch ? Z.ARCH_Y : Z.SLING_Y) + rise, face, arch ? Z.ARCH_K : Z.SLING_K, a, f.flash > 0 ? "brightness(2.2)" : "");
+    if (f.y === null || f.room !== (region.room && region.room.id)) continue;
+    const a = f.hp > 0 ? 1 : Math.max(0, 1 - f.gone / Z.FADE); if (a <= 0) continue;
+    const face = f.st === "up" || f.loose > 0 ? (f.face || 1) : david.x < f.x ? -1 : 1, fl = f.flash > 0 ? "brightness(2.2)" : "";
+    if (f.kind === "gspear") {   // the ground: his throw, or at attention
+      const H = SPR.jeb_spear_hurl;
+      if (f.st === "up" || f.loose > 0) { const n = H ? H.frames : 8, fr = f.loose > 0 ? n - 1 : Math.min(n - 2, Math.floor(f.t / Z.G_RISE * (n - 1)));
+        if (f.hp <= 0 && f.fr === undefined) f.fr = fr;
+        drawSprite("jeb_spear_hurl", f.hp <= 0 ? f.fr : fr, f.x - camX, f.y, face, k, a, fl); }
+      else drawSprite("jeb_spear_idle", Math.floor(f.t * 8) % ((SPR.jeb_spear_idle || { frames: 1 }).frames), f.x - camX, f.y, face, k, a, fl);
+      continue;
+    }
+    const nm = SHEET[f.kind], S = SPR[nm]; if (!S) continue;
+    const n = S.frames, rel = RELEASE[f.kind];
+    let fr = f.st === "up" ? Math.min(rel - 1, Math.floor(f.t / Z.RISE * rel)) : f.loose > 0 ? Math.min(n - 1, rel + Math.floor((0.35 - f.loose) / 0.35 * (n - rel))) : 0;
+    if (f.hp <= 0) { if (f.fr === undefined) f.fr = fr; fr = f.fr; }
+    // (up: rising in the first quarter second; down again once he's loosed; hit for the last time: stays, fading)
+    const down = f.hp <= 0 ? 0 : f.st === "up" ? Math.max(0, 1 - f.t / 0.25) * Z.DOWN : f.loose > 0 ? (1 - f.loose / 0.35) * Z.DOWN * 0.6 : Z.DOWN;
+    if (down >= Z.DOWN) continue;
+    const cut = f.room === "citadel" ? Z.CITADEL.MERLON : f.y;   // (behind the wall's top: the battlements go back over him)
+    ctx.save(); ctx.beginPath(); ctx.rect(f.x - camX - 260, cut - 500, 520, 500); ctx.clip();
+    drawSprite(nm, fr, f.x - camX, f.y + Z.WAIST * sk + down, face, k, a, fl);
     ctx.restore();
   }
+  const r = region.room, im = r && r.fort && roomImg(r.fort), M = Z.CITADEL.MERLON;
+  if (r && r.id === "citadel" && im && im.naturalWidth) ctx.drawImage(im, 0, 0, im.naturalWidth, M, Math.round(r.c0 * T - camX), 0, im.naturalWidth, M);
   for (const s_ of jr.shots) {
     const x = s_.x - camX;
     if (s_.kind === "arch") {
@@ -561,6 +592,10 @@ function jrDrawBattle(camX) {
       ctx.strokeStyle = "#5a3a1c"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(12, 0); ctx.stroke();
       ctx.fillStyle = "#9aa0a6"; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.fill();
       ctx.fillStyle = "#e8dcc4"; ctx.fillRect(-24, -4, 7, 3); ctx.fillRect(-24, 1, 7, 3); ctx.restore();
+    } else if (s_.kind === "spear") {   // his spear: a long shaft, the point leading
+      const ang = Math.atan2(s_.vy, s_.vx); ctx.save(); ctx.translate(x, s_.y); ctx.rotate(ang);
+      ctx.strokeStyle = "#6b4a28"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-58, 0); ctx.lineTo(16, 0); ctx.stroke();
+      ctx.fillStyle = "#a8aeb4"; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(14, -5); ctx.lineTo(14, 5); ctx.fill(); ctx.restore();
     } else { ctx.fillStyle = "#6e665c"; ctx.beginPath(); ctx.arc(x, s_.y, 6, 0, Math.PI * 2); ctx.fill(); }
   }
 }

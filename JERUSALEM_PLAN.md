@@ -51,3 +51,15 @@ height on the wall `WALL_Y`). Test: `tools/tests/jerusalem.js`.
   (5:7-10, the ark). The far citadel wall at Zion's end is gone.
 - To come: the ending (Glen: a King David picture with the words scrolling over it, like the end of Conan), better
   houses for Zion's street (Glen: the kit's look "fake and tacky" here).
+
+## 11-30: Glen's Jebusites
+
+- His clips, saved in `david-sling-2-art/w8/jerusalem/jebusites/` (the clips, and `sprites/` with the cut sheets he edits).
+- On the wall at the Gate of the Stronghold (`CITADEL.WALL`, at his crenels): slinger (`jeb_wall_sling`), archer
+  (`jeb_wall_bow`, his 5-frame strip), spear thrower (`jeb_wall_spear`). Behind the battlements: the fortress picture's top
+  rows (down to `MERLON`) are drawn again over them; they rise, throw, and drop out of sight.
+- On the ground (the street, and in front of the gate): his spearman at attention (`jeb_spear_idle`), who throws his spear
+  when you come near (`jeb_spear_hurl`, 8 frames). These replace the Gath-guard stand-ins.
+- Glen: "instead of having them run away lets just have them fade out when hit": the last hit fades him where he stands.
+- `tools/pack_strip.py` re-packs a strip Glen edited by hand (any widths) into a game sheet.
+- Still to come: his mockers (`jeb_mock_a`, `jeb_mock_b`) for the taunt at the valley wall.

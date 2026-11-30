@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 490,
+  "frame_h": 316,
+  "ms_per_frame": 250,
+  "loop": false,
+  "align": "feet",
+  "anchor_x": 206,
+  "anchor_y": 313,
+  "source": "jeb_spear.mp4",
+  "video_frames": [
+    1,
+    7,
+    14,
+    20,
+    27,
+    33,
+    40,
+    46,
+    53,
+    59,
+    66,
+    72
+  ]
+}
