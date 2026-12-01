@@ -8,7 +8,8 @@ Glen's list to paint next time. **The files to paint are all in one folder: `Des
      `david_gsword_smash.png` (the "test your might" smash). Check which one when you see it again.
    - Keep the sheet's frame size the same.
 
-2. **Pit edges (the ground either side of a hole), one pair per room** (12-01: each room's ground differs). All in
+2. DONE 12-01: Glen's full pit (`TO_PAINT/pits/full_pit and options for depth.png`: two walls, a narrow and a wide back) in all six rooms, shaded per room by `tools/make_pit_full.py` (commit 1ccb6cd); his end cap `right_pit.png` before it (`tools/make_pit_caps.py`, 5f115ea) is still there to switch back to.
+   Was: **Pit edges (the ground either side of a hole), one pair per room** (12-01: each room's ground differs). All in
    `david-sling-2-art/TO_PAINT/pits/`, each with a screenshot of the room and its floor picture (or the road's topsoil and
    sediment tiles) to match: Keilah `k4_hereth_`, `k4_road_`, `k4_escape_`; Gibeah `g_cellars_`, `g_deep_`, `g_cisterns_`.
    `<room>_pit_left.png` 242 x 177, `_pit_right.png` 243 x 177. Wired (REGION.pit by room): Keilah's go in
