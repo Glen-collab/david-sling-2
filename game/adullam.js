@@ -75,6 +75,8 @@ const R4 = {
 
 const ADULLAM = {
   key: "adullam", name: "The Cave of Adullam", start: "mouth", carry: ["gibeah", "ramah", "nobgath"],
+  // (Glen 12-01) the head count of the men gathered to him (22:2), and once they're all in, where to go
+  goal: () => regionHas("taken", "g_exit_open") ? null : r4MenFound() >= r4MenAll() ? `All ${r4MenAll()} men gathered: go to Gad at the Camp` : `Men gathered: ${r4MenFound()} / ${r4MenAll()}`,
   strCap: 8,
   // (Glen 11-13: "Make the rooms long and fun. Each room should be like a level in a game ... not just a pass through.
   //  Those are only side rooms") the main rooms long, each a level; the side caves (to: null tunnels) are the small places.
@@ -936,6 +938,8 @@ function r4DrawWall(camX) {
 // the end (1 Samuel 22:2-5): Gad waiting at the Camp once every newcomer's come; David speaks to his men, takes his father
 //  and mother to Moab, and Gad sends him on into Judah. Then the land map (g_exit_open: Adullam done, Keilah next).
 //  (David's words: drafts, for Glen; the Scripture is the WEB, verified on ebible.org)
+const r4MenFound = () => r4.men.filter(m => m.id && regionHas("taken", m.id)).length;
+const r4MenAll = () => r4.men.filter(m => m.id).length;
 const r4AllMen = () => r4.men.filter(m => m.id).every(m => regionHas("taken", m.id));
 const r4GadX = () => (roomById("camp").c0 + 25) * T;
 function r4GadScene() {

@@ -1277,6 +1277,8 @@ function drawRegionHealth() {   // main.js drawHearts: the health meter instead 
   if (region.strFlash > 0) { ctx.fillStyle = `rgba(255,255,220,${region.strFlash * 0.7})`; ctx.fillRect(sx0, sy, sw * sf, sh); }
   ctx.restore();
   ctx.textAlign = "right"; hudText(`Strength ${lv}${full ? " (max here)" : ""}`, sx0 - 10, sy + 9, 16); ctx.textAlign = "left";
+  // (Glen 12-01: "we should have a head count so I know how many I found. Then we know the goal") a region's goal, top middle
+  const goal = REGION.goal && REGION.goal(); if (goal) { ctx.textAlign = "center"; hudText(goal, W / 2, 64, 20); ctx.textAlign = "left"; }
 }
 
 // ---- drawing ----
