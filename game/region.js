@@ -2381,7 +2381,7 @@ function strGain(kind) {
   david.maxHearts += STR.HP * (now - was); david.hearts = david.maxHearts;
   if (typeof chime === "function") { chime(5); setTimeout(() => chime(8), 140); }
   toast(now >= REGION.strCap ? `Strength ${now}! That's as strong as David gets in ${REGION.name}. More comes in later worlds.`
-                             : `Strength ${now}! Your stones and sword hit a little harder, and your health is up.`);
+                             : `Strength ${now}! Your stones${regionSword() ? " and sword" : ""} hit a little harder, and your health is up.`);
 }
 function strWatch() {   // updateRegion: whatever was driven off this frame (critters and snakes are main.js's and world*.js's)
   if (typeof critters !== "undefined") for (const k of critters) if (k.gone && !k.strTaken) { k.strTaken = true; strGain(k.kind); }
