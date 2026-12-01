@@ -33,6 +33,7 @@ const R2 = {
   // David's bow (Jonathan's, 18:4; Glen 11-06): a long, straight shot
   ARROW: { SPEED: 1350, GRAV: 0.1, LIFE: 1.7, COOL: 0.65, UP: 0.62, UP_DX: 40, UP_DY: 96 },   // (UP_DX, UP_DY: where the arrow leaves his raised bow)   // (UP, Glen 11-12: the angle, radians, when he isn't holding forward: high, for birds and things in the trees)
   MICHAL_SMALL: { K: 0.27, CROP: [92, 92, 154, 292], HANDS: [172, 376], ROPE_X: 88, SILL_Y: 184 },   // (Glen 12-01) Michal at 0.27 of her clip's size in the window: her head a bit smaller than David's; CROP: her part of the clip (x, y, w, h), HANDS: where her hands are in it, put on the rope at ROPE_X, SILL_Y in his window picture
+  SAMUEL_FADE: 1.6,   // s: (Glen 12-01) Samuel turns for Naioth, takes a few steps and fades out
   MICHAL_WIN_K: 0.5, MICHAL_BACK: 1.5,   // (MICHAL_BACK: how much faster she goes back in than she came)   // Michal's window sheet (330 wide) drawn at the window picture's width (165)
   DJ_GAP: 158,   // the goodbye two-shots: David stands this far right of Jonathan (the clip's anchor), in sheet px (times SCALE)
   BOY_REACH: 30, BOY_PICK: [4, 9, 16],   // the arrows: he stops this far short of the arrow; boy_stone frames: start (standing, leaning), the arrow is taken up, stands holding it
@@ -664,7 +665,7 @@ function r2SamuelScene() {   // 19:18
   rPlay([
     { say: ["", "Now David fled, and escaped, and came to Samuel to Ramah, and told him all that Saul had done to him. He and Samuel went and lived in Naioth. (1 Samuel 19:18)"] },
     { say: ["Samuel", "Come up to Naioth, to the house where the prophets are. The LORD is there."] },
-    { fn() { regionAdd("taken", "r2_samuel"); S.samuel = "walk"; } },
+    { fn() { regionAdd("taken", "r2_samuel"); S.samuel = "walk"; r2.samT = 0; } },
   ]);
 }
 // the chase: three times Saul's men; then Saul (19:19-24)
@@ -819,7 +820,7 @@ function r2ArrowsUpdate(dt) {
 }
 function r2Walkers(dt) {   // the people the story moves: Samuel up to Naioth, Jonathan and the boy
   const S = r2.story;
-  if (S.samuel === "walk" && r2In("ramah")) { r2.samX += 110 * dt; if (r2.samX > roomById("ramah").c0 * T + 72 * T) S.samuel = "naioth"; }
+  if (S.samuel === "walk" && r2In("ramah")) { r2.samX += 110 * dt; r2.samT = (r2.samT || 0) + dt; if (r2.samT > R2.SAMUEL_FADE || r2.samX > roomById("ramah").c0 * T + 72 * T) S.samuel = "naioth"; }   // (Glen 12-01: he turns, a few steps, and fades, like Saul)
   if (S.jon === "leave" && r2In("field")) { r2.jonX -= 130 * dt; if (r2.jonX < roomById("field").c0 * T) S.jon = "gone"; }
   if (r2.dw) { const w = r2.dw, dx = w.to - w.x; w.t += dt; w.moving = Math.abs(dx) > 3; if (w.moving) w.x += Math.sign(dx) * Math.min(Math.abs(dx), 120 * dt); }   // David walking out of hiding (drawn by ramah.js)
   for (const p of [r2.jonW, r2.boy]) {
@@ -932,7 +933,8 @@ function r2Draw(camX) {
   }
   if (r.id === "ramah") {
     for (const [n, x, f, sc] of r2.townsfolk || []) if (SPR[n] && on(x)) drawSprite(n, frameOf(n, r2.t + x), x - camX, gy, f, sc || 1);
-    if (S.samuel === "ramah" || S.samuel === "walk") drawSprite("samuel_stand", 0, r2.samX - camX, gy, S.samuel === "walk" ? 1 : -1);
+    if (S.samuel === "ramah") drawSprite("samuel_stand", 0, r2.samX - camX, gy, -1);
+    else if (S.samuel === "walk") { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - (r2.samT || 0) / R2.SAMUEL_FADE); drawSprite("samuel_stand", 0, r2.samX - camX, gy - Math.abs(Math.sin((r2.samT || 0) * 9)) * 3, 1); ctx.restore(); }
   }
   if (r.id === "naioth") {
     for (const [n, x, f, sc] of r2.prophets || []) if (SPR[n] && on(x)) drawSprite(n, frameOf(n, r2.t + x), x - camX, gy, f, sc || 1);
