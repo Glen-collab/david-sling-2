@@ -106,6 +106,8 @@ const R3 = {
 
 const NOBGATH = {
   key: "nobgath", name: "Nob and Gath", start: "nobroad", carry: ["gibeah", "ramah"],
+  // (Glen 12-01) "I have brought neither my sword nor my weapons with me" (21:8): no sword in Nob till Ahimelech gives him Goliath's
+  sword: () => { const has = hasSkill("heavySword"); if (!has && pressed("x")) r3Tell("nosword", "David has no sword: he left in haste (1 Samuel 21:8). The sling will have to do, for now."); return has; },
   strCap: 8,
   rooms: [
     { id: "nobroad",  name: "The Road to Nob",       w: 150, bg: "w4_1", mx: 0, my: 1, mw: 2, right: "nob",
