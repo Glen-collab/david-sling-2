@@ -19,6 +19,7 @@ const K4 = {
   SIZE: { villager_man: 0.77, villager_staffman: 0.77, villager_boy: 0.5, villager_girl: 0.85,   // (abiathar: TUNE.SPRITE_SIZE now, everywhere)
     townsman: 1.2, townswoman: 1.15 },   // (11-17: "these people are small in Keilah": the night street's men and women, 216 and 208 px to David's 240) ABIATHAR_HOLD: 6,
   STAFFMAN_K: 1.22,   // (Glen's walking-stick man, cut at David's height: a head taller, with NPC_K, as in Hebron)
+  WALK: 110, ABI_MEET: 330, ABI_FROM: 330,   // (Glen 12-01) px a second people walk (Abiathar to David and back); how far from David he stops to talk
   ASK: { NEAR: 90, KNEEL_MS: 161, ABIATHAR: 170 },
   GATE_REACH: 160, GATE_TURN: 0.75,   // (Glen 11-17) px before an open gate where Up takes him through   // (Glen 11-17: "I can walk right past Abiathar": this close, the ephod scene starts by itself)   // the prayer rock: px from it to kneel (Up); david_kneel's frame time
   // (Glen 11-14: "We can build multiple floors to defend like the caves. That was fun.") the raiders: each wave's count,
@@ -315,11 +316,15 @@ function k4AskScene(rock) {
   }
 }
 function k4AbiatharScene() {
-  rPlay([{ wait: 0.6 },
+  // (Glen 12-01: "David is talking to Abiathar but I don't see him") he comes up the street to David for it, and after
+  //  goes back to his place by the ephod's spot
+  const ab = k4.abiathar, home = ab.x, stand = SPR.abiathar_stand ? "abiathar_stand" : "abiathar_talk", walk = SPR.abiathar_walk ? "abiathar_walk" : stand;
+  const come = { fn() { david.facing = 1; ab.x = david.x + K4.ABI_MEET + K4.ABI_FROM; ab.spr = walk; ab.t = 0; ab.to = david.x + K4.ABI_MEET; ab.rest = stand; ab.face = -1; }, wait: K4.ABI_FROM / K4.WALK + 0.2 };
+  rPlay([come, { wait: 0.3 },
     { say: ["", "When Abiathar the son of Ahimelech fled to David to Keilah, he came down with an ephod in his hand. (1 Samuel 23:6)"] },
     { say: ["Abiathar", "I escaped from Nob, and I came after you. I brought the ephod."] },   // (draft, for Glen: 22:20-21 kept gentle)
     { say: ["David", "Stay with me. Don’t be afraid, for he who seeks my life seeks your life. You will be safe with me. (1 Samuel 22:23)"] },
-    { fn() { regionAdd("taken", "k4_abiathar"); } }, { wait: 1.5 },
+    { fn() { regionAdd("taken", "k4_abiathar"); ab.spr = walk; ab.t = 0; ab.to = home; ab.rest = stand; ab.face = -1; } }, { wait: 1.5 },
     { say: ["", "Saul was told that David had come to Keilah. Saul said, “God has delivered him into my hand, for he is shut in by entering into a town that has gates and bars.” (1 Samuel 23:7)"] },
     { say: ["", "Saul summoned all the people to war, to go down to Keilah to besiege David and his men. (1 Samuel 23:8)"] },
     { fn() { regionAdd("taken", "k4_saul"); toast("David knew that Saul was devising mischief against him (23:9). Go to Abiathar: Up, to ask with the ephod."); } }]);
@@ -328,7 +333,9 @@ function k4AbiatharScene() {
 // ---------------------------------------------------------------------------------------------------------------------
 function k4Update(dt, r) {
   const d = david;
-  for (const p of k4.people) p.t += dt;
+  for (const p of k4.people) { p.t += dt;
+    if (p.to != null) { const dx = p.to - p.x, st = Math.min(Math.abs(dx), K4.WALK * dt); p.dir = Math.sign(dx) || p.dir; p.x += Math.sign(dx) * st;   // (walking somewhere: Abiathar)
+      if (Math.abs(p.to - p.x) < 1) { p.x = p.to; p.to = null; p.spr = p.rest || p.spr; if (p.face) p.dir = p.face; if (p.done) { const f = p.done; p.done = null; f(); } } } }
   if (k4.kneel) k4.kneel.t += dt;
   // the runner (23:1): when David comes near him
   if (r.id === "hereth" && !k4Has("k4_news") && d.x > k4.messenger.x - 260 && !region.script.length) {
