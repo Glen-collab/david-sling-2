@@ -36,7 +36,7 @@ const K4 = {
 
 const KEILAH = {
   key: "keilah", name: "Keilah", start: "hereth", carry: ["gibeah", "ramah", "nobgath", "adullam"],
-  pit: ["rooms/w4/kit", "k4_pit_left", "k4_pit_right"],   // (Glen 12-01: his own pit edges for Keilah's soil, when he paints them)
+  pit: { hereth: ["rooms/w4/kit", "k4_hereth_pit_left", "k4_hereth_pit_right"], road: ["rooms/w4/kit", "k4_road_pit_left", "k4_road_pit_right"], escape: ["rooms/w4/kit", "k4_escape_pit_left", "k4_escape_pit_right"] },   // (Glen 12-01: his own pit edges for each room's ground, when he paints them: the forest, the road, the night street)
   strCap: 8,
   rooms: [
     // (stand-ins till Glen's: the hills of World 3's road for the forest, his Fields for the floors, Gibeah's town)

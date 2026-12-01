@@ -8,11 +8,11 @@ Glen's list to paint next time. **The files to paint are all in one folder: `Des
      `david_gsword_smash.png` (the "test your might" smash). Check which one when you see it again.
    - Keep the sheet's frame size the same.
 
-2. **Pit edges (the sediment either side of a hole), two worlds.**
-   - **Keilah** (wired, commit 0e6c4d1): save as `assets/rooms/w4/kit/k4_pit_left.png` (242 x 177) and
-     `k4_pit_right.png` (243 x 177). The game uses them as soon as they're there; till then the old sandy ones.
-   - **Gibeah's cellars / Deep Cellar** (gray stone floor): the same two shapes. Send them and Claude wires them the same way.
-   - The current pictures to start from: `assets/rooms/gibeah/kit_cave/p_left.png`, `p_right.png`.
+2. **Pit edges (the ground either side of a hole), one pair per room** (12-01: each room's ground differs). All in
+   `david-sling-2-art/TO_PAINT/pits/`, each with a screenshot of the room and its floor picture (or the road's topsoil and
+   sediment tiles) to match: Keilah `k4_hereth_`, `k4_road_`, `k4_escape_`; Gibeah `g_cellars_`, `g_deep_`, `g_cisterns_`.
+   `<room>_pit_left.png` 242 x 177, `_pit_right.png` 243 x 177. Wired (REGION.pit by room): Keilah's go in
+   `assets/rooms/w4/kit/`, Gibeah's in `assets/rooms/gibeah/kit_cave/`; a room without its own keeps p_left / p_right.
 
 3. **What the Philistines drop when you hit them.** The brown oval and line is a stand-in Claude drew: his **shield and
    spear lying on the ground** after he throws them down and runs. A picture of a round shield and a spear lying flat
