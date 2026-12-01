@@ -215,7 +215,7 @@ function g5Build(R) {
   c = R("pens");
   { const rm = "pens", X = k => (c + k) * T;
     ground(c, c + 109);
-    campfire(c + 4, GR - 1); campfire(c + 104, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     // (Glen's pen wall over the low wall's stone: the same hop up, the same top)
     const pen = k => { rLowWall(rm, c + k); const p = region.props[region.props.length - 1], w = KIT.w4_e_penwall; Object.assign(p, { n: "w4_e_penwall", x: (c + k) * T + 2.5 * T - w.w / 2, y: FOOT - w.h + 4 }); };
     pen(26); pen(60); pen(88);
@@ -231,7 +231,7 @@ function g5Build(R) {
   c = R("spring");
   { const rm = "spring", X = k => (c + k) * T;
     ground(c, c + 129);
-    campfire(c + 4, GR - 1); campfire(c + 125, GR - 1);
+    campfire(c + 4, GR - 1); 
     // (Glen's date palms: up the stones to the crown, the dates in the fronds)
     const palm = k => { const w = KIT.w4_e_palm; region.props.push({ room: rm, n: "w4_e_palm", x: X(k) - w.w / 2, y: FOOT - w.h + 8 });
       const top = G5.PALM_TOP; platAt(c + k - 2, top, 4); return top; };
@@ -279,7 +279,7 @@ function g5Build(R) {
   c = R("rocks");
   { const rm = "rocks", X = k => (c + k) * T;
     ground(c, c + 63);
-    campfire(c + 3, GR - 1); campfire(c + 60, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     // the first cliff: climb either face (Up at it), its top a shelf
     const cliff = (k, w, topRow) => { block(c + k, topRow, w, GR - topRow, 6); platAt(c + k, topRow * T, w);
       for (let i = 0; i < w; i++) for (let r_ = topRow; r_ < GR; r_++) artSolid.add((c + k + i) + "," + r_);

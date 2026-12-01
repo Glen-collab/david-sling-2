@@ -316,7 +316,7 @@ function r4Build(R) {
     r4Pit(rm, c + 78, 9); r4Olives(L("s", 79, 520)); L("s", 84, 520);   // (stepping stones over the drop)
     L("m", 92, 500); r4Olives(L("l", 97, 390), 4); const h = L("m", 105, 280); r4Jar(rm, h.c, h.y); L("s", 111, 390);
     rRat(rm, c + 95, 6); rRat(rm, c + 107, 5); rBat(rm, c + 100, 120);
-    campfire(c + 117, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     r4Pit(rm, c + 122, 4, true);
     r4Thing(rm, "w4_stalagmites", X(129), FOOT, 0.8);
     r4Jar(rm, c + 132); r4Jar(rm, c + 133); r4Jar(rm, c + 134); rBat(rm, c + 131, 130); rBat(rm, c + 137, 140);
@@ -362,7 +362,7 @@ function r4Build(R) {
   c = R("lamphall");
   { const rm = "lamphall", X = k => (c + k) * T, L = (s, k, y) => r4L(rm, "red", s, X(k), y);
     ground(c, c + 171);
-    campfire(c + 4, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     oliveRow(c + 7, 16, 4);
     L("m", 12, 500); L("l", 17, 385); const t = L("m", 25, 270); r4.lampAt = { room: rm, x: (t.x + t.x1) / 2, y: t.y };
     L("s", 31, 390);
@@ -374,7 +374,7 @@ function r4Build(R) {
     rBat(rm, c + 56, 150); rBat(rm, c + 65, 150);
     r4Jar(rm, c + 75); r4Jar(rm, c + 76); rRat(rm, c + 79, 5);
     r4Pit(rm, c + 85, 4, true);
-    campfire(c + 93, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     const u = r4Run(rm, "red", X(98), 500, ["m", "s", "m"]); rRelic("r4_pom_lamp", "pomegranate", u[2].c, onTop(u[2].y));
     const dn = r4Run(rm, "red", u[2].x1 + R4.ZIG.GAP, 390, ["s", "m"], 110); r4Olives(dn[1]);
     rRat(rm, c + 102, 6); rRat(rm, c + 113, 5);
@@ -403,7 +403,7 @@ function r4Build(R) {
     r4Pit(rm, c + 77, 3, true);
     r4Tunnel("warren_side2", rm, X(85), G, "stones_in", "w4_arch", false, true);
     r4Pit(rm, c + 90, 11); r4Olives(L("s", 91, 510)); L("s", 96, 500); rBat(rm, c + 95, 130);
-    campfire(c + 106, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     const u = r4Run(rm, "dark", X(111), 500, ["s", "m", "s"]);
     const top = r4Run(rm, "dark", u[2].x1 + 70, 280, ["m", "m", "l"], 0, 70); top.forEach(l => r4Olives(l)); r4Jar(rm, top[2].c, top[2].y);
     for (const k of [118, 130, 142]) rRat(rm, c + k, 5);
@@ -521,7 +521,7 @@ function r4Build(R) {
     const u = r4Run(rm, "moss", X(144), 500, ["m", "l", "m"]); r4Olives(u[0]); rRelic("r4_pom_spring", "pomegranate", u[2].c, onTop(u[2].y));
     r4Pit(rm, c + 136, 4, true);
     r4Jar(rm, c + 128); r4Jar(rm, c + 129); rBat(rm, c + 126, 130); rBat(rm, c + 134, 140);
-    campfire(c + 114, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     r4Pit(rm, c + 96, 10); L("s", 97, 510); r4Olives(L("s", 102, 510));
     rRat(rm, c + 86, 4); rRat(rm, c + 78, 4);
     const v = r4Run(rm, "moss", X(58), 500, ["s", "m", "s"]);

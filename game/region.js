@@ -50,7 +50,7 @@ const RTUNE = {
   ROPE_TOP: 2 * 36, ROPE_HANG: 170,         // the cisterns' rope: where it hangs from, and his feet that far below it at the top          // px from a room's edge that takes you through
   CAM_TRIM: 60,      // px of each room's edge the camera keeps off screen (the rock between rooms is drawn spilling over)
   DOOR_REACH: 46,    // px from a door's middle where Up works
-  RELIC_H: { pomegranate: 44, oil: 52, stone: 34, truth: 46, key: 62 },   // how tall each find is drawn
+  RELIC_H: { pomegranate: 44, oil: 52, stone: 34, truth: 46, key: 62, food: 38 },   // how tall each find is drawn
   MAP_CELL: 78,      // the map screen: px per map cell (at most: a region with many rooms is drawn smaller, to fit)
   MAP_W: 1080,       //  (the width the rooms may take on the sheet)
   MAP_SKETCH_X: 400, MAP_SKETCH_DOWN: 70,   // the town drawing in the sheet's corner ends here (px); a room under it: the map moves down this far
@@ -489,7 +489,7 @@ const onTop = y => y / T - 1;   // the row to give rBreak / rRelic for something
 function rBreak(kind, room, c, r) { region.breaks.push({ kind, room, x: c * T + T / 2, y: (r + 1) * T, broken: false, fade: 0 }); }
 
 function buildRegion() {
-  FOOT = GR * T + 4; region.talkers.length = 0; region.paths.length = 0; region.pathWalk = null;
+  FOOT = GR * T + 4; sxReset(); region.talkers.length = 0; region.paths.length = 0; region.pathWalk = null;
   try { Object.assign(region.save, JSON.parse(localStorage.getItem(regionSaveKey()) || "{}")); } catch (e) {}
   { const f = new URLSearchParams(location.search).get("forget");   // (testing: "?forget=a,b" takes those out of the save, to see them again)
     if (f) { const ids = f.split(","); for (const k in region.save) if (Array.isArray(region.save[k])) region.save[k] = region.save[k].filter(id => !ids.includes(id)); regionWrite(); } }
@@ -806,6 +806,7 @@ function regionCam() {
 }
 function regionInit() {
   region.inited = true;
+  sxPlace();   // (secrets.js: food, arrows, loose stones, Goliath's sword's, from its table)
   roomImg(MAP_SHEET.img); kitImg("olive_press");   // (the save point's picture: ready before the first one comes on screen)
   for (const r of REGION.rooms) { for (const k of ["strip", "floor", "art", "block", "far", "mid", "near"]) roomImg(r[k]); (r.tower || []).forEach(roomImg); if (r.tower) { Object.values(TOWER.END).forEach(e => roomImg(e.img)); TOWER_TOP.pieces.forEach(p => roomImg(p.img)); } if (r.tallWall) Object.values(r.tallWall).forEach(roomImg); if (r.tower || r.tallWall) { roomImg("gibeah/sky_clouds"); roomImg("gibeah/sky_strip.jpg"); } }
   for (const n in KIT) if (n.startsWith("tw_")) kitImg(n);   // (the tower's kit, ready before he climbs)   // load them all now (no old backdrop flashing first)
@@ -842,11 +843,11 @@ function updateRegion(dt) {
     for (const b of region.breaks) if (b.room === r.id) { b.broken = false; b.t = 0; }   // come back in: they're whole again
     for (const b of region.beasts) if (b.room === r.id) Object.assign(b, { x: b.hx, y: b.hy, state: b.kind === "spider" || b.kind === "bat2" ? "hang" : BIRD[b.kind] ? "perch" : b.kind === "phil" ? "wait" : WILD[b.kind] ? "idle" : "walk", t: Math.random() * 3, dead: false, cool: BIRD[b.kind] ? RTUNE.BIRD_WAKE : 0, hp: WILD[b.kind] ? WILD[b.kind].hp || 1 : PHIL.HP, alpha: 1, dropX: undefined, strTaken: false, air: false, vy: 0, gone: false, flash: 0, down: false });   // (wildlife.js: the road animals)
     for (const k of region.crumbles) if (k.room === r.id && k.state !== "whole") { k.state = "whole"; k.t = 0; platAt(k.c, GR * T, k.w); }
-    region.drops.length = 0;
+    region.drops.length = 0; for (const q of sx.quivers) if (q.room === r.id) q.got = false;   // (secrets.js: the arrow bundles come back too)
     if (REGION.enter) REGION.enter(r);
   }
   regionFall(d);
-  updateBreaks(dt); updateBeasts(dt, r); strWatch(); updateFloorCrumbles(dt, r); updateHarpRoom(dt, r); updateRegionScript(dt); updateStory(dt, r); journalWatch();
+  updateBreaks(dt); sxUpdate(dt, r); updateBeasts(dt, r); strWatch(); updateFloorCrumbles(dt, r); updateHarpRoom(dt, r); updateRegionScript(dt); updateStory(dt, r); journalWatch();
   if (REGION.update) REGION.update(dt, r);   // (another region's own: ramah.js)
   updateTalkers(r);
   bgWorld = r.bg || bgWorld;
@@ -896,7 +897,7 @@ function updateRegion(dt) {
     const p = pathNear(r); if (p) { region.pathWalk = { p, t: 0, x: d.x }; d.vx = 0; d.charging = false; return; } }
   // a door, a stair, a well: Up
   if (region.climb) return;   // on the rope or the rock face (regionClimbHold)
-  if (pressed("up") && d.onGround && regionClimbStart(d)) return;
+  if (pressed("up") && d.onGround && (sxUp(d) || regionClimbStart(d))) return;   // (secrets.js: Goliath's sword at a tree, a wall, thorns)
   if (held("up") && !d.onGround && regionClimbGrab(d)) return;   // (Glen 11-19: "when I jump to it I should stick like Spiderman when I press up")
   if (pressed("down") && d.onGround && regionClimbDown(d)) return;   // (Glen 11-19: like the well, Down at the edge of a rock face's top)
   if (pressed("up") && d.onGround) {
@@ -1109,6 +1110,7 @@ function takeRelic(f) {
   regionAdd("taken", f.id);
   if (typeof chime === "function") { chime(4); setTimeout(() => chime(7), 140); }
   if (f.kind === "truth") { sayLine("A Truth", f.text); return; }
+  if (f.kind === "food") { sxEat(f.art); return; }   // (secrets.js)
   if (f.kind === "stone") { david.specialStones++; toast("A stone of remembrance! Keep it, or A + B for a Power Sling."); return; }
   if (f.kind === "key") { toast(f.text || "A bronze key from the top of the watchtower! It must open something..."); return; }
   if (f.kind === "oil") { david.lampOil += 20; toast("An oil jar! Your lamp will burn longer."); return; }
@@ -1154,6 +1156,7 @@ function breakBox(b) {   // the whole thing (about two thirds of its picture's w
 function stoneHitsRegion(s) {   // main.js's stone loop (the sling, and the sword's edge): true if it broke something
   if (!REGION_ON) return false;
   if (REGION.stoneHits && REGION.stoneHits(s)) return true;   // (another region's own: ramah.js)
+  if (sxStoneHits(s)) return true;   // (secrets.js: loose stones)
   const hr = region.harp;
   if (hr && hr.empty && !regionHas("taken", "g_harp_wall") && s.x < hr.crackX + HARP_WALL.W - 10 && s.x > hr.crackX + 10 && s.y > HARP_WALL.HIT_Y && s.y < GR * T) {
     if (hr.hitCool > 0) return true;   // (one swing, one hit)
@@ -1189,6 +1192,7 @@ function smash(b) {
   const k = RTUNE.BREAK[b.kind]; b.broken = true; b.t = 0;
   const q = breakBox(b), cx = b.x, cy = (q.y0 + q.y1) / 2;
   for (let i = 0; i < 8; i++) bits.push({ x: cx + (Math.random() - 0.5) * (q.x1 - q.x0) * 0.6, y: cy, vx: (Math.random() - 0.5) * 420, vy: -Math.random() * 460, life: 0.8, color: k.bits[i % 2] });
+  if (sxDropRoll(cx, cy)) return;   // (secrets.js: now and then food, or arrows)
   let roll = Math.random() * 100, what = "none";
   for (const [name, n] of RTUNE.DROPS) { if (roll < n) { what = name; break; } roll -= n; }
   if (what === "olives") { for (let i = 0; i < 3; i++) olives.push({ x: cx + (i - 1) * 16, y: cy, vx: (i - 1) * 90, vy: -260 - Math.random() * 120, falling: true, kind: i % 2 ? "purple" : "green", taken: false, t: 0, placed: false }); }
@@ -1202,7 +1206,10 @@ function updateBreaks(dt) {
     fall(o, dt); o.t += dt;
     if (o.t > 12) { o.taken = true; continue; }   // gone if you leave it (it blinks first)
     if (Math.abs(o.x - d.x) < 34 && d.y > o.y - 70 && d.y - d.h < o.y + 10 && d.deadT <= 0) {
-      o.taken = true; d.hearts = Math.min(d.maxHearts, d.hearts + RTUNE.HEAL[o.kind]); sfx("heal", undefined, 0.6);
+      o.taken = true;
+      if (o.kind === "food") { sxEat(o.art, true); continue; }
+      if (o.kind === "arrows") { arrowSet(arrowCount() + BOW_ARROWS.BUNDLE); if (typeof chime === "function") chime(3); toast(`Arrows! (${arrowCount()})`); continue; }
+      d.hearts = Math.min(d.maxHearts, d.hearts + RTUNE.HEAL[o.kind]); sfx("heal", undefined, 0.6);
       for (let i = 0; i < 8; i++) bits.push({ x: o.x, y: o.y - 14, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 320, life: 0.5, color: "#ff8a8a" });
     }
   }
@@ -1232,6 +1239,9 @@ function drawBreaks(camX) {
   for (const o of region.drops) {
     const big = o.kind === "heart_big", h = big ? 34 : 20, img = HUD.heart_full;
     if (o.t > 9 && Math.floor(o.t * 8) % 2) continue;   // blinking: about to go
+    if (o.kind === "food" || o.kind === "arrows") { const a = ITEM[o.kind === "food" ? o.art : "arrow"], bob = o.falling ? 0 : 2 + Math.sin(o.t * 4) * 2;   // (secrets.js)
+      if (a && a.naturalWidth) { const fh = o.kind === "food" ? 30 : 14, w = a.naturalWidth * fh / a.naturalHeight; ctx.drawImage(a, o.x - camX - w / 2, o.y - fh - bob, w, fh); }
+      continue; }
     if (img && img.naturalWidth) { const w = img.naturalWidth * h / img.naturalHeight; ctx.drawImage(img, o.x - camX - w / 2, o.y - h - (o.falling ? 0 : 2 + Math.sin(o.t * 4) * 2), w, h); }
   }
 }
@@ -1466,7 +1476,7 @@ function drawRegion(camX) {
   if (REGION.drawBack) REGION.drawBack(camX);   // (a region's own backdrop pieces, behind the props: ramah.js)
   drawTowerEnds(camX); drawProps(camX); drawRegionLadders(camX); drawLedges(camX);
   drawFloorCrumbles(camX);
-  drawBreaks(camX);
+  drawBreaks(camX); sxDraw(camX);
   drawPathTrails(camX);   // (behind the animals and David)
   drawBeasts(camX);
   drawHarpRoom(camX);
@@ -1499,13 +1509,13 @@ function drawRegion(camX) {
   for (const f of region.relics) {
     if (regionHas("taken", f.id) || relicHidden(f)) continue;
     const x = f.x - camX; if (x < -80 || x > W + 80) continue;
-    const img = f.kind === "key" ? kitImg("tw_key") : ITEM[RELIC_ART[f.kind]], h = RTUNE.RELIC_H[f.kind];
+    const art = f.art || RELIC_ART[f.kind], img = f.kind === "key" ? kitImg("tw_key") : ITEM[art], h = RTUNE.RELIC_H[f.kind];
     const glow = ctx.createRadialGradient(x, f.y - h / 2, 2, x, f.y - h / 2, h * 1.2);
     glow.addColorStop(0, "rgba(255,240,170,0.55)"); glow.addColorStop(1, "rgba(255,230,150,0)");
     ctx.fillStyle = glow; ctx.fillRect(x - h * 1.3, f.y - h / 2 - h * 1.3, h * 2.6, h * 2.6);
     const by = f.y - 4 + Math.sin(now * 2.4 + f.t) * 4;
     if (f.kind === "key") { if (img) { const w = img.naturalWidth * h / img.naturalHeight; ctx.drawImage(img, Math.round(x - w / 2), Math.round(by - h), w, h); } }
-    else if (img && img.naturalHeight) drawItem(RELIC_ART[f.kind], x, by, h / img.naturalHeight);
+    else if (img && img.naturalHeight) drawItem(art, x, by, h / img.naturalHeight);
   }
 }
 // a hanging rope from Glen's picture (assets/items/rope_tile.png: three twists, cut to repeat seamlessly), top to bottom
@@ -1997,6 +2007,7 @@ function regionHoldDavid(d, dt) {   // main.js updateDavid: while a scene plays 
 }
 function regionDrawDavid(d, x, y) {   // main.js drawDavid: hidden while he's in a two-shot
   if (REGION_ON && region.pose && region.pose.hide) return true;   // (Glen 11-12: "now I have two Davids": first, before World 3's own drawing of him)
+  if (REGION_ON && sxDrawDavid(d, x, y)) return true;   // (secrets.js: Goliath's sword's swing)
   if (REGION_ON && typeof regionBowPose === "function" && regionBowPose(d, x, y)) return true;   // (his bow: ramah.js)
   if (REGION_ON && REGION.drawDavid && REGION.drawDavid(d, x, y)) return true;
   return REGION_ON && !!region.pose && !!region.pose.hide;
@@ -2164,6 +2175,7 @@ function drawRegionFront(camX) {   // main.js, after David: the railings he walk
 function drawRegionOver() {
   if (!REGION_ON) return;
   if (REGION.drawOver) REGION.drawOver(camX);   // (the night, the lamps: ramah.js)
+  sxDrawOver();   // (secrets.js: "test your might" at one of Goliath's sword's)
   if (region.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${region.fade})`; ctx.fillRect(0, 0, W, H); }
 }
 

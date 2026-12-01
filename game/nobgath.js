@@ -568,7 +568,7 @@ function r3Build(R) {
   c = R("grove");
   { const X = k => (c + k) * T, G = R3.GROVE, top = Math.round((FOOT - G.TOP) / T) * T, tY = FOOT - KIT.w3_trunk_bare.h + 6;
     ground(c, c + 131);
-    campfire(c + 4, GR - 1); oliveRow(c + 8, 16, 4); r3Quiver("grove", X(12));
+    oliveRow(c + 8, 16, 4); r3Quiver("grove", X(12));
     r3Wall("r3_log_grove", "grove", c + 48, 18, "log", "B");   // (Glen 11-12: his plain log, across the way: Goliath's sword splits it)   // (an arrow for the rope, whatever he came with)
     const limb = (cx, side, y = top, len = 1) => {   // a limb out of a trunk at y (its top), side -1 left / 1 right: a ledge
       const k = KIT.w3_limb, w = k.w * len, x = side > 0 ? cx - 6 : cx - w + 6;
@@ -612,7 +612,7 @@ function r3Build(R) {
     r3RopeLadder("r3_rope_grove_down", "grove", Math.round((aL + 50) / T) * T, top, "rope", true);   // (the way down)
     r3.groveTop = top; r3.groveFoot = xD - 70;
     hang((aR + bL) / 2);
-    campfire(c + 126, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
   }
 
   // -- Nob, the sanctuary court (21:1-9): Ahimelech, the holy bread (two rows of six, Leviticus 24:5-6), Goliath's
@@ -667,7 +667,7 @@ function r3Build(R) {
   { const cr = roomById("crack"), X = k => (c + k) * T;
     ground(c, c + cr.w - 1); rock(c, TOP_ROW, cr.w, -cr.up - TOP_ROW);
     rKitDoor("d_crackup", "crack", c + 4, "door", "d_nobdown", "hall_door");
-    campfire(c + 9, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     // (Glen 11-10) a cracked wall across the room's far end, floor to ceiling: Goliath's sword breaks a way through
     //  the bottom of it ("test your might"). Behind it, a little chamber
     r3Wall("r3_wall_crack", "crack", c + cr.w - 13, 6);
@@ -763,7 +763,7 @@ function r3Build(R) {
       rRelic("r3_truth_tree", "truth", Math.floor((cx + 60) / T), onTop(cy), "He makes my feet like deer's feet, and sets me on my high places. (Psalm 18:33)");
       r3RopeLadder("r3_rope_tree", "gathroad", Math.round((tip - 40) / T) * T, cy, "rope", true);   // (tied on, already down)
       bird("eagle", "gathroad", cx + 140, cy); }   // (Glen 11-12: the challenge is the climb: an eagle guards the crown)
-    campfire(c + 125, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     r3Person("gathroad", "gath_guard_idle", X(128), -1);   // (the first of Achish's men, on the road in)
   }
 
@@ -787,7 +787,7 @@ function r3Build(R) {
   { const X = k => (c + k) * T;
     ground(c, c + 115);
     rDoor("d_streetin", "streets", c + 3, "door", "d_gathgate"); region.doors[region.doors.length - 1].noArt = true;   // (back out through the gate)
-    campfire(c + 7, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     const hide = [["w3_hide_alcove", 14], ["w3_hide_sacks", 23], ["w3_hide_cart", 33], ["w3_hide_jar", 44], ["w3_hide_rug", 54], ["w3_hide_wood", 65],
       ["w3_hide_alcove", 76], ["w3_hide_sacks", 86]];   // (Glen 11-10: his second hiding sheet, each one big enough to crouch behind)
     for (const [n, k] of hide) r3Hide("streets", n, X(k), n === "w3_hide_alcove" ? "door" : "crouch");
@@ -1243,11 +1243,12 @@ function r3WallOpen(o) {   // the hole at the bottom: broken through, the rest s
 }
 function r3MightStart(w) {
   const d = david; d.vx = 0; d.facing = Math.sign((w.x0 + w.x1) / 2 - d.x) || 1;
-  r3.might = { w, phase: "mash", t: 0, level: 0, presses: 0, flash: 0, gold: false };
+  const M = w.kind === "log" ? { ...R3.MIGHT, ...SX.MIGHT.short } : R3.MIGHT;   // (Glen 12-01: a short mash for a tree, the long one for a wall)
+  r3.might = { w, M, phase: "mash", t: 0, level: 0, presses: 0, flash: 0, gold: false };
   sfx("sling_charge", d.x, 0.6, 0.7);
 }
 function r3MightUpdate(dt) {
-  const m = r3.might, M = R3.MIGHT, d = david; m.t += dt; m.flash = Math.max(0, m.flash - dt);
+  const m = r3.might, M = m.M || R3.MIGHT, d = david; m.t += dt; m.flash = Math.max(0, m.flash - dt);
   region.wait = Math.max(region.wait, 0.05);   // (David holds still: region.js regionHoldDavid)
   if (m.phase === "mash") {
     for (const b of ["a", "b"]) { const n = (pressed(b) ? 1 : 0) + (typeof p2 !== "undefined" && p2.on && pressed2(b) ? 1 : 0); if (n) { m.level += n / M.NEED; m.presses += n; m.flash = 0.1; } }
@@ -1498,7 +1499,10 @@ function r3DrawMight() {
     ctx.restore();
   }
   const m = r3.might; if (!m) return;
-  const M = R3.MIGHT, cx = W / 2, top = 150, bh = 330, bw = 46, bx = W - 170;
+  mightBar(m, m.M || R3.MIGHT);
+}
+function mightBar(m, M) {   // "test your might": the title, the power bar, the gold line, the time left (Nob's walls, secrets.js's cuts)
+  const cx = W / 2, top = 150, bh = 330, bw = 46, bx = W - 170;
   ctx.save(); ctx.textAlign = "center"; ctx.lineJoin = "round";
   if (m.phase === "mash") {
     ctx.font = "bold 44px Georgia, serif"; ctx.fillStyle = "#ffd76a"; ctx.strokeStyle = "#2a1a0a"; ctx.lineWidth = 7;

@@ -62,7 +62,7 @@ function c7Build(R) {
   let c = R("stores");
   { const rm = "stores", X = k => (c + k) * T;
     ground(c, c + 69);
-    campfire(c + 3, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     const gift = (kind, k, y = FOOT) => c7.gifts.push({ room: rm, kind, x: X(k) + T / 2, y, got: false, t: Math.random() * 3 });
     gift("gift_bread", 9); gift("raisins", 14);
     rLedge(rm, c + 18, 480, 4); gift("fig_cake", 20, 480);

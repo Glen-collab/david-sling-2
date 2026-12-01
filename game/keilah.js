@@ -134,7 +134,7 @@ function k4Build(R) {
     rHole(rm, c + 46, 3);
     rLedge(rm, c + 50, 470, 5); rLedge(rm, c + 57, 350, 4); rRelic("k4_stone_road", "stone", c + 59, onTop(350));
     rBoulder(rm, c + 64); rPhil(rm, c + 74, G, 6);
-    campfire(c + 82, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     { const c1 = rTerrace(rm, c + 88, 4); rPhil(rm, Math.round((c + 88 + c1) / 2), FOOT - 136, 4); oliveRow(c + 90, onTop(FOOT - 136) - 0.4, 6); }
     // (Glen 11-16: "the wall is over a ledge and the pit") the terrace runs to col 116: the pit and its ledge after it
     rHole(rm, c + 119, 4); rLedge(rm, c + 119, 480, 4);
@@ -148,7 +148,7 @@ function k4Build(R) {
   c = R("floors");
   { const rm = "floors", X = k => (c + k) * T;
     ground(c, c + 109);
-    campfire(c + 3, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     // the levels: [x0 col, width, top px]; the floors stand on the wide ones
     const L = [[22, 16, 450], [44, 8, 470], [54, 18, 300], [10, 8, 300], [24, 14, 150], [76, 8, 450], [84, 18, 300], [62, 14, -10], [40, 8, -10], [90, 10, 150]];
     for (const [k, w, y] of L) rLedge(rm, c + k, y, w);
@@ -217,7 +217,7 @@ function k4Build(R) {
     ground(c, c + 59);
     for (const [n, k, dir] of [["soldier_talk", 26, -1], ["soldier1_fear", 30, -1], ["soldier3_fear", 34, 1], ["soldier_sit", 38, -1]]) k4Person(rm, n, X(k), FOOT, dir).still = /_fear$/.test(n);
     k4.endX = X(20);
-    campfire(c + 46, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
   }
   k4Talk();
 }

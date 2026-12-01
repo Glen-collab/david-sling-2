@@ -1,0 +1,279 @@
+// (Glen 11-30: "create this now more like a castlevania game") things to find in every world, not just the first ones:
+//  - food (Glen's twelve-tribes provisions art): on the ground, in hiding places, and falling out of what you break
+//  - arrow bundles for Jonathan's bow, along the way in every world ("I want that readily available")
+//  - loose stones: a patch of wall that's a little different; a few stones (or arrows, or sword strokes) and it falls in,
+//    and what was behind it is there to take (a find whose `need` is the stones' id)
+//  - Goliath's sword: a dead tree, a cracked wall, a thorn hedge across the way. Up by it and he swings the big sword:
+//    it's down in one blow ("he just whips out the giant sword and cuts the tree or wall down")
+//  region.js calls: sxReset (buildRegion), sxUpdate (updateRegion), sxStoneHits (stoneHitsRegion), sxDraw (drawRegion),
+//  sxDrawDavid (regionDrawDavid), sxUp (Up on the ground, before the climbs)
+const SX = {
+  // heal: health back (the meter is 40 to start, 10 a heart); the first of each kind says what it is
+  FOOD: {
+    raisins: { heal: 8, name: "Raisins" }, figs: { heal: 8, name: "Figs" }, dates: { heal: 8, name: "Dates" },
+    grapes: { heal: 8, name: "Grapes" }, roasted_grain: { heal: 10, name: "Roasted grain" },
+    cheese: { heal: 14, name: "Cheese" }, lentils: { heal: 14, name: "Lentils" },
+    fig_cake: { heal: 24, name: "A cake of figs" }, bread: { heal: 30, name: "Bread" }, honey: { heal: 999, name: "Wild honey" },
+  },
+  FOOD_H: 34,                // a food drawn this tall
+  DROP_FOOD: ["raisins", "figs", "dates", "grapes", "roasted_grain", "cheese"],   // what falls out of a jar or a basket
+  ARROWS_R: 36,              // px: how near to pick up a bundle
+  LOOSE: { HP: 3, TILE: 36 },  // stones (a charged stone: 2), each patch a few tiles
+  CUT: {
+    REACH: 2.6,              // tiles from its side: Up here and he swings
+    HIT: 8, K: 1.0,          // david_gsword_smash: the frame the blade lands; his size with it
+    log: { art: "w3_logB", w: 811, h: 275, sink: 10, apart: 54, rows: 7, cols: 16 },   // (cols: as in Nob, its middle: the ends taper)   // (Glen's dead tree from the road to Gath)
+    wall: { art: "w3_crackwall-1", open: "w3_crackwall-5", w: 210, h: 1040, rows: 0, cols: 6, hole: 5 },   // (hole: rows open at the bottom once it's down)   // (his cracked wall: floor to the top)
+    thorn: { art: "w3_thorns", w: 175, h: 174, k: 0.95, rows: 5, cols: 6 },   // (his thorns, a hedge of them)
+  },
+  // (Glen 12-01) "test your might" at every one of them: a wall the long mash (Nob's: nobgath.js R3.MIGHT, 3-5 swings,
+  //  one at gold); a tree or thorns this short one: under the gold line two swings, over it one. (Nob's trees too.)
+  MIGHT: {
+    short: { TIME: 1.3, NEED: 12, GOLD: 0.6, DMG: [50, 100] },   // (seconds of mashing; presses to fill it; the gold line; a swing's damage of 100)
+  },
+};
+const sx = { quivers: [], loose: [], cuts: [], smash: null, told: {}, ate: {}, chips: [] };
+function sxReset() { sx.quivers.length = 0; sx.loose.length = 0; sx.cuts.length = 0; sx.smash = null; sx.chips.length = 0; }
+const sxTell = (k, t) => { if (sx.told[k]) return; sx.told[k] = true; toast(t); };
+
+// ---- placing them (in a region's build) ----
+function rFood(id, kind, c, r, need = null) { rRelic(id, "food", c, r, null, need); region.relics[region.relics.length - 1].art = kind; }
+function rArrows(room, c, r = GR - 1) { sx.quivers.push({ room, x: c * T + T / 2, y: (r + 1) * T, got: false }); }
+function rLoose(id, room, c, r, w = 2, h = 2) {   // loose stones from column c, row r (its top) down, w by h tiles: solid till they fall
+  const o = { id, room, c, r, w, h, x0: c * T, x1: (c + w) * T, y0: r * T, y1: (r + h) * T, hp: SX.LOOSE.HP, broken: regionHas("taken", id), shake: 0, cool: 0 };
+  sx.loose.push(o); if (!o.broken) { block(c, r, w, h, 6); for (let k = 0; k < w; k++) artSolid.add((c + k) + "," + r); }
+  return o;
+}
+function rCut(id, room, c, kind = "log") {   // Goliath's sword's: a dead tree, a cracked wall or a thorn hedge from column c
+  const K = SX.CUT[kind], up = roomById(room).up || 0, rows = K.rows || GR + up;
+  const o = { id, room, kind, c, w: K.cols, rows, x0: c * T, x1: (c + K.cols) * T, broken: regionHas("taken", id), shake: 0, t: 0, hp: R3.MIGHT.HP };
+  sx.cuts.push(o); kitImg(K.art); if (K.open) kitImg(K.open); if (kind === "log") { kitImg(K.art + "_l"); kitImg(K.art + "_r"); }
+  block(c, GR - rows, K.cols, rows, 6); for (let k = 0; k < K.cols; k++) artSolid.add((c + k) + "," + (GR - rows));
+  if (o.broken) sxOpen(o, rows);
+  return o;
+}
+function sxOpen(o, rows) {   // (a cracked wall: the hole at its bottom; the rest of it stays)
+  const hole = o.kind === "wall" ? SX.CUT.wall.hole : rows, y0 = o.r ?? GR - hole;
+  for (let x = o.c; x < o.c + o.w; x++) for (let y = y0; y < y0 + (o.r !== undefined ? rows : hole); y++) if (solid[y]) solid[y][x] = 0;
+}
+
+// ---- every frame ----
+function sxUpdate(dt, r) {
+  const d = david;
+  for (const q of sx.quivers) if (q.room === r.id && !q.got && hasSkill("bow") && Math.abs(d.x - q.x) < SX.ARROWS_R && Math.abs(d.y - q.y) < 60) {
+    if (arrowCount() >= BOW_ARROWS.MAX) { sxTell("fullq", "Arrows here, but your quiver's full."); continue; }
+    q.got = true; arrowSet(arrowCount() + BOW_ARROWS.BUNDLE); if (typeof chime === "function") chime(3); toast(`Arrows! (${arrowCount()})`);
+  }
+  for (const o of sx.loose) { o.shake = Math.max(0, o.shake - dt); o.cool = Math.max(0, o.cool - dt); }
+  for (const o of sx.cuts) { o.shake = Math.max(0, o.shake - dt); if (o.broken) o.t += dt; }
+  for (const q of sx.chips) { q.t += dt; q.vy += 1400 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+  for (let i = sx.chips.length - 1; i >= 0; i--) if (sx.chips[i].t > sx.chips[i].life) sx.chips.splice(i, 1);
+  // by one of Goliath's sword's: say so (once), or show the Up arrow
+  const c = sxCutNear(d);
+  if (c && !hasSkill("heavySword")) sxTell("cut_" + c.kind, c.kind === "log" ? "A dead tree across the way. Something heavy could split it." : c.kind === "thorn" ? "A hedge of thorns, too thick to push through. Something heavy could cut it down." : "Cracked stone. Something heavy could break it.");
+  const m = sx.smash; if (!m) return;
+  const M = m.M; m.t += dt; m.flash = Math.max(0, m.flash - dt); region.wait = Math.max(region.wait, 0.05); d.vx = 0; d.facing = m.dir;
+  if (m.phase === "mash") {   // (as Nob's: A and B fill the bar, it drains on its own; time up, he swings)
+    for (const b of ["a", "b"]) { const n = (pressed(b) ? 1 : 0) + (typeof p2 !== "undefined" && p2.on && pressed2(b) ? 1 : 0); if (n) { m.level += n / M.NEED; m.flash = 0.1; } }
+    m.level = Math.max(0, Math.min(1, m.level - M.DRAIN * dt));
+    if (m.t >= M.TIME) { m.phase = "smash"; m.t = 0; m.power = m.level; m.gold = m.level >= M.GOLD; }
+    return;
+  }
+  if (m.phase === "rest") { if (m.t >= M.REST) { sx.smash = null; region.wait = 0; } return; }
+  const S = SPR.david_gsword_smash, f = Math.floor(m.t * 1000 / S.ms);
+  if (f >= SX.CUT.HIT && !m.hit) {
+    m.hit = true; const o = m.o, per = M.DMG[0] + (M.DMG[1] - M.DMG[0]) * m.power;
+    o.hp -= m.gold ? o.hp : per; o.shake = 0.35; sfx("stone_hit", o.x0, 1, m.gold ? 0.5 : 0.75);
+    const down = o.hp <= 0.5, cx = m.dir > 0 ? o.x0 : o.x1, col = o.kind === "wall" ? "#e3d3b0" : o.kind === "thorn" ? "#6f7d3a" : "#8a6a44";
+    for (let i = 0; i < (down ? 26 : 10); i++) sx.chips.push({ x: cx, y: GR * T - 40 - Math.random() * 140, vx: m.dir * (60 + Math.random() * 300) * (Math.random() < 0.3 ? -1 : 1), vy: -150 - Math.random() * 450, t: 0, life: 0.9 + Math.random() * 0.5, r: 4 + Math.random() * 8, col });
+    if (down) {
+      o.broken = true; regionAdd("taken", o.id); sxOpen(o, o.rows); sfx("thunder", o.x0, 0.5, 1.4); if (typeof chime === "function") chime(m.gold ? 7 : 5);
+      toast((m.gold ? "GOLD STANDARD! " : "Goliath's sword! ") + (o.kind === "log" ? "The tree splits in two." : o.kind === "thorn" ? "The thorns are cut down." : "The wall gives way."));
+    } else { const n = Math.max(1, Math.ceil(o.hp / per)); toast(`${o.kind === "wall" ? "Crack!" : o.kind === "thorn" ? "Slash!" : "Chop!"} ${n} more like that... or mash harder for gold.`); }
+  }
+  if (m.t * 1000 >= S.ms * S.frames) { m.phase = "rest"; m.t = 0; }
+}
+function sxCutNear(d) {
+  const r = region.room; if (!r || !d.onGround) return null;
+  for (const o of sx.cuts) if (o.room === r.id && !o.broken && (Math.abs(d.x - o.x0) < SX.CUT.REACH * T || Math.abs(d.x - o.x1) < SX.CUT.REACH * T) && d.y > GR * T - 20) return o;
+  return null;
+}
+function sxUp(d) {   // region.js: Up on the ground. True if it's Goliath's sword's
+  if (sx.smash || !hasSkill("heavySword") || !SPR.david_gsword_smash) return false;
+  const o = sxCutNear(d); if (!o) return false;
+  const dir = d.x < (o.x0 + o.x1) / 2 ? 1 : -1;
+  const M = o.kind === "wall" ? R3.MIGHT : { ...R3.MIGHT, ...SX.MIGHT.short };
+  sx.smash = { o, M, dir, phase: "mash", t: 0, level: 0, flash: 0, gold: false, hit: false }; d.vx = 0; d.facing = dir; sfx("sling_charge", d.x, 0.6, 0.7);
+  return true;
+}
+// ---- stones, arrows and the sword's edge on loose stones ----
+function sxStoneHits(s) {
+  const r = region.room; if (!r) return false;
+  for (const o of sx.loose) {
+    if (o.broken || o.room !== r.id || s.x < o.x0 - 6 || s.x > o.x1 + 6 || s.y < o.y0 - 6 || s.y > o.y1 + 6) continue;
+    if (o.cool > 0) return true;   // (one sword stroke, one hit)
+    o.cool = s.sword ? 0.3 : 0.05; o.hp -= s.charged ? 2 : 1; o.shake = 0.3;
+    if (typeof stoneHit === "function" && !s.sword) stoneHit(s, 0.4);
+    sfx("stone_hit", o.x0, 0.8, 0.9);
+    for (let i = 0; i < 6; i++) sx.chips.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 300, vy: -100 - Math.random() * 250, t: 0, life: 0.6, r: 3 + Math.random() * 5, col: "#cbb894" });
+    if (o.hp <= 0) {
+      o.broken = true; regionAdd("taken", o.id); sxOpen(o, o.h); if (typeof chime === "function") { chime(4); setTimeout(() => chime(7), 140); }
+      for (let i = 0; i < 22; i++) sx.chips.push({ x: o.x0 + Math.random() * (o.x1 - o.x0), y: o.y0 + Math.random() * (o.y1 - o.y0), vx: (Math.random() - 0.5) * 360, vy: -100 - Math.random() * 320, t: 0, life: 0.9, r: 4 + Math.random() * 8, col: i % 2 ? "#cbb894" : "#9c8a6a" });
+      for (const f of region.relics) if (f.need === o.id) f.readyT = 0.4;   // (what was behind: see it first)
+      toast("The stones fall in! Something was hidden behind them.");
+    } else sxTell("loose", "Loose stones! Keep hitting them.");
+    return true;
+  }
+  return false;
+}
+// ---- drawing ----
+function sxDraw(camX) {
+  const r = region.room; if (!r) return;
+  const now = performance.now() / 1000;
+  for (const o of sx.loose) {   // his dry-stone wall, a shade off from the rock around it, cracks in it
+    if (o.room !== r.id || o.broken) continue;
+    const x = o.x0 - camX + (o.shake > 0 ? Math.sin(now * 90) * 4 * o.shake / 0.3 : 0), w = o.x1 - o.x0, h = o.y1 - o.y0;
+    if (x > W || x + w < 0) continue;
+    const im = ITEM.stone_wall;
+    if (im && im.naturalWidth) { const th = (w + 8) * im.naturalHeight / im.naturalWidth, n = Math.max(1, Math.round((h + 8) / (th * 0.8)));
+      for (let i = n - 1; i >= 0; i--) ctx.drawImage(im, x - 4, o.y1 + 2 - (i + 1) * (h + 8) / n - th * 0.2, w + 8, th); }
+    else { ctx.fillStyle = "#b9a682"; ctx.fillRect(x, o.y0, w, h); }
+    ctx.save(); ctx.strokeStyle = "rgba(40,28,14,0.55)"; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(x + w * 0.3, o.y0 + 4); ctx.lineTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.34, o.y0 + h * 0.7);
+    ctx.moveTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.7, o.y0 + h * 0.55); ctx.stroke(); ctx.restore();
+  }
+  for (const o of sx.cuts) {
+    if (o.room !== r.id) continue;
+    const K = SX.CUT[o.kind], sh = o.shake > 0 ? Math.sin(now * 90) * 6 * o.shake / 0.35 : 0, mid = (o.x0 + o.x1) / 2 - camX;
+    if (mid < -600 || mid > W + 600) continue;
+    if (o.kind === "log") {
+      const x = mid - K.w / 2, y = FOOT - K.h + K.sink;
+      if (!o.broken) { const im = kitImg(K.art); if (im) ctx.drawImage(im, x + sh, y, K.w, K.h); continue; }
+      for (const [s, dir] of [["_l", -1], ["_r", 1]]) { const im = kitImg(K.art + s); if (!im) continue;
+        ctx.save(); ctx.translate(x + K.w / 2 + dir * K.apart, y + K.h); ctx.rotate(dir * 0.04); ctx.drawImage(im, -K.w / 2, -K.h, K.w, K.h); ctx.restore(); }
+    } else if (o.kind === "wall") {
+      const im = kitImg(o.broken ? K.open : K.art) || kitImg(K.art), top = kitImg(K.art); if (!im) continue;
+      const ww = o.w * T, s = ww / K.w, ph = K.h * s, x = o.x0 - camX + sh; let y = FOOT - ph;
+      ctx.drawImage(im, x, y, ww, ph);
+      if (top) for (y -= ph - 6; y > camY - ph; y -= ph - 6) ctx.drawImage(top, x, y, ww, ph);   // (the wall goes on up)
+    } else if (o.kind === "thorn") {   // a hedge of his thorns; cut: they lie flat and fade
+      const im = kitImg(K.art); if (!im) continue;
+      const a = o.broken ? Math.max(0, 1 - o.t / 0.8) : 1; if (a <= 0) continue;
+      const bw = K.w * K.k, bh = K.h * K.k, n = Math.max(4, Math.round((o.x1 - o.x0) / (bw * 0.4)));
+      ctx.save(); ctx.globalAlpha = a;
+      for (let i = 0; i < n; i++) { const bx = o.x0 - camX + (i / (n - 1)) * (o.x1 - o.x0 - bw) + sh, big = i % 2 ? 1.08 : 1.22;
+        if (o.broken) { ctx.save(); ctx.translate(bx + bw / 2, FOOT); ctx.scale(1, 0.35); ctx.drawImage(im, -bw / 2, -bh, bw, bh); ctx.restore(); }
+        else ctx.drawImage(im, bx, FOOT - bh * big, bw, bh * big); }
+      ctx.restore();
+    }
+  }
+  for (const q of sx.quivers) {   // three arrows, fanned, lying on the ground
+    if (q.room !== r.id || q.got || !hasSkill("bow")) continue;
+    const im = ITEM.arrow, x = q.x - camX; if (!im || !im.naturalWidth || x < -60 || x > W + 60) continue;
+    const g = ctx.createRadialGradient(x, q.y - 14, 2, x, q.y - 14, 46); g.addColorStop(0, "rgba(255,240,170,0.45)"); g.addColorStop(1, "rgba(255,230,150,0)");
+    ctx.fillStyle = g; ctx.fillRect(x - 50, q.y - 60, 100, 100);
+    const w = 62, h = w * im.naturalHeight / im.naturalWidth;
+    for (const a of [-0.35, -0.05, 0.25]) { ctx.save(); ctx.translate(x, q.y - 6); ctx.rotate(a - Math.PI / 2 + 1.2); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+  }
+  for (const q of sx.chips) { ctx.globalAlpha = Math.max(0, 1 - q.t / q.life); ctx.fillStyle = q.col; ctx.fillRect(q.x - camX - q.r / 2, q.y - q.r / 2, q.r, q.r); }
+  ctx.globalAlpha = 1;
+  // the Up arrow at one of Goliath's sword's, once he has it
+  const o = !sx.smash && hasSkill("heavySword") && sxCutNear(david);
+  if (o) upHint((o.x0 + o.x1) / 2 - camX, GR * T - 300);
+}
+function sxDrawDavid(d, x, y) {   // Goliath's sword (as Nob's): lifted while you mash, straining; the smash; the blade on the ground
+  const m = sx.smash; if (!m) return false;
+  const n = m.phase === "mash" ? "david_gsword_hold" : m.phase === "smash" ? "david_gsword_smash" : "david_gsword_rest", S = SPR[n] || SPR.david_gsword_smash;
+  const nm = SPR[n] ? n : "david_gsword_smash";
+  const fr = m.phase === "smash" ? Math.min(S.frames - 1, Math.floor(m.t * 1000 / S.ms)) : m.phase === "rest" && !SPR[n] ? S.frames - 1 : frameOf(nm, m.t * (m.phase === "mash" ? 0.6 + m.level * 1.6 : 1));
+  const sh = m.phase === "mash" ? (Math.random() - 0.5) * 4 * m.level : 0;
+  drawSprite(nm, fr, x + sh, y, m.dir, SX.CUT.K); return true;
+}
+function sxDrawOver() { if (sx.smash) mightBar(sx.smash, sx.smash.M); }   // (region.js drawRegionOver: the bar, over everything)
+// ---- eating ----
+function sxEat(kind, small = false) {
+  const F = SX.FOOD[kind] || SX.FOOD.figs, d = david, heal = small ? Math.ceil(F.heal / 2) : F.heal;
+  d.hearts = Math.min(d.maxHearts, d.hearts + heal); sfx("heal", undefined, 0.7);
+  for (let i = 0; i < 8; i++) bits.push({ x: d.x, y: d.y - 50, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 320, life: 0.5, color: "#ffd27a" });
+  if (!sx.ate[kind]) { sx.ate[kind] = true; toast(kind === "honey" ? "Wild honey! All your strength back." : `${F.name}! Your health comes back.`); }
+}
+// what falls out of a broken jar or basket now and then: food, or (with Jonathan's bow) a few arrows
+function sxDropRoll(cx, cy) {
+  const roll = Math.random();
+  if (roll < 0.16) { region.drops.push({ kind: "food", art: SX.DROP_FOOD[Math.floor(Math.random() * SX.DROP_FOOD.length)], x: cx, y: cy, vx: (Math.random() - 0.5) * 80, vy: -300, falling: true, t: 0 }); return true; }
+  if (roll < 0.26 && hasSkill("bow") && arrowCount() < BOW_ARROWS.MAX) { region.drops.push({ kind: "arrows", x: cx, y: cy, vx: (Math.random() - 0.5) * 80, vy: -300, falling: true, t: 0 }); return true; }
+  return false;
+}
+
+// ---- where they all are (Glen 11-30), world by world: [kind, room, column in the room, ...]. Placed on clear floor
+//  (tools/tests/sxprobe.js lists each room's). "food": its picture; "truth": its words; "arrows": a bundle of three;
+//  "loose": a little pile of loose stones with a find in it ([find kind, art or words]); "cut": Goliath's sword's (log,
+//  thorn, wall), with a find at a column past it if there's one
+const SX_PLACE = {
+  gibeah: [["food", "halls", 26, "bread"], ["food", "deep", 59, "raisins"]],
+  ramah: [["food", "house", 15, "cheese"], ["food", "field", 40, "grapes"], ["food", "road", 68, "figs"], ["food", "secu", 20, "dates"],
+    ["arrows", "road", 142], ["arrows", "field", 16]],
+  nobgath: [["food", "nob", 75, "raisins"], ["food", "gathroad", 82, "figs"], ["food", "grove", 28, "dates"], ["food", "streets", 60, "cheese"], ["food", "court", 20, "lentils"],
+    ["arrows", "gathroad", 100], ["arrows", "streets", 38], ["arrows", "grove", 88], ["arrows", "nob", 50],
+    ["loose", "crack", 44, ["food", "fig_cake"]]],
+  adullam: [["food", "mouth", 10, "raisins"], ["food", "lamphall", 93, "cheese"], ["food", "warren", 104, "lentils"], ["food", "spring", 14, "bread"], ["food", "spring", 110, "figs"], ["food", "under", 118, "dates"],
+    ["arrows", "mouth", 145], ["arrows", "spring", 92], ["arrows", "spring", 52], ["arrows", "warren", 184], ["arrows", "lamphall", 6],
+    ["loose", "under", 6, ["food", "fig_cake"]], ["loose", "spring", 194, ["food", "honey"]],
+    ["cut", "under", 115, "wall", ["pom"], 122]],   // (Beneath the Warren, its far end walled off: a pomegranate behind)
+  keilah: [["food", "hereth", 48, "grapes"], ["food", "road", 80, "cheese"], ["food", "floors", 20, "roasted_grain"], ["food", "floors", 70, "bread"], ["food", "escape", 40, "figs"], ["food", "escape", 158, "raisins"], ["food", "hills", 50, "dates"],
+    ["arrows", "road", 6], ["arrows", "escape", 80], ["arrows", "escape", 210], ["arrows", "floors", 100],
+    ["cut", "floors", 52, "thorn"], ["loose", "hills", 12, ["pom"]]],
+  ziph: [["food", "hills", 28, "figs"], ["food", "horesh", 76, "raisins"], ["food", "hachilah", 126, "cheese"], ["food", "mountain", 108, "bread"], ["food", "wadi", 46, "dates"],
+    ["arrows", "hills", 86], ["arrows", "horesh", 6], ["arrows", "mountain", 52], ["arrows", "mountain", 215],
+    ["cut", "horesh", 50, "thorn"],   // (Horesh: "a wood", a thicket)
+    ["loose", "goatpath", 56, ["food", "fig_cake"]], ["loose", "maon", 50, ["pom"]]],
+  engedi: [["food", "inner", 20, "raisins"], ["food", "camp", 30, "lentils"],   // (not the men's foods: dates, figs, honey are theirs to carry home) ["food", "pens", 36, "cheese"], ["food", "hideout", 20, "bread"],
+    ["arrows", "pens", 82], ["arrows", "spring", 80], ["arrows", "wild", 138], ["arrows", "hideout", 40],
+    ["cut", "wild", 8, "thorn"],
+    ["loose", "pens", 68, ["pom"]], ["loose", "hollow", 65, ["food", "fig_cake"]],
+    ["loose", "camp", 44, ["truth", "He said to his men, “The LORD forbid that I should do this thing to my lord, the LORD’s anointed…” (1 Samuel 24:6)"]]],
+  carmel: [["food", "camp", 40, "lentils"], ["food", "fields", 30, "grapes"], ["food", "fields", 100, "figs"], ["food", "hills", 25, "cheese"], ["food", "shearing", 20, "grapes"], ["food", "road", 8, "dates"], ["food", "valley", 30, "cheese"],   // (not Abigail's gifts: those are hers to load)
+    ["arrows", "fields", 70], ["arrows", "hills", 55], ["arrows", "road", 152],
+    ["truth", "camp", 10, "A gentle answer turns away wrath, but a harsh word stirs up anger. (Proverbs 15:1)"],
+    ["cut", "fields", 64, "thorn"],
+    ["cut", "valley", 44, "thorn", ["truth", "Don’t seek revenge yourselves, beloved, but give place to God’s wrath. For it is written, “Vengeance belongs to me; I will repay, says the Lord.” (Romans 12:19)"], 53],
+    ["loose", "hills", 84, ["pom"]]],
+  w7: [["food", "wild", 20, "figs"], ["food", "wagons", 20, "cheese"], ["food", "wagons", 110, "bread"], ["food", "aphek", 20, "dates"], ["food", "road", 40, "raisins"], ["food", "besor", 50, "lentils"],
+    ["food", "field", 40, "fig_cake"], ["food", "field", 44, "raisins"],   // (the Egyptian in the field: "a piece of a cake of figs, and two clusters of raisins", 30:12)
+    ["food", "camp", 110, "roasted_grain"],
+    ["arrows", "wild", 50], ["arrows", "wagons", 60], ["arrows", "road", 105], ["arrows", "negev", 55], ["arrows", "camp", 40],
+    ["cut", "road", 10, "log"],
+    ["truth", "fire", 20, "The LORD will give to every man his righteousness and his faithfulness… (1 Samuel 26:23)"],
+    ["loose", "ziklag", 66, ["truth", "David was greatly distressed, for the people spoke of stoning him, because the souls of all the people were grieved, every man for his sons and for his daughters; but David strengthened himself in the LORD his God. (1 Samuel 30:6)"]],
+    ["loose", "wagons", 122, ["pom"]],
+    ["truth", "camp", 113, "For as his share is who goes down to the battle, so shall his share be who stays with the baggage. They shall share alike. (1 Samuel 30:24)"]],
+  hebron: [["food", "hebron", 20, "bread"], ["food", "gibeon", 30, "figs"], ["food", "chase", 10, "raisins"], ["food", "gate", 20, "cheese"],   // (none in the Feast: the tribes' foods there are for the table)
+    ["arrows", "hebron", 60], ["arrows", "gate", 40], ["arrows", "gibeon", 12],
+    ["loose", "hebron", 80, ["truth", "The men of Judah came, and there they anointed David king over the house of Judah. (2 Samuel 2:4)"]],
+    ["truth", "feast", 100, "So all the elders of Israel came to the king to Hebron, and King David made a covenant with them in Hebron before the LORD… (2 Samuel 5:3)"],
+    ["loose", "gibeon", 50, ["pom"]]],
+  jerusalem: [["food", "jvalley", 30, "dates"], ["food", "gorge", 60, "figs"], ["food", "zion", 35, "cheese"], ["food", "citadel", 10, "raisins"],
+    ["arrows", "jvalley", 50], ["arrows", "gorge", 10], ["arrows", "zion", 40], ["arrows", "citadel", 20],
+    ["loose", "gorge", 70, ["truth", "The LORD is my rock, my fortress, and my deliverer; my God, my rock, in whom I take refuge… (Psalm 18:2)"]],
+    ["truth", "citadel", 5, "David grew greater and greater, for the LORD, the God of Armies, was with him. (2 Samuel 5:10)"],
+    ["loose", "jvalley", 14, ["pom"]]],
+};
+function sxPlace() {   // region.js regionInit: this region's, from the table
+  const key = REGION.key, list = SX_PLACE[key] || [];
+  const id = (k, room, col) => `sx${key}_${k}_${room}${col}`;   // (by where it is, so the save keeps it; a pomegranate's "<region>_pom...": what the meter counts)
+  const find = (f, room, col, need) => {   // a find: [kind, art or words]
+    const [kind, v] = f, c = roomById(room).c0 + col;
+    if (kind === "food") rFood(id("food", room, col), v, c, GR - 1, need);
+    else if (kind === "pom") rRelic(`sx${key}_pom_${room}${col}`, "pomegranate", c, GR - 1, null, need);
+    else if (kind === "truth") rRelic(id("truth", room, col), "truth", c, GR - 1, v, need);
+  };
+  for (const e of list) {
+    const [kind, room] = e; if (!roomById(room)) continue;
+    const c0 = roomById(room).c0, col = e[2];
+    if (kind === "food") find(["food", e[3]], room, col, null);
+    else if (kind === "truth") find(["truth", e[3]], room, col, null);
+    else if (kind === "arrows") rArrows(room, c0 + col);
+    else if (kind === "loose") { const lid = id("loose", room, col); rLoose(lid, room, c0 + col, GR - 2, 2, 2); if (e[3]) find(e[3], room, col + 1, lid); }
+    else if (kind === "cut") { const cid = id("cut", room, col); rCut(cid, room, c0 + col, e[3]); if (e[4]) find(e[4], room, e[5], cid); }
+  }
+}

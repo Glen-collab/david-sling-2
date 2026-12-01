@@ -48,3 +48,26 @@ target that opens a gate, a hornet nest blocking a ledge. Those can go into Gibe
 - A seal you can't open yet talks once: "Cracked stone... Something heavy could break it." With the item, the same spot
   shows a small glint so you know to try.
 - Nothing needed to finish the story is behind a backtrack; only extras (the Journal, health, the gold times).
+
+## 11-30: Castlevania things in every world (game/secrets.js)
+Glen (11-30): "create this now more like a castlevania game ... I feel as if we have too many save states for each level
+and not enough of the other stuff." Jonathan's bow: "I want that readily available also."
+
+- **Saves cut from 60 to 32 olive presses**: one at each world's start, one before each big fight or hard stretch,
+  otherwise about one every two rooms. (A press is also where the harp heals, so food matters more now.)
+- **Food** (Glen's twelve-tribes provisions art, assets/items): raisins, figs, dates, grapes, roasted grain (+8-10),
+  cheese, lentils (+14), a cake of figs (+24), bread (+30), wild honey (all). Lying out, inside loose stones, and now and
+  then out of a broken jar or basket (half as much). Never the quest foods: not En-Gedi's provisions for the men, not
+  Abigail's gifts, not the tribes' foods at the feast.
+- **Arrows**: bundles of three in every world from Ramah on (`rArrows`); a full quiver now holds 6; jars and baskets
+  drop a bundle now and then.
+- **Loose stones** (`rLoose`): a little pile of dry stone, three stones (or a charged one, an arrow, the sword) and it
+  falls in: a Truth, a pomegranate or food inside.
+- **Goliath's sword** (`rCut`): a dead tree (`log`), a thorn hedge (`thorn`) or a cracked wall (`wall`) across the way;
+  Up by it, he swings the big sword (david_gsword_smash) and it's down in one blow. Logs and thorns in the wilderness,
+  walls in caves and towns.
+- **New Truths** where there were none: En-Gedi 1, Carmel 2, Hachilah/Ziklag 3, Hebron 2, Jerusalem 2. Quotes checked
+  on ebible.org/eng-web, "Yahweh" as "the LORD"; a cut-short verse ends with "…".
+- **One hidden pomegranate** (toward more health) per world from Adullam on.
+- Where everything is: the `SX_PLACE` table at the end of secrets.js, [kind, room, column]. tools/tests/sxprobe.js lists
+  each room's clear floor; sxcheck.js checks every placement stands on it; sxlook.js and sxsandbox.js show them.

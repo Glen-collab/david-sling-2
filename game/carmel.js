@@ -131,7 +131,7 @@ function c6Build(R) {
   c = R("fields");
   { const rm = "fields", X = k => (c + k) * T;
     ground(c, c + 139);
-    campfire(c + 56, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     c6.folds[rm] = { x: X(70), n: 9 };
     c6.shepherd = rTalker(c6Person(rm, "shepherd_stand", X(60), 1), () => c6ShepherdLines("fields"));
     // west: a pit, a lamb up a two-step rise, another pit, one at the far end

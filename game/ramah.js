@@ -218,7 +218,7 @@ function r2Build(R) {
   c = R("rooftops");
   { const X = k => (c + k) * T;
     ground(c, c + 123);
-    campfire(c + 4, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     rDeco("rooftops", "t_house", c + 9); rBreak("pots", "rooftops", c + 8, 16);
     rTownStair("rooftops", c + 14);
     rRoof("rooftops", X(20), 420, 2); oliveRow(c + 23, onTop(420) - 0.4, 4);
@@ -600,7 +600,7 @@ function r2StoneHits(s) {
 const r2BowUp = (d, dir) => !held(dir > 0 ? "right" : "left") && d.h !== LOW_H;   // (Glen 11-12) Up + the sword: up high; with forward too: flat
 // (Glen 11-12: "he should only have like 3 arrows and he can do arrow pick ups here and there") arrows carried, kept per
 //  save like the bread; bundles lie along the roads (nobgath.js r3Quiver) and come back each time he comes into a room
-const BOW_ARROWS = { START: 3, MAX: 3, BUNDLE: 3 };
+const BOW_ARROWS = { START: 3, MAX: 6, BUNDLE: 3 };   // (Glen 11-30: the bow "readily available": a full quiver holds 6)
 function arrowCount() { try { const v = localStorage.getItem(slotKey("david2Arrows")); return v === null ? BOW_ARROWS.START : Math.max(0, +v || 0); } catch (e) { return BOW_ARROWS.START; } }
 function arrowSet(n) { try { localStorage.setItem(slotKey("david2Arrows"), String(Math.max(0, Math.min(BOW_ARROWS.MAX, n)))); } catch (e) {} }
 function r2LooseArrow(d, dir, up = r2BowUp(d, dir)) {   // (up: from his raised bow hand, Glen's clip)

@@ -119,7 +119,7 @@ function z5Build(R) {
     rHole(rm, c + 60, 3);
     z5Hide(rm, "w4_z_hide_rock", X(68)); z5Guard(rm, 72, 92, 1); z5Hide(rm, "w4_z_hide_rock", X(82)); z5Hide(rm, "w4_rubble_sand", X(96));
     rWild("viper", rm, c + 100); rHyraxFamily(rm, c + 65, 1);
-    campfire(c + 104, GR - 1); z5.back.hills2 = X(105);
+    z5.back.hills2 = X(105);
     z5Hide(rm, "w4_z_hide_rock", X(112)); z5Guard(rm, 116, 136, -1); z5Guard(rm, 124, 146, 1); z5Hide(rm, "w4_rubble_sand", X(128)); z5Hide(rm, "w4_z_hide_rock", X(142));
     rWild("partridge", rm, c + 150);
     rBreak("jar", rm, c + 154, 16);
@@ -129,7 +129,7 @@ function z5Build(R) {
   c = R("horesh");
   { const rm = "horesh", X = k => (c + k) * T;
     ground(c, c + 119);
-    campfire(c + 4, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     rWild("hoopoe", rm, c + 14);
     z5.jonathan = z5Person(rm, "jonathan_idle", X(40), -1, () => !z5Has("z5_jonathan_gone"));
     z5.jonathan.k = Z5.NPC_K * 1.12;   // (Glen 11-17: "I like the size of Jonathan in the hug": standing and talking, matched to it)
@@ -138,7 +138,7 @@ function z5Build(R) {
     // the stranger (Glen's Erem: stand-in clips till his own)
     z5.erem = z5Person(rm, "erem_lie", X(80), 1, () => !z5Has("z5_erem"));   // (Glen's clips face right; lying, his head to the left)
     z5.erem.k = 1.05;   // (sitting: a little bigger, to be seen among the roots)
-    campfire(c + 100, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     z5.eremSeat = X(100);   // (Glen 11-17: after the talk he limps off toward the olive press and fades: that's all we see of him)
     z5Person(rm, "soldier_sit", X(104), -1); z5Person(rm, "soldier_talk", X(107), -1);
     rHyrax(rm, c + 112); rHyraxFamily(rm, c + 44, 2, 1);
@@ -178,7 +178,7 @@ function z5Build(R) {
     ledge(86, 4, 4); ledge(91, 9, 3); hide("w4_rubble_sand", 94, 3); look(98, 92, 1, "pointer", 3);
     ledge(101, 4, 2); ledge(106, 4, 1);
     rHole(rm, c + 36, 72);   // (the gully: the ledges are the only way over)
-    campfire(c + 110, GR - 1); z5.back.hachilah2 = X(111);
+    z5.back.hachilah2 = X(111);
     // the last stretch: a lookout on the ground, then one up on a rock shelf over the way out
     hide("w4_rubble_sand", 115); hide("w4_z_hide_rock", 120); look(126, 131, -1);
     ledge(128, 4, 1); ledge(133, 12, 2); hide("w4_z_hide_rock", 136, 2); look(142, 144, -1, "watcher", 2);
@@ -189,7 +189,7 @@ function z5Build(R) {
   c = R("maon");
   { const rm = "maon", X = k => (c + k) * T;
     ground(c, c + 99);
-    campfire(c + 4, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     z5.runner = z5Person(rm, "soldier_talk", X(16), -1);
     rWild("ostrich", rm, c + 30); rHole(rm, c + 40, 3);
     rLedge(rm, c + 46, 460, 5); rLedge(rm, c + 54, 360, 4);

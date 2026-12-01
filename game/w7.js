@@ -164,7 +164,7 @@ function h7Build(R) {
     //  not") up the hill a rock at a time, over a gully (fall in: a heart, and back), along the ridge past an ibex, and
     //  down toward the camp's fires. Surfaces on whole rows (px): 504 396 288 180 72 -36 -144. *: crumbly
     ground(c, c + 89);
-    campfire(c + 3, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     rHole(rm, c + 14, 62);
     h7Rock(rm, "sand", "m", 10, 504); h7Rock(rm, "sand", "s", 17.5, 396); h7Rock(rm, "red", "l", 12, 288);
     h7Rock(rm, "pale", "m", 21, 180, true); h7Rock(rm, "red", "s", 27, 72);
@@ -211,7 +211,7 @@ function h7Build(R) {
   c = R("mountain");
   { const rm = "mountain";
     ground(c, c + 69);
-    campfire(c + 3, GR - 1);
+    // (Glen 11-30: fewer saves) an olive press was here
     rLedge(rm, c + 18, GR * T - 110, 4); rLedge(rm, c + 27, GR * T - 210, 4); rLedge(rm, c + 36, GR * T - 310, 4);
     rLedge(rm, c + 46, GR * T - 400, 20);
     h7.top = { x: (c + 50) * T, y: GR * T - 400 };
