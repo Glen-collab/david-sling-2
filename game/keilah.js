@@ -594,6 +594,9 @@ function k4DrawFront(camX) {
   const r = region.room; if (!r) return;
   // (Glen 11-17: "put an arrow above him like the other main characters that talk") Abiathar, waiting with the ephod
   if (r.id === "town" && k4Has("k4_saul") && !k4Has("k4_ephod") && !region.script.length && k4.abiathar) upHint(k4.abiathar.x - camX, FOOT - 175);
+  // (Glen 12-01: "put the up arrow above this rock. It isn't clear to go to this one") the prayer rock, till he's asked there
+  for (const o of k4.rocks) if (o.room === r.id && o.id === "hereth" && !k4Has("k4_asked") && !region.script.length && Math.abs(david.x - o.x) < 420)
+    upHint(o.x - camX, FOOT - KIT.w4_prayer_rock.h - 40);
   // (Glen 11-17) at an open gate: Up to go through
   { const gx = r.id === "floors" && k4Has("k4_floors") ? (r.c0 + r.w - 9) * T : r.id === "town" && k4Has("k4_ephod") ? k4.gateX : null;
     if (gx != null && !region.script.length && !k4.gateWalk && david.x > gx - K4.GATE_REACH) upHint(gx + 100 - camX, FOOT - 330); }
