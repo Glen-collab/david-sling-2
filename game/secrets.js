@@ -112,8 +112,8 @@ function sxLedge(room, c, row, size = "m") {   // a ledge of the room's own rock
 // ---- the harp ----
 function rLamb(id, room, c, row, kind, ground) {   // a lost lamb at column c: up on a ledge at row ("ledge"), or caught in a thicket on the floor
   const x = c * T + T / 2, y = kind === "ledge" ? row * T : GR * T, home = regionHas("taken", id);
-  if (kind === "ledge") sxLedge(room, c - 2, row, "m"); else kitImg("w3_thorns");
-  const o = { id, room, kind, x, y, x0: x, y0: y, gx: ground * T + T / 2, state: home ? "gone" : "lost", t: Math.random() * 3, facing: -1 }; sx.lambs.push(o);
+  if (kind === "ledge") sxLedge(room, c - 2, row, "m");
+  const o = { id, room, kind, x, y, x0: x, y0: y, gx: ground * T + T / 2, state: home ? "gone" : "lost", t: Math.random() * 3, facing: -1, f0: ground * T < x ? -1 : 1 }; sx.lambs.push(o);
   return o;
 }
 const sxHarpBlocked = () => !!sx.smash || (typeof r3 !== "undefined" && !!r3.swing);   // (main.js: no sitting down mid-swing)
@@ -138,7 +138,7 @@ function sxHarpUpdate(dt, r) {
   // call the lost
   for (const o of sx.lambs) if (o.room === r.id && o.state === "lost" && Math.abs(o.x - d.x) < H_.CALL_R && Math.abs(o.y - d.y) < 640) {
     o.state = "come"; o.t = 0; o.fx = o.x; o.fy = o.y; o.tx = d.x + (o.x > d.x ? 80 : -80); o.facing = o.x > d.x ? -1 : 1;
-    toast(o.kind === "ledge" ? "The lamb hears the harp... and leaps down to you!" : "The lamb hears the harp and stops struggling... it works free of the thorns and comes to you!");
+    toast(o.kind === "ledge" ? "The lamb hears the harp... and leaps down to you!" : "The sheep hears the harp and stops struggling... it works free of the thorns and comes to you!");
   }
 }
 function sxLambUpdate(dt, r) {
@@ -146,7 +146,7 @@ function sxLambUpdate(dt, r) {
   for (const o of sx.lambs) {
     if (o.room !== r.id) continue; o.t += dt;
     if (o.state === "lost") {
-      if (Math.abs(o.x - d.x) < 300 && Math.abs(o.y - d.y) < 400) sxTell("lamb_" + o.kind, o.kind === "ledge" ? "A lost lamb, stranded up on the rock, bleating. It can't get down, and you can't get up to it." : "A lamb caught in a thicket, struggling in the thorns. It's too frightened to come to you.");
+      if (Math.abs(o.x - d.x) < 300 && Math.abs(o.y - d.y) < 400) sxTell("lamb_" + o.kind, o.kind === "ledge" ? "A lost lamb, stranded up on the rock, bleating. It can't get down, and you can't get up to it." : "A sheep caught in a thicket, struggling in the thorns. It's too frightened to come to you.");
       continue; }
     if (o.state !== "come") continue;
     if (o.kind === "ledge") {   // one leap down to beside him
@@ -168,13 +168,18 @@ function sxLambDraw(camX) {
   for (const o of sx.lambs) {
     if (o.room !== r.id || o.state === "gone") continue;
     const x = o.x - camX; if (x < -200 || x > W + 200) continue;
-    const thick = o.kind === "thicket" && o.state === "lost", th = kitImg("w3_thorns"), K = SX.CUT.thorn;
-    if (o.kind === "thicket" && th) ctx.drawImage(th, o.x0 - camX - K.w * 0.6, GR * T - K.h * 1.05 + 4, K.w * 1.2, K.h * 1.05);   // (the thicket, behind it)
-    const n = o.state === "lost" ? (thick ? "lamb_stomp" : "lamb_stand") : o.state === "come" ? (o.kind === "ledge" ? "lamb_leap" : "lamb_walk") : "lamb_graze";
+    if (o.kind === "thicket") {   // (Glen 12-01: "the same ... sheep from David one") Part One's: his sheep tangled in the thorns, his bush behind and a little one in front (main.js drawSheepOne)
+      const bx = o.x0 - camX, f = o.f0;
+      drawItem("thorn_bush", bx + f * THORN_BUSH_X, GR * T + 8, THORN_BUSH_SIZE);
+      if (o.state === "lost" && SPR.sheep_thorns) drawSprite("sheep_thorns", frameOf("sheep_thorns", o.t), bx, GR * T, f);
+      else { const n = o.state === "come" ? "sheep_walk" : "sheep_graze"; if (SPR[n]) drawSprite(n, frameOf(n, o.t), x, o.y, o.facing); }
+      if (THORN_FRONT) drawItem("thorn_bush", bx - f * THORN_FRONT_X, GR * T + 10, THORN_FRONT_SIZE);
+      continue;
+    }
+    const n = o.state === "lost" ? "lamb_stand" : o.state === "come" ? "lamb_leap" : "lamb_graze";
     const nm = SPR[n] ? n : "lamb_stand"; if (!SPR[nm]) continue;
-    const fr = o.kind === "ledge" && o.state === "come" ? Math.min(SPR[nm].frames - 1, Math.floor(o.t / SX.HARP.HOP * SPR[nm].frames)) : frameOf(nm, o.t);
+    const fr = o.state === "come" ? Math.min(SPR[nm].frames - 1, Math.floor(o.t / SX.HARP.HOP * SPR[nm].frames)) : frameOf(nm, o.t);
     drawSprite(nm, fr, x, o.y, o.facing);
-    if (o.kind === "thicket" && th) if (o.state === "lost") ctx.drawImage(th, 0, th.naturalHeight * 0.55, th.naturalWidth, th.naturalHeight * 0.45, o.x0 - camX - K.w * 0.45, GR * T - K.h * 0.32 + 6, K.w * 0.9, K.h * 0.32);   // (thorns in front of it too, till it's free)   // (thorns in front of it too)
   }
   // notes over what the harp's calmed
   const now = performance.now() / 1000;
