@@ -1937,6 +1937,7 @@ const STORY = {
   MICHAL_AT: 50,       // Michal's column in the halls, after the harp room
   TALK_REACH: 110,     // px: close enough to Jonathan or Michal to press Up and hear them
   WALK_OFF: 140,       // px a second, Saul walking off
+  SAUL_FADE: 1.6,      // s: (Glen 12-01) he turns, takes a few steps and fades out, instead of walking off the street
 };
 region.script = []; region.wait = 0; region.pose = null; region.story = null;
 // (Glen 11-17: "we can go down 'paths' that lead us different forest ways ... use the David back towards us to walk down
@@ -2051,7 +2052,7 @@ function updateStory(dt, r) {
     if (w.mode === "run") { w.x = Math.min(w.to, w.x + STORY.WOMAN_SPEED * dt); if (w.x >= w.to) { w.mode = "stand"; w.t = 0; } }
   }
   S.saul.t += dt; S.jon.t += dt; S.michal.t += dt;
-  if (S.saul.mode === "walk") { S.saul.x += STORY.WALK_OFF * dt; if (S.saul.x > (roomById("town").c0 + roomById("town").w + 2) * T) S.saul.mode = "gone"; }
+  if (S.saul.mode === "walk") { S.saul.x += STORY.WALK_OFF * dt; if (S.saul.t > STORY.SAUL_FADE || S.saul.x > (roomById("town").c0 + roomById("town").w + 2) * T) S.saul.mode = "gone"; }
   if (region.script.length || region.wait > 0 || region.trans || d.deadT > 0 || region.climb) return;
   // the women's song: David comes up the street toward the king
   if (r.id === "town" && S.saul.mode === "stand" && d.x > S.songAt && d.x < S.saul.x && d.onGround) {
@@ -2062,7 +2063,7 @@ function updateStory(dt, r) {
         say: ["1 Samuel 18:7", "The women sang to one another as they played, and said, “Saul has slain his thousands, and David his ten thousands.”"] },
       { fn() { S.saul.mode = "look"; S.saul.t = 0; }, wait: 1.2 },
       { say: ["1 Samuel 18:8-9", "Saul was very angry, and this saying displeased him. He said, “They have credited David with ten thousands, and they have only credited me with thousands. What can he have more but the kingdom?” Saul watched David from that day and forward."] },
-      { fn() { S.saul.mode = "walk"; S.women.forEach(w => { w.mode = "stand"; }); }, wait: 0.4 },
+      { fn() { S.saul.mode = "walk"; S.saul.t = 0; S.women.forEach(w => { w.mode = "stand"; }); }, wait: 0.4 },
     ]);
     return;
   }
@@ -2144,7 +2145,7 @@ function drawStory(camX) {
   const gy = GR * T, on = x => x - camX > -300 && x - camX < W + 300;
   const s = S.saul;
   if (s.mode !== "gone" && on(s.x)) {   // Glen's purple Saul, a head taller (SAUL_BIG), facing David (left)
-    if (s.mode === "walk") drawSprite("saul_walk", frameOf("saul_walk", s.t), s.x - camX, gy, 1, SAUL_BIG);   // (off to the right, the way his walk sheet faces)
+    if (s.mode === "walk") { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - s.t / STORY.SAUL_FADE); drawSprite("saul_walk", frameOf("saul_walk", s.t), s.x - camX, gy, 1, SAUL_BIG); ctx.restore(); }   // (off to the right, the way his walk sheet faces)
     else if (s.mode === "look") { const n = SPR.saul_look_back.frames; drawSprite("saul_look_back", onceFrame(n, s.t, 160), s.x - camX, gy, -1, SAUL_BIG); }
     else drawSprite("saul_look_back", 0, s.x - camX, gy, -1, SAUL_BIG);
   }
