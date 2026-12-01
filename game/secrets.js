@@ -18,7 +18,7 @@ const SX = {
   FOOD_H: 34,                // a food drawn this tall
   DROP_FOOD: ["raisins", "figs", "dates", "grapes", "roasted_grain", "cheese"],   // what falls out of a jar or a basket
   ARROWS_R: 36,              // px: how near to pick up a bundle
-  LOOSE: { HP: 3, TILE: 36 },  // stones (a charged stone: 2), each patch a few tiles
+  LOOSE: { HP: 3, TILE: 36, OVER: 24, SINK: 8 },   // (OVER: px the heap stands over the patch; SINK: px its foot goes into the floor)  // stones (a charged stone: 2), each patch a few tiles
   CUT: {
     REACH: 2.6,              // tiles from its side: Up here and he swings
     HIT: 8, K: 1.0,          // david_gsword_smash: the frame the blade lands; his size with it
@@ -321,13 +321,11 @@ function sxDraw(camX) {
     if (o.room !== r.id || o.broken) continue;
     const x = o.x0 - camX + (o.shake > 0 ? Math.sin(now * 90) * 4 * o.shake / 0.3 : 0), w = o.x1 - o.x0, h = o.y1 - o.y0;
     if (x > W || x + w < 0) continue;
-    const im = ITEM.stone_wall;
-    if (im && im.naturalWidth) { const th = (w + 8) * im.naturalHeight / im.naturalWidth, n = Math.max(1, Math.round((h + 8) / (th * 0.8)));
-      for (let i = n - 1; i >= 0; i--) ctx.drawImage(im, x - 4, o.y1 + 2 - (i + 1) * (h + 8) / n - th * 0.2, w + 8, th); }
+    // (Glen 12-01: "mini rock gates", two of his dry-stone walls stacked) one heap of his loose stones instead, a bit wider
+    //  than the patch, its top at the patch's top
+    const im = ITEM.rubble_stones, L = SX.LOOSE;
+    if (im && im.naturalWidth) { const th = h + L.OVER, tw = th * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, x + w / 2 - tw / 2, o.y1 + L.SINK - th, tw, th); }
     else { ctx.fillStyle = "#b9a682"; ctx.fillRect(x, o.y0, w, h); }
-    ctx.save(); ctx.strokeStyle = "rgba(40,28,14,0.55)"; ctx.lineWidth = 2; ctx.beginPath();
-    ctx.moveTo(x + w * 0.3, o.y0 + 4); ctx.lineTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.34, o.y0 + h * 0.7);
-    ctx.moveTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.7, o.y0 + h * 0.55); ctx.stroke(); ctx.restore();
   }
   if (!sxNob() && typeof r3 !== "undefined") { r3PropsDraw(camX); r3SwingDraw(camX); }
   for (const o of sx.coils) {   // his coiled rope, tied up high
@@ -444,7 +442,7 @@ const SX_PLACE = {
     //  lands on the ledge under it), a rope ladder up to the side cave, a rope at the top of the shaft to the camp that
     //  drops when he's up there, and a swing rope coiled up in the Long Climb, out to a ledge with nothing else near it
     //  (hung about 7 rows over what they land on: in sight, and only an arrow or a stone gets them down)
-    ["hang", "well", 35, -61, "grapes"], ["hang", "ledges", 29, -33, "fig_cake"], ["hang", "roost", 18, -39, "grapes"], ["hang", "climb", 21, -49, "figs"],
+    ["hang", "well", 35, -61, "grapes"], ["hang", "ledges", 29, -33, "fig_cake"], ["hang", "roost", 21, -39, "grapes"], ["hang", "climb", 21, -49, "figs"],
     ["rope", "roost", 22, -32],   // (a rope, not his rope ladder: that one's drawn as tall as it hangs, too big down a tall cave)
     ["rope", "campshaft", 22, -42, true],
     ["coil", "climb", 13, -58, 13], ["ledge", "climb", 2, -48, "l", ["food", "bread"]], ["ledge", "climb", 25, -47, "s"]],

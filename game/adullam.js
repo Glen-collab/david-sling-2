@@ -57,7 +57,7 @@ const R4 = {
   ZIG: { DY: 115, GAP: 55, EDGE: 70, SIZES: ["m", "l", "s", "m", "l"] },
   // (Glen 11-13: "swimming under stuff") rock down into the water: its bottom BELOW px under the waterline; under it he
   //  stays UNDER px below that (no air there: swim through)
-  LID: { BELOW: 95, UNDER: 30 },
+  LID: { BELOW: 95, UNDER: 30, FADE: 34 },   // (FADE: px its sides and bottom fade into the water)
   // the long rooms: his panorama scrolls at most this fast (a slower one: the whole picture from one end of the room to the other)
   FILL_P: 0.55,
   // (Glen 11-13: "the 400 ... the Israelites that are scared and the Israelites that are running away") Part One's five
@@ -242,7 +242,7 @@ const r4Pit = (room, c, w, crumble = false) => rHole(room, c, w, crumble ? { cru
 // rock coming down into the water from column c, w wide: he can't go over it, only swim under (r4Hold)
 function r4Lid(room, c, w) {
   const r = roomById(room), y = r.water + R4.LID.BELOW;
-  r4.lids.push({ room, x0: c * T, x1: (c + w) * T, y, rock: r.rock });
+  r4.lids.push({ room, x0: c * T, x1: (c + w) * T, y, rock: r.rock }); kitImg("w4_rocks_dark");
   block(c, 0, w, Math.floor(y / T), 6);   // (6: solid, no dirt drawn: r4DrawLids draws the rock)
 }
 const r4LidAt = (r, x) => r4.lids.find(l => l.room === r.id && x > l.x0 - 14 && x < l.x1 + 14);
@@ -973,23 +973,37 @@ function r4DrawMen(camX) {
   }
 }
 // the rock down into the water (r4Lid): his rock pile, row on row, the bottom row upside down (hanging)
+// (Glen 12-01: "you can see the outline of the square box those rocks are in") each lid drawn on its own canvas, then its
+//  sides and bottom faded out (R4.LID.FADE px) so no edge of the box shows in the water
+const r4LidCanvas = document.createElement("canvas");
 function r4DrawLids(camX) {
   for (const l of r4.lids) {
     if (l.room !== region.room.id) continue;
     const x0 = l.x0 - camX, x1 = l.x1 - camX; if (x1 < -60 || x0 > W + 60) continue;
-    const n = "w4_rocks_dark", k = KIT[n], im = kitImg(n);
-    ctx.save(); ctx.beginPath(); ctx.rect(x0 - 24, camY, x1 - x0 + 48, l.y - camY + 30); ctx.clip();
-    ctx.fillStyle = "#15120e"; ctx.fillRect(x0, camY, x1 - x0, l.y - camY - 20);
-    if (im) for (let y = l.y - k.h + 30, row = 0; y > camY - k.h; y -= k.h * 0.55, row++)
+    const n = "w4_rocks_dark", k = KIT[n], im = kitImg(n), F = R4.LID.FADE, P = 24;
+    const bx = Math.floor(x0 - P), bw = Math.ceil(x1 - x0 + 2 * P), top = Math.min(camY, l.y - 200), bh = Math.ceil(l.y + 30 - top);
+    if (bw <= 0 || bh <= 0) continue;
+    const cv = r4LidCanvas; if (cv.width < bw) cv.width = bw; if (cv.height < bh) cv.height = bh;
+    const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, cv.width, cv.height);
+    g.translate(-bx, -top);
+    g.fillStyle = "#15120e"; g.fillRect(x0, top, x1 - x0, l.y - top - 20);
+    if (im) for (let y = l.y - k.h + 30, row = 0; y > top - k.h; y -= k.h * 0.55, row++)
       for (let x = x0 - 30 + (row & 1) * k.w * 0.3, i = 0; x < x1 - 10; x += k.w * 0.6, i++) {
-        ctx.save(); ctx.translate(Math.round(x + k.w / 2), Math.round(y + k.h / 2));
-        if (row === 0) ctx.scale((i & 1) ? -1 : 1, -1); else if ((i + row) & 1) ctx.scale(-1, 1);
-        ctx.drawImage(im, -k.w / 2, -k.h / 2, k.w, k.h); ctx.restore();
+        g.save(); g.translate(Math.round(x + k.w / 2), Math.round(y + k.h / 2));
+        if (row === 0) g.scale((i & 1) ? -1 : 1, -1); else if ((i + row) & 1) g.scale(-1, 1);
+        g.drawImage(im, -k.w / 2, -k.h / 2, k.w, k.h); g.restore();
       }
-    const g = ctx.createLinearGradient(0, l.y - 160, 0, l.y + 30); g.addColorStop(0, "rgba(10,8,6,0.75)"); g.addColorStop(1, "rgba(10,8,6,0.25)");
-    ctx.fillStyle = "rgba(10,8,6,0.75)"; ctx.fillRect(x0 - 24, camY, x1 - x0 + 48, l.y - 160 - camY);
-    ctx.fillStyle = g; ctx.fillRect(x0 - 24, l.y - 160, x1 - x0 + 48, 190);
-    ctx.restore();
+    const gr = g.createLinearGradient(0, l.y - 160, 0, l.y + 30); gr.addColorStop(0, "rgba(10,8,6,0.75)"); gr.addColorStop(1, "rgba(10,8,6,0.25)");
+    g.fillStyle = "rgba(10,8,6,0.75)"; g.fillRect(bx, top, bw, l.y - 160 - top);
+    g.fillStyle = gr; g.fillRect(bx, l.y - 160, bw, 190);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-in";
+    const h = g.createLinearGradient(0, 0, bw, 0), e = Math.min(0.45, F / bw);
+    h.addColorStop(0, "rgba(0,0,0,0)"); h.addColorStop(e, "#000"); h.addColorStop(1 - e, "#000"); h.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = h; g.fillRect(0, 0, bw, bh);
+    const v = g.createLinearGradient(0, 0, 0, bh); v.addColorStop(0, "#000"); v.addColorStop(Math.max(0, 1 - F / bh), "#000"); v.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = v; g.fillRect(0, 0, bw, bh);   // (the whole of it: destination-in keeps only what's covered)
+    g.globalCompositeOperation = "source-over";
+    ctx.drawImage(cv, 0, 0, bw, bh, bx, top, bw, bh);
   }
 }
 const r4DarkCanvas = document.createElement("canvas");   // (sized when first drawn: the screen isn't made when this loads)
