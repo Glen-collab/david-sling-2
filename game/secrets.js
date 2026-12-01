@@ -35,7 +35,7 @@ const SX = {
   // (Glen 12-01: "Jonathan's bow ... I want that readily available"; "use ropes to shoot down if we need to swing")
   //  HANG: fruit up high on a stem: only an arrow (or a stone thrown up) brings it down, onto what's under it. COIL: a swing
   //  rope coiled up at its tie: shoot it loose and it drops into a swing (nobgath.js's, Left and Right to swing, A to let go)
-  HANG: { STEM: 46, HIT: 42, G: 1500, FOOD_H: 36, POM_H: 40 },
+  HANG: { STEM: 46, HIT: 42, G: 1500, FOOD_H: 36, POM_H: 40, GRAB_X: 40, GRAB_UP: 30 },   // (GRAB: px from him his hand reaches it: sideways, over his head)
   COIL: { HIT: 60, K: 0.55 },
   // (Glen 12-01: "there is no point for the harp in this game") the harp on the left shoulder ({harp}), sitting anywhere:
   //  REST: strength back, HEAL hearts every EVERY s, unless something's within SAFE px (an olive press: its own, faster);
@@ -202,6 +202,9 @@ function sxUpdate(dt, r) {
   for (const o of sx.loose) { o.shake = Math.max(0, o.shake - dt); o.cool = Math.max(0, o.cool - dt); }
   for (const o of sx.cuts) { o.shake = Math.max(0, o.shake - dt); if (o.broken) o.t += dt; }
   for (const q of sx.chips) { q.t += dt; q.vy += 1400 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+  // (Glen 12-01: "I can reach it but it does nothing") his hand (a jump's top, or the leap) reaching the fruit knocks it down
+  for (const h of sx.hangs) if (h.room === r.id && h.state === "hang") { const [fx, fy] = sxHangAt(h);
+    if (Math.abs(d.x - fx) < SX.HANG.GRAB_X && fy > d.y - (d.h || 120) - SX.HANG.GRAB_UP && fy < d.y) { h.state = "fall"; h.vy = 0; sfx("stone_hit", h.x, 0.25, 1.4); } }
   for (const h of sx.hangs) if (h.room === r.id && h.state === "fall") {   // (down onto what's under it: there, what it was)
     h.vy += SX.HANG.G * dt; h.y += h.vy * dt;
     if (h.y >= h.land) { h.y = h.land; h.state = "down"; regionAdd("taken", h.id); sfx("stone_hit", h.x, 0.25, 0.7); for (const f of region.relics) if (f.need === h.id) f.readyT = 0; }
@@ -212,7 +215,7 @@ function sxUpdate(dt, r) {
   }
   for (const o of sx.loose) if (o.room === r.id && !o.broken && Math.abs(d.x - (o.x0 + o.x1) / 2) < 300 && Math.abs(d.y - o.y1) < 150)   // (Glen 12-01: "mini rock gates here for some reason")
     sxTell("looseNear", "A little pile of loose stones, not like the rock around it. Something's in it: knock it down with stones (or the sword).");
-  for (const h of sx.hangs) if (h.room === r.id && h.state === "hang" && Math.abs(d.x - h.x) < 380 && d.y > h.y) sxTell("hang", "Something's hanging up high, out of reach. Knock it down with an arrow, or a stone thrown up.");
+  for (const h of sx.hangs) if (h.room === r.id && h.state === "hang" && Math.abs(d.x - h.x) < 380 && d.y > h.y) sxTell("hang", "Something's hanging up high. Jump up and grab it, or knock it down with an arrow, or a stone thrown up.");
   for (let i = sx.chips.length - 1; i >= 0; i--) if (sx.chips[i].t > sx.chips[i].life) sx.chips.splice(i, 1);
   // by one of Goliath's sword's: say so (once), or show the Up arrow
   sxHarpUpdate(dt, r); sxLambUpdate(dt, r);
