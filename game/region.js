@@ -1713,6 +1713,7 @@ function updateBeasts(dt, r) {
     if (b.room !== r.id || beastAway(b)) continue;
     b.t += dt; b.cool = Math.max(0, b.cool - dt);
     if (b.dead) continue;
+    if (b.calm > 0) { b.calm -= dt; continue; }   // (secrets.js: calmed by the harp, it stays where it is and does nothing)
     if (b.kind === "phil") { updatePhil(b, dt); continue; }
     if (WILD[b.kind]) { updateWild(b, dt, r); continue; }   // (wildlife.js)
     const dx = d.x - b.x;

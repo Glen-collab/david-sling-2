@@ -37,12 +37,18 @@ const SX = {
   //  rope coiled up at its tie: shoot it loose and it drops into a swing (nobgath.js's, Left and Right to swing, A to let go)
   HANG: { STEM: 46, HIT: 42, G: 1500, FOOD_H: 36, POM_H: 40 },
   COIL: { HIT: 60, K: 0.55 },
+  // (Glen 12-01: "there is no point for the harp in this game") the harp on the left shoulder ({harp}), sitting anywhere:
+  //  REST: strength back, HEAL hearts every EVERY s, unless something's within SAFE px (an olive press: its own, faster);
+  //  CALM: an animal within CALM_R px, after CALM_AFTER s of playing, stays still CALM s (1 Samuel 16:23: the music calmed
+  //  Saul); CALL: a lost lamb within CALL_R px comes to it (high on a ledge, or caught in a thicket: Genesis 22:13)
+  HARP: { EVERY: 2.2, HEAL: 1, SAFE: 420, CALM_R: 650, CALM: 8, CALM_AFTER: 0.15, CALL_R: 720, WALK: 170, HOP: 1.1, HINT_HURT: 0.6,
+    CALM_KINDS: ["bat2", "rat2", "spider", "spiderw", "crow", "raven", "vulture", "eagle", "owl", "stork", "viper", "wildass", "caracal", "hornet", "bee", "locusts", "flies"] },
   MIGHT: {
     short: { TIME: 1.3, NEED: 12, GOLD: 0.6, DMG: [50, 100] },   // (seconds of mashing; presses to fill it; the gold line; a swing's damage of 100)
   },
 };
-const sx = { quivers: [], loose: [], cuts: [], pillars: [], hangs: [], coils: [], smash: null, told: {}, ate: {}, chips: [] };
-function sxReset() { for (const k of ["quivers", "loose", "cuts", "pillars", "hangs", "coils", "chips"]) sx[k].length = 0; sx.smash = null; }
+const sx = { quivers: [], loose: [], cuts: [], pillars: [], hangs: [], coils: [], lambs: [], smash: null, told: {}, ate: {}, chips: [], harpT: 0, restT: 0, stillT: 0 };
+function sxReset() { for (const k of ["quivers", "loose", "cuts", "pillars", "hangs", "coils", "lambs", "chips"]) sx[k].length = 0; sx.smash = null; }
 const sxNob = () => REGION.key === "nobgath";   // (Nob runs its own ropes, ladders and swings: nobgath.js; anywhere else, they run from here)
 const sxTell = (k, t) => { if (sx.told[k]) return; sx.told[k] = true; toast(t); };
 
@@ -103,6 +109,79 @@ function sxLedge(room, c, row, size = "m") {   // a ledge of the room's own rock
   if (typeof r4L === "function" && REGION.key === "adullam") return r4L(room, rr.rock || "dark", size, c * T, row * T);
   rLedge(room, c, row * T, size === "l" ? 6 : size === "s" ? 2 : 4); return { c: c + 1, y: row * T };
 }
+// ---- the harp ----
+function rLamb(id, room, c, row, kind, ground) {   // a lost lamb at column c: up on a ledge at row ("ledge"), or caught in a thicket on the floor
+  const x = c * T + T / 2, y = kind === "ledge" ? row * T : GR * T, home = regionHas("taken", id);
+  if (kind === "ledge") sxLedge(room, c - 2, row, "m"); else kitImg("w3_thorns");
+  const o = { id, room, kind, x, y, x0: x, y0: y, gx: ground * T + T / 2, state: home ? "gone" : "lost", t: Math.random() * 3, facing: -1 }; sx.lambs.push(o);
+  return o;
+}
+const sxHarpBlocked = () => !!sx.smash || (typeof r3 !== "undefined" && !!r3.swing);   // (main.js: no sitting down mid-swing)
+function sxHarpUpdate(dt, r) {
+  const d = david, H_ = SX.HARP, playing = d.harp && d.state === "harp";
+  sx.harpT = playing ? sx.harpT + dt : 0;
+  // (once) hurt and standing about: say so
+  sx.stillT = d.onGround && Math.abs(d.vx) < 20 && !d.harp && d.hearts < d.maxHearts * H_.HINT_HURT ? sx.stillT + dt : 0;
+  if (sx.stillT > 2.5) sxTell("harprest", "Hurt? Sit and play the harp ({harp}) to rest a while: your strength comes back.");
+  if (!playing) return;
+  // calm what's near
+  if (sx.harpT > H_.CALM_AFTER) for (const b of region.beasts) if (b.room === r.id && !b.dead && H_.CALM_KINDS.includes(b.kind) && Math.hypot(b.x - d.x, b.y - d.y) < H_.CALM_R) {
+    if (!(b.calm > 0)) sxTell("harpcalm", "The harp's song calms them. “David took the harp, and played with his hand; so Saul was refreshed” (1 Samuel 16:23).");
+    b.calm = H_.CALM; }
+  // rest (an olive press heals its own way, faster: main.js)
+  const press = fires.some(f => Math.abs(f.x - d.x) < 260 && Math.abs(f.y - d.y) < 80);
+  const danger = region.beasts.some(b => b.room === r.id && !b.dead && !beastAway(b) && !(b.calm > 0) && Math.abs(b.x - d.x) < H_.SAFE && Math.abs(b.y - d.y) < 400);
+  if (!press && d.hearts < d.maxHearts) {
+    if (danger) sxTell("harpdanger", "Too dangerous to rest with something so close.");
+    else if ((sx.restT += dt) > H_.EVERY) { sx.restT = 0; d.hearts = Math.min(d.maxHearts, d.hearts + HPU * H_.HEAL); sfx("heal", undefined, 0.3); }
+  }
+  // call the lost
+  for (const o of sx.lambs) if (o.room === r.id && o.state === "lost" && Math.abs(o.x - d.x) < H_.CALL_R && Math.abs(o.y - d.y) < 640) {
+    o.state = "come"; o.t = 0; o.fx = o.x; o.fy = o.y; o.tx = d.x + (o.x > d.x ? 80 : -80); o.facing = o.x > d.x ? -1 : 1;
+    toast(o.kind === "ledge" ? "The lamb hears the harp... and leaps down to you!" : "The lamb hears the harp and stops struggling... it works free of the thorns and comes to you!");
+  }
+}
+function sxLambUpdate(dt, r) {
+  const d = david, H_ = SX.HARP;
+  for (const o of sx.lambs) {
+    if (o.room !== r.id) continue; o.t += dt;
+    if (o.state === "lost") {
+      if (Math.abs(o.x - d.x) < 300 && Math.abs(o.y - d.y) < 400) sxTell("lamb_" + o.kind, o.kind === "ledge" ? "A lost lamb, stranded up on the rock, bleating. It can't get down, and you can't get up to it." : "A lamb caught in a thicket, struggling in the thorns. It's too frightened to come to you.");
+      continue; }
+    if (o.state !== "come") continue;
+    if (o.kind === "ledge") {   // one leap down to beside him
+      const k = Math.min(1, o.t / H_.HOP); o.x = o.fx + (o.tx - o.fx) * k; o.y = o.fy + (GR * T - o.fy) * k - Math.sin(k * Math.PI) * 160;
+      if (k >= 1) sxLambHome(o);
+    } else {
+      o.x += o.facing * H_.WALK * dt;
+      if ((o.facing > 0 && o.x >= o.tx) || (o.facing < 0 && o.x <= o.tx)) sxLambHome(o);
+    }
+  }
+}
+function sxLambHome(o) {   // with David: what it was keeping lies at its feet
+  o.state = "home"; o.y = GR * T; o.t = 0; regionAdd("taken", o.id);
+  for (const f of region.relics) if (f.need === o.id) { f.x = o.x + o.facing * 50; f.y = GR * T; f.readyT = 0.3; }
+  if (typeof chime === "function") { chime(4); setTimeout(() => chime(7), 160); }
+}
+function sxLambDraw(camX) {
+  const r = region.room; if (!r) return;
+  for (const o of sx.lambs) {
+    if (o.room !== r.id || o.state === "gone") continue;
+    const x = o.x - camX; if (x < -200 || x > W + 200) continue;
+    const thick = o.kind === "thicket" && o.state === "lost", th = kitImg("w3_thorns"), K = SX.CUT.thorn;
+    if (o.kind === "thicket" && th) ctx.drawImage(th, o.x0 - camX - K.w * 0.6, GR * T - K.h * 1.05 + 4, K.w * 1.2, K.h * 1.05);   // (the thicket, behind it)
+    const n = o.state === "lost" ? (thick ? "lamb_stomp" : "lamb_stand") : o.state === "come" ? (o.kind === "ledge" ? "lamb_leap" : "lamb_walk") : "lamb_graze";
+    const nm = SPR[n] ? n : "lamb_stand"; if (!SPR[nm]) continue;
+    const fr = o.kind === "ledge" && o.state === "come" ? Math.min(SPR[nm].frames - 1, Math.floor(o.t / SX.HARP.HOP * SPR[nm].frames)) : frameOf(nm, o.t);
+    drawSprite(nm, fr, x, o.y, o.facing);
+    if (o.kind === "thicket" && th) if (o.state === "lost") ctx.drawImage(th, 0, th.naturalHeight * 0.55, th.naturalWidth, th.naturalHeight * 0.45, o.x0 - camX - K.w * 0.45, GR * T - K.h * 0.32 + 6, K.w * 0.9, K.h * 0.32);   // (thorns in front of it too, till it's free)   // (thorns in front of it too)
+  }
+  // notes over what the harp's calmed
+  const now = performance.now() / 1000;
+  for (const b of region.beasts) if (b.room === r.id && b.calm > 0 && !b.dead) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, b.calm) * 0.85; ctx.fillStyle = "#fff4c0"; ctx.font = "bold 26px Georgia, serif"; ctx.textAlign = "center";
+    ctx.fillText("\u266A", b.x - camX + Math.sin(now * 2 + b.x) * 8, b.y - 90 - (now * 20 + b.x) % 30); ctx.restore(); }
+}
 function sxOpen(o, rows) {   // (a cracked wall: the hole at its bottom; the rest of it stays)
   const hole = o.kind === "wall" ? SX.CUT.wall.hole : rows, y0 = o.r ?? GR - hole;
   for (let x = o.c; x < o.c + o.w; x++) for (let y = y0; y < y0 + (o.r !== undefined ? rows : hole); y++) if (solid[y]) solid[y][x] = 0;
@@ -129,6 +208,7 @@ function sxUpdate(dt, r) {
   for (const h of sx.hangs) if (h.room === r.id && h.state === "hang" && Math.abs(d.x - h.x) < 380 && d.y > h.y) sxTell("hang", "Something's hanging up high, out of reach. Knock it down with an arrow, or a stone thrown up.");
   for (let i = sx.chips.length - 1; i >= 0; i--) if (sx.chips[i].t > sx.chips[i].life) sx.chips.splice(i, 1);
   // by one of Goliath's sword's: say so (once), or show the Up arrow
+  sxHarpUpdate(dt, r); sxLambUpdate(dt, r);
   const c = sxCutNear(d);
   if (c && !hasSkill("heavySword")) sxTell("cut_" + c.kind, c.kind === "log" ? "A dead tree across the way. Something heavy could split it." : c.kind === "thorn" ? "A hedge of thorns, too thick to push through. Something heavy could cut it down." : "Cracked stone. Something heavy could break it.");
   const m = sx.smash; if (!m) return;
@@ -258,6 +338,7 @@ function sxDraw(camX) {
     if (h.state === "hang") { const g = ctx.createRadialGradient(x + sw, h.y - hh / 2, 2, x + sw, h.y - hh / 2, 44); g.addColorStop(0, "rgba(255,240,170,0.5)"); g.addColorStop(1, "rgba(255,230,150,0)"); ctx.fillStyle = g; ctx.fillRect(x + sw - 46, h.y - hh / 2 - 46, 92, 92); }   // (a glow: seen in a dark cave)
     if (im && im.naturalWidth) ctx.drawImage(im, x + sw - im.naturalWidth * hh / im.naturalHeight / 2, h.y - hh, im.naturalWidth * hh / im.naturalHeight, hh);
   }
+  sxLambDraw(camX);
   for (const o of sx.pillars) {   // his watercourse pillar, stacked up from its foot, cut off flat at its top
     if (o.room !== r.id) continue; const K = SX.CLIMB, im = roomImg(K.art); if (!im) continue;
     const ww = o.x1 - o.x0 + K.wide, ph = K.h * ww / K.w, x = o.x0 - camX - K.wide / 2, bot = o.bot >= GR * T ? FOOT : o.bot;
@@ -366,12 +447,15 @@ const SX_PLACE = {
   ziph: [["food", "hills", 28, "figs"], ["food", "horesh", 76, "raisins"], ["food", "hachilah", 126, "cheese"], ["food", "mountain", 108, "bread"], ["food", "wadi", 46, "dates"],
     ["arrows", "hills", 86], ["arrows", "horesh", 6], ["arrows", "mountain", 52], ["arrows", "mountain", 215],
     ["cut", "horesh", 50, "thorn"],   // (Horesh: "a wood", a thicket)
-    ["loose", "goatpath", 56, ["food", "fig_cake"]], ["loose", "maon", 50, ["pom"]]],
+    ["loose", "goatpath", 56, ["food", "fig_cake"]], ["loose", "maon", 50, ["pom"]],
+    // (Glen 12-01) a lost lamb up on the rock: the harp calls it down (["lamb", room, column, its ledge's row, kind, find, a floor column])
+    ["lamb", "hills", 116, 6, "ledge", ["truth", "He restores my soul. He guides me in the paths of righteousness for his name’s sake. (Psalm 23:3)"], 118]],
   engedi: [["food", "inner", 20, "raisins"], ["food", "camp", 30, "lentils"],   // (not the men's foods: dates, figs, honey are theirs to carry home) ["food", "pens", 36, "cheese"], ["food", "hideout", 20, "bread"],
     ["arrows", "pens", 82], ["arrows", "spring", 80], ["arrows", "wild", 138], ["arrows", "hideout", 40],
     ["cut", "wild", 8, "thorn"],
     ["loose", "pens", 68, ["pom"]], ["loose", "hollow", 65, ["food", "fig_cake"]],
-    ["loose", "camp", 44, ["truth", "He said to his men, “The LORD forbid that I should do this thing to my lord, the LORD’s anointed…” (1 Samuel 24:6)"]]],
+    ["loose", "camp", 44, ["truth", "He said to his men, “The LORD forbid that I should do this thing to my lord, the LORD’s anointed…” (1 Samuel 24:6)"]],
+    ["lamb", "pens", 8, 0, "thicket", ["truth", "Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me. Your rod and your staff, they comfort me. (Psalm 23:4)"], 13]],   // (the sheepfolds: 1 Samuel 24:3)
   carmel: [["food", "camp", 40, "lentils"], ["food", "fields", 30, "grapes"], ["food", "fields", 100, "figs"], ["food", "hills", 25, "cheese"], ["food", "shearing", 20, "grapes"], ["food", "road", 8, "dates"], ["food", "valley", 30, "cheese"],   // (not Abigail's gifts: those are hers to load)
     ["arrows", "fields", 70], ["arrows", "hills", 55], ["arrows", "road", 152],
     ["truth", "camp", 10, "A gentle answer turns away wrath, but a harsh word stirs up anger. (Proverbs 15:1)"],
@@ -386,6 +470,7 @@ const SX_PLACE = {
     ["truth", "fire", 20, "The LORD will give to every man his righteousness and his faithfulness… (1 Samuel 26:23)"],
     ["loose", "ziklag", 66, ["truth", "David was greatly distressed, for the people spoke of stoning him, because the souls of all the people were grieved, every man for his sons and for his daughters; but David strengthened himself in the LORD his God. (1 Samuel 30:6)"]],
     ["loose", "wagons", 122, ["pom"]],
+    ["lamb", "besor", 60, 0, "thicket", ["truth", "The LORD is my shepherd; I shall lack nothing. (Psalm 23:1)"], 56],   // (by the brook Besor: "David took all the flocks and the herds", 1 Samuel 30:20)
     ["truth", "camp", 113, "For as his share is who goes down to the battle, so shall his share be who stays with the baggage. They shall share alike. (1 Samuel 30:24)"]],
   hebron: [["food", "hebron", 20, "bread"], ["food", "gibeon", 30, "figs"], ["food", "chase", 10, "raisins"], ["food", "gate", 20, "cheese"],   // (none in the Feast: the tribes' foods there are for the table)
     ["arrows", "hebron", 60], ["arrows", "gate", 40], ["arrows", "gibeon", 12],
@@ -415,6 +500,7 @@ function sxPlace() {   // region.js regionInit: this region's, from the table
     else if (kind === "truth") find(["truth", e[3]], room, col, null);
     else if (kind === "arrows") rArrows(room, c0 + col);
     else if (kind === "loose") { const lid = id("loose", room, col); rLoose(lid, room, c0 + col, GR - 2, 2, 2); if (e[3]) find(e[3], room, col + 1, lid); }
+    else if (kind === "lamb") { const o = rLamb(id("lamb", room, col), room, c0 + col, e[3], e[4], c0 + e[6]); if (e[5]) find(e[5], room, e[6], o.id); }   // [lamb, room, column, its ledge's row, "ledge"/"thicket", find, a floor column for the find]
     else if (kind === "hang") rHang(id("hang", room, col), room, c0 + col, e[3], e[4]);
     else if (kind === "ledge") { const l = sxLedge(room, c0 + col, e[3], e[4] || "m"); if (e[5]) find(e[5], room, l.c - c0, null, l.y / T - 1); }
     else if (kind === "coil") rCoil(id("coil", room, col), room, c0 + col, e[3], e[4]);

@@ -251,12 +251,13 @@ addEventListener("keyup", e => { keys[e.code] = false; });
 
 // NES: the D-pad, A, B, Select, Start. A SNES controller adds X and Y as one-button shortcuts:
 //   X = roll (same as Down + A)   Y = the harp (same as Select)
-const BUTTONS = ["up", "down", "left", "right", "a", "b", "select", "start", "x", "y", "r"];   // (r: the right shoulder, Part Two's bow, Glen 11-12)
+const BUTTONS = ["up", "down", "left", "right", "a", "b", "select", "start", "x", "y", "r", "l"];   // (l: the left shoulder, Part Two's harp, Glen 12-01)   // (r: the right shoulder, Part Two's bow, Glen 11-12)
 const NES_BUTTONS = 8;   // the setup can stop after Start for a controller without X and Y
 const KEYMAP = {
   up: ["ArrowUp", "KeyW"], down: ["ArrowDown", "KeyS"], left: ["ArrowLeft", "KeyA"], right: ["ArrowRight", "KeyD"],
   a: ["KeyZ", "Space", "KeyK"], b: ["KeyX", "KeyJ"], select: ["ShiftLeft", "ShiftRight", "KeyC"], start: ["Enter", "Escape"],
   x: ["KeyV", "KeyF"], y: ["KeyG"],   // (Part Two: X = the sword, Y = the shield; engedi.js)
+  l: ["KeyQ"],   // (Part Two: the harp, the left shoulder: Glen 12-01, "there is no point for the harp in this game")
   r: ["KeyB"],   // (Part Two: the bow, the right shoulder: straight ahead, or with Up held, high; ramah.js regionBow)
 };
 // each controller's buttons are remembered separately (an NES and a SNES controller can both be set up)
@@ -299,6 +300,7 @@ function defaultPadState(p) {
     start: !!(p.buttons[9] && p.buttons[9].pressed),
     x: !!(p.buttons[3] && p.buttons[3].pressed),
     r: !!(p.buttons[5] && p.buttons[5].pressed),   // (RB / R1)
+    l: !!(p.buttons[4] && p.buttons[4].pressed),   // (LB / L1)
     y: false,
   };
 }
@@ -308,7 +310,7 @@ const input2 = { now: {}, prev: {} };   // the second controller: the lamb (only
 function padState(p) { const m = mapFor(p); return m ? Object.fromEntries(BUTTONS.map(b => [b, padControl(p, m[b])])) : defaultPadState(p); }
 // (Part Two) Player 2 on the keyboard: the number pad. p2Swap (key P, player2.js): the one controller plays Player 2
 const P2_KEYMAP = { up: ["Numpad8"], down: ["Numpad5", "Numpad2"], left: ["Numpad4"], right: ["Numpad6"], a: ["Numpad0"], b: ["NumpadDecimal"],
-  select: ["NumpadAdd"], start: [], x: ["Numpad3"], y: [], r: [] };
+  select: ["NumpadAdd"], start: [], x: ["Numpad3"], y: [], r: [], l: [] };
 let p2Swap = false;
 function pollInput() {
   input2.prev = input2.now;
@@ -324,6 +326,7 @@ function pollInput() {
   if (p && !setup.active) {
     const ps = padMap ? Object.fromEntries(BUTTONS.map(b => [b, padControl(p, padMap[b])])) : defaultPadState(p);
     if (padMap && !padMap.r) ps.r = !!(p.buttons[5] && p.buttons[5].pressed);   // (a controller set up before the bow had a button: RB)
+    if (padMap && !padMap.l) ps.l = !!(p.buttons[4] && p.buttons[4].pressed);   // (...and before the harp had one: LB)
     for (const b of BUTTONS) s[b] = s[b] || ps[b];
   }
   input.now = s;
@@ -417,7 +420,7 @@ function keyText(s) {
   if (!s || s.indexOf("{") < 0) return s;
   const roll = { keyboard: "press Down + Z, or V", nes: "hold Down, then press A", snes: "press X" }[controllerKind()];
   const sword = controllerKind() === "keyboard" ? "V" : "X";
-  s = s.replace(/\{sword\}/g, sword);
+  s = s.replace(/\{sword\}/g, sword).replace(/\{harp\}/g, controllerKind() === "keyboard" ? "Q" : "L");
   return s.replace(/\{ROLL\}/g, roll[0].toUpperCase() + roll.slice(1)).replace(/\{roll\}/g, roll);
 }
 
@@ -2401,7 +2404,7 @@ function updateDavid(dt) {
                (d.state === "slip" && d.t < TUNE.SLIP_LOCK) || d.state === "climb" || d.state === "topout" || (ARMORED() && armor.removing > 0) || (typeof w7Busy === "function" && w7Busy()) || (typeof w8Busy === "function" && w8Busy());   // 7-3: stuck on a wrong stone
 
   // --- harp (Select): kneel and play while standing still
-  if (((pressed("select") && !REGION_ON) || (pressed("y") && WORLD !== 9)) && d.onGround && !d.carrying && !busy && Math.abs(d.vx) < 30 && !(ARMORED() && armorOff()) && !(typeof w7Select === "function" && w7Select())) {   // in Saul's armor, Select takes it off (world7.js)
+  if (((pressed("select") && !REGION_ON) || (pressed("y") && WORLD !== 9) || (pressed("l") && REGION_ON && !(typeof sxHarpBlocked === "function" && sxHarpBlocked()))) && d.onGround && !d.carrying && !busy && Math.abs(d.vx) < 30 && !(ARMORED() && armorOff()) && !(typeof w7Select === "function" && w7Select())) {   // in Saul's armor, Select takes it off (world7.js)
     if (d.harp) { d.harp = false; setState("standup"); } else if (!(typeof harpBroken === "function" && harpBroken())) { d.harp = true; setState("kneel"); }   // (4-3: a broken string)
   }
   // Up, any direction, A or B: put the harp away and stand up
@@ -3225,6 +3228,7 @@ function drawHelpText() {
   const lines = WORLD === 9 ? [   // Part Two (engedi.js)
     "Arrows: move (hold to run)   Z / Space = A: jump, again in the air = flip   Down: crouch (walk crouched to sneak)",
     "V or F = X: sword   G = Y (hold): shield   X = B: sling (hold to charge)   B key = RB: bow (Up: high)   Hold Down + A: roll",
+    "Q = LB: sit and play the harp (rest: strength back; calms animals; calls lost lambs)",
     "Saul's men: never strike them. Crouch behind a rock while one looks your way.   Up by someone: hear them again",
     (REGION_ON ? "R: back to the olive press   Down + A on a ledge: drop down   M:" : "R: back to the campfire   M:") + " set up a controller   H: hide this",
     "Controller: " + (readPad() ? (padMap ? "set up ✓  (M or hold Select+Start to redo)" : "connected, not set up yet: press M") : "none (press a button on it so the browser sees it)"),
@@ -3261,7 +3265,7 @@ function drawToastAndSetup() {
     const lambPad = readPads()[1];
     ctx.fillText(lambPad && lambPad.index === setup.index ? "Controller setup: player 2, the lamb" : "Controller setup", W / 2, H / 2 - 60);
     ctx.font = "28px sans-serif"; ctx.fillStyle = "#ffe08a";
-    const names = { up: "UP", down: "DOWN", left: "LEFT", right: "RIGHT", a: "A", b: "B", select: "SELECT", start: "START", x: "X (roll)", y: "Y (harp)", r: "the RIGHT SHOULDER (bow)" };
+    const names = { up: "UP", down: "DOWN", left: "LEFT", right: "RIGHT", a: "A", b: "B", select: "SELECT", start: "START", x: "X (roll)", y: "Y (harp)", r: "the RIGHT SHOULDER (bow)", l: "the LEFT SHOULDER (harp)" };
     ctx.fillText("Press " + names[BUTTONS[setup.step]] + " on the controller", W / 2, H / 2);
     ctx.font = "18px sans-serif"; ctx.fillStyle = "#ccc";
     ctx.fillText(`(${setup.step + 1} of ${BUTTONS.length})   Esc on the keyboard to cancel`, W / 2, H / 2 + 40);
