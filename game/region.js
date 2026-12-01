@@ -330,11 +330,24 @@ function rShelves(room, x, nMid, bottom = FOOT) {   // stone shelves from x (px)
 // ---- holes in the floor (Glen 11-05: "pits in the ground to go down levels") ----
 // a hole w wide from column c: its edges from his pit kit; to: { room, x, facing } drops him into the room below
 // (no to: a plain pit, a fall costs a heart); planks: boards across it; crumble: a floor over it that gives way
+// (Glen 12-01: "this sediment and pit" in Keilah) REGION.pit: [folder, left name, right name], Glen's own pit edges for
+//  that region, the same size as p_left / p_right (242 x 177). Used if the pictures are there; till then, the cave kit's
+const PIT_OWN = {};
+function pitOwn([dir, ln, rn]) {
+  for (const [n, from] of [[ln, "p_left"], [rn, "p_right"]]) {
+    if (PIT_OWN[n]) { if (PIT_OWN[n] === "ok") for (const p of region.props) if (p.n === from) p.n = n; continue; }
+    PIT_OWN[n] = "wait"; const im = new Image();
+    im.onload = () => { PIT_OWN[n] = "ok"; KIT_IMG[n] = im; KIT[n] = { w: KIT[from].w, h: KIT[from].h }; for (const p of region.props) if (p.n === from) p.n = n; };
+    im.onerror = () => { PIT_OWN[n] = "none"; };
+    im.src = "../assets/" + dir + "/" + n + ".png";
+  }
+}
 function rHole(room, c, w, opts = {}) {
   pitFloor(c, w);
   const h = { room, c, w, x0: c * T, x1: (c + w) * T, to: opts.to || null };
   region.holes.push(h);
   const s = 0.75, L = KIT.p_left, Rr = KIT.p_right;
+  if (REGION.pit) pitOwn(REGION.pit);   // (a region's own pit edges, once Glen's pictures are there)
   region.props.push({ room, n: "p_left", x: c * T + 22 - L.w * s, y: GR * T - 3, s });
   region.props.push({ room, n: "p_right", x: (c + w) * T - 22, y: GR * T - 3, s });
   if (opts.planks) { const k = KIT.p_planks; region.props.push({ room, n: "p_planks", x: (c + w / 2) * T - k.w / 2, y: GR * T - 8 }); platAt(c, GR * T, w); }
