@@ -28,12 +28,16 @@ const SX = {
   },
   // (Glen 12-01) "test your might" at every one of them: a wall the long mash (Nob's: nobgath.js R3.MIGHT, 3-5 swings,
   //  one at gold); a tree or thorns this short one: under the gold line two swings, over it one. (Nob's trees too.)
+  // (Glen 12-01: "the watercourse ... David climbing on the side walls ... in some of Adullam's taller caves": "the go back
+  //  for the Adullam wall climb into a secret for a book of Truth") a stone pillar up a tall cave's side (his watercourse
+  //  pillar, cols wide), a Truth on its top: too sheer the first time; the wall climb (En-Gedi's ibex) and back
+  CLIMB: { art: "w8/jerusalem/shaft/pillar.png", w: 276, h: 944, cols: 3, in: 2, wide: 18, say: "A sheer stone pillar, too smooth to climb. Something's up on top of it. Not yet." },
   MIGHT: {
     short: { TIME: 1.3, NEED: 12, GOLD: 0.6, DMG: [50, 100] },   // (seconds of mashing; presses to fill it; the gold line; a swing's damage of 100)
   },
 };
-const sx = { quivers: [], loose: [], cuts: [], smash: null, told: {}, ate: {}, chips: [] };
-function sxReset() { sx.quivers.length = 0; sx.loose.length = 0; sx.cuts.length = 0; sx.smash = null; sx.chips.length = 0; }
+const sx = { quivers: [], loose: [], cuts: [], pillars: [], smash: null, told: {}, ate: {}, chips: [] };
+function sxReset() { sx.quivers.length = 0; sx.loose.length = 0; sx.cuts.length = 0; sx.pillars.length = 0; sx.smash = null; sx.chips.length = 0; }
 const sxTell = (k, t) => { if (sx.told[k]) return; sx.told[k] = true; toast(t); };
 
 // ---- placing them (in a region's build) ----
@@ -50,6 +54,18 @@ function rCut(id, room, c, kind = "log") {   // Goliath's sword's: a dead tree, 
   sx.cuts.push(o); kitImg(K.art); if (K.open) kitImg(K.open); if (kind === "log") { kitImg(K.art + "_l"); kitImg(K.art + "_r"); }
   block(c, GR - rows, K.cols, rows, 6); for (let k = 0; k < K.cols; k++) artSolid.add((c + k) + "," + (GR - rows));
   if (o.broken) sxOpen(o, rows);
+  return o;
+}
+function rPillar(id, room, side, topRow, botRow = 0, hole = null) {   // (botRow 0: from the floor)
+  botRow = botRow || GR;   // a climbable pillar at a tall room's side ("L" / "R"), rows topRow..botRow (0: from the floor; a row: it hangs, jump to it)
+  const K = SX.CLIMB, rr = roomById(room), c = side === "L" ? rr.c0 + K.in : rr.c0 + rr.w - K.in - K.cols;   // (in: the camera stops short of a room's very edge)
+  const b0 = side === "L" ? rr.c0 : c, bw = K.cols + K.in;   // (solid back to the room's side: nothing to fall into behind it)
+  block(b0, topRow, bw, botRow - topRow, 6); for (let k = 0; k < bw; k++) artSolid.add((b0 + k) + "," + topRow);
+  const o = { id, room, side, c, x0: c * T, x1: (c + K.cols) * T, top: topRow * T, bot: botRow * T }; sx.pillars.push(o); roomImg(K.art);
+  if (hole && typeof r4Tunnel === "function") r4Tunnel(id + "_hole", room, (o.x0 + o.x1) / 2, o.top, hole, null, true);   // (Adullam: the crack at its top, into a hidden cave)
+  const w = { room, x0: side === "L" ? rr.c0 * T : o.x0, x1: side === "L" ? o.x1 : (rr.c0 + rr.w) * T, top: o.top, need: "wallClimb", seal: id }; if (botRow < GR) w.from = o.bot + 60;   // (a hanging one: no climbing it from under it)
+  region.walls.push(w);
+  const z0 = side === "L" ? c + K.cols : c - 4; rSeal(id, room, side === "L" ? c + K.cols : c - 1, "wallClimb", K.say, z0, z0 + 4);
   return o;
 }
 function sxOpen(o, rows) {   // (a cracked wall: the hole at its bottom; the rest of it stays)
@@ -142,6 +158,15 @@ function sxDraw(camX) {
     ctx.moveTo(x + w * 0.3, o.y0 + 4); ctx.lineTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.34, o.y0 + h * 0.7);
     ctx.moveTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.7, o.y0 + h * 0.55); ctx.stroke(); ctx.restore();
   }
+  for (const o of sx.pillars) {   // his watercourse pillar, stacked up from its foot, cut off flat at its top
+    if (o.room !== r.id) continue; const K = SX.CLIMB, im = roomImg(K.art); if (!im) continue;
+    const ww = o.x1 - o.x0 + K.wide, ph = K.h * ww / K.w, x = o.x0 - camX - K.wide / 2, bot = o.bot >= GR * T ? FOOT : o.bot;
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 4, o.top, ww + 8, bot - o.top + 4); ctx.clip();
+    for (let y = bot - ph; y > o.top - ph; y -= ph - 4) if (y + ph > camY - 20 && y < camY + H + 20) ctx.drawImage(im, x, y, ww, ph);
+    ctx.restore();
+    ctx.fillStyle = "rgba(40,30,20,0.55)"; ctx.fillRect(x + 4, o.top, ww - 8, 5);   // (its top edge)
+    if (o.bot < GR * T) { ctx.fillStyle = "rgba(30,22,14,0.5)"; ctx.fillRect(x + 4, bot - 5, ww - 8, 5); }
+  }
   for (const o of sx.cuts) {
     if (o.room !== r.id) continue;
     const K = SX.CUT[o.kind], sh = o.shake > 0 ? Math.sin(now * 90) * 6 * o.shake / 0.35 : 0, mid = (o.x0 + o.x1) / 2 - camX;
@@ -219,7 +244,13 @@ const SX_PLACE = {
   adullam: [["food", "mouth", 10, "raisins"], ["food", "lamphall", 93, "cheese"], ["food", "warren", 104, "lentils"], ["food", "spring", 14, "bread"], ["food", "spring", 110, "figs"], ["food", "under", 118, "dates"],
     ["arrows", "mouth", 145], ["arrows", "spring", 92], ["arrows", "spring", 52], ["arrows", "warren", 184], ["arrows", "lamphall", 6],
     ["loose", "under", 6, ["food", "fig_cake"]], ["loose", "spring", 194, ["food", "honey"]],
-    ["cut", "under", 115, "wall", ["pom"], 122]],   // (Beneath the Warren, its far end walled off: a pomegranate behind)
+    ["cut", "under", 115, "wall", ["pom"], 122],   // (Beneath the Warren, its far end walled off: a pomegranate behind)
+    // (Glen 12-01) up the side walls, as the watercourse: back with the wall climb; at its top a crack into a hidden cave
+    //  with a Truth (adullam.js). ["pillar", room, side, top row, find, bottom row, the cave's tunnel]. Each top 12+ rows over
+    //  any ledge near it: past the scout's leap (~9 rows), so only the climb gets him there
+    ["pillar", "well", "L", -96, null, 0, "wellhigh_in"],
+    ["pillar", "climb", "R", -56, null, 8, "climbhigh_in"],
+    ["pillar", "roost", "R", -44, null, 8, "roosthigh_in"]],
   keilah: [["food", "hereth", 48, "grapes"], ["food", "road", 80, "cheese"], ["food", "floors", 20, "roasted_grain"], ["food", "floors", 70, "bread"], ["food", "escape", 40, "figs"], ["food", "escape", 158, "raisins"], ["food", "hills", 50, "dates"],
     ["arrows", "road", 6], ["arrows", "escape", 80], ["arrows", "escape", 210], ["arrows", "floors", 100],
     ["cut", "floors", 52, "thorn"], ["loose", "hills", 12, ["pom"]]],
@@ -261,11 +292,11 @@ const SX_PLACE = {
 function sxPlace() {   // region.js regionInit: this region's, from the table
   const key = REGION.key, list = SX_PLACE[key] || [];
   const id = (k, room, col) => `sx${key}_${k}_${room}${col}`;   // (by where it is, so the save keeps it; a pomegranate's "<region>_pom...": what the meter counts)
-  const find = (f, room, col, need) => {   // a find: [kind, art or words]
+  const find = (f, room, col, need, row = GR - 1) => {   // a find: [kind, art or words] (row: what it sits on, less one)
     const [kind, v] = f, c = roomById(room).c0 + col;
-    if (kind === "food") rFood(id("food", room, col), v, c, GR - 1, need);
-    else if (kind === "pom") rRelic(`sx${key}_pom_${room}${col}`, "pomegranate", c, GR - 1, null, need);
-    else if (kind === "truth") rRelic(id("truth", room, col), "truth", c, GR - 1, v, need);
+    if (kind === "food") rFood(id("food", room, col), v, c, row, need);
+    else if (kind === "pom") rRelic(`sx${key}_pom_${room}${col}`, "pomegranate", c, row, null, need);
+    else if (kind === "truth") rRelic(id("truth", room, col), "truth", c, row, v, need);
   };
   for (const e of list) {
     const [kind, room] = e; if (!roomById(room)) continue;
@@ -274,6 +305,7 @@ function sxPlace() {   // region.js regionInit: this region's, from the table
     else if (kind === "truth") find(["truth", e[3]], room, col, null);
     else if (kind === "arrows") rArrows(room, c0 + col);
     else if (kind === "loose") { const lid = id("loose", room, col); rLoose(lid, room, c0 + col, GR - 2, 2, 2); if (e[3]) find(e[3], room, col + 1, lid); }
+    else if (kind === "pillar") { const [, , side, top, f, bot, hole] = e, o = rPillar(id("pillar", room, side), room, side, top, bot, hole); if (f) find(f, room, o.c - c0 + 1, null, top - 1); }
     else if (kind === "cut") { const cid = id("cut", room, col); rCut(cid, room, c0 + col, e[3]); if (e[4]) find(e[4], room, e[5], cid); }
   }
 }

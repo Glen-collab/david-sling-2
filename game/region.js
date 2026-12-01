@@ -22,10 +22,11 @@ const RTUNE = {
   FADE: 0.22,        // seconds to fade out (and back in) when going through
   EDGE: 10,
   CLIMB_SPEED: 170,  // the rope, px/s
-  WALL_SPEED: 150,   // the rock face, px/s
+  WALL_SPEED: 220,   // the rock face, px/s (Glen 12-01: "making the wall climb easier": 150 before)
   BIRD_WAKE: 2.5,   // (Glen 11-19: s after he comes into a room before a perched bird can come at him)
   WALL_STRIDE: 28,   // px climbed per frame of david_wallclimb_side
-  FACE_REACH: 46,    // Up this close to a rock face starts the climb
+  FACE_REACH: 70,    // Up this close to a rock face starts the climb (Glen 12-01, easier: 46 before)
+  PUSH_OFF: { VX: 0.8, VY: 0.75, REGRAB: 0.22 },   // A on a face: off it (walk speed, jump speed), and how soon he can grab one again (s)
   ROPE_W: 7,         // (Glen 11-03: half to 5/8 of the first 12) how wide the rope is drawn (Glen's rope picture, repeated down its length)
   ROPE_IN_HANDS: 29, // where the rope is in his hands in david_climb (sheet px from the left of a frame)
   FACE_OFF: 14,      // his feet this far out from the face while he climbs (Glen 11-03: close, so his hands and knee are on the rock)
@@ -898,7 +899,7 @@ function updateRegion(dt) {
   // a door, a stair, a well: Up
   if (region.climb) return;   // on the rope or the rock face (regionClimbHold)
   if (pressed("up") && d.onGround && (sxUp(d) || regionClimbStart(d))) return;   // (secrets.js: Goliath's sword at a tree, a wall, thorns)
-  if (held("up") && !d.onGround && regionClimbGrab(d)) return;   // (Glen 11-19: "when I jump to it I should stick like Spiderman when I press up")
+  if (!d.onGround && regionClimbGrab(d)) return;   // (Glen 11-19: "when I jump to it I should stick like Spiderman when I press up"; 12-01, easier: or just pushing toward it)
   if (pressed("down") && d.onGround && regionClimbDown(d)) return;   // (Glen 11-19: like the well, Down at the edge of a rock face's top)
   if (pressed("up") && d.onGround) {
     const door = region.doors.find(o => o.kind !== "hole" && !o.shut && Math.abs(d.x - o.x) < RTUNE.DOOR_REACH && Math.abs(d.y - (o.y ?? GR * T)) < 30);
@@ -961,7 +962,7 @@ function regionClimbGrab(d) {
     const reach = RTUNE.FACE_REACH + 14;
     const face = Math.abs(d.x - w.x0) < reach && d.x < w.x0 + 10 ? { x: w.x0, f: 1 }
                : Math.abs(d.x - w.x1) < reach && d.x > w.x1 - 10 ? { x: w.x1, f: -1 } : null;
-    if (!face) continue;
+    if (!face || !(held("up") || held(face.f > 0 ? "right" : "left"))) continue;   // (Up, or pushing toward the face)
     region.climb = { kind: "wall", wall: w, fx: face.x, f: face.f, dist: 0 }; d.facing = face.f; d.vx = d.vy = 0; d.x = face.x - face.f * RTUNE.FACE_OFF;
     setState("idle");
     return true;
@@ -1045,7 +1046,7 @@ function regionClimbHold(d, dt) {   // main.js updateDavid: true while he's clim
     const W2 = RTUNE.WALL2, k2 = SCALE * (TUNE.SPRITE_SIZE[W2.TOP] || 1);
     if (SPR[W2.TOP] && d.y <= w.top + W2.TOP_FEET * k2) { region.climb = { kind: "walltop", wall: w, fx: c.fx, f: c.f, dir: 1, t: 0 }; return true; }   // (his pull up over it)
     if (d.y <= w.top + RTUNE.TOP_OUT) { d.y = w.top; d.x = c.fx + c.f * 30; d.onGround = true; region.climb = null; return true; }   // over the top
-    if (pressed("a")) { region.climb = null; region.grabT = performance.now() / 1000 + 0.35; d.vx = -c.f * TUNE.WALK_SPEED * 0.6; d.vy = -TUNE.JUMP_SPEED * 0.5; d.facing = -c.f; setState("jump"); }   // push off
+    if (pressed("a")) { const P = RTUNE.PUSH_OFF; region.climb = null; region.grabT = performance.now() / 1000 + P.REGRAB; d.vx = -c.f * TUNE.WALK_SPEED * P.VX; d.vy = -TUNE.JUMP_SPEED * P.VY; d.facing = -c.f; setState("jump"); }   // push off (Glen 12-01: further and higher, to make the ledge)
     return true;
   }
   return true;

@@ -128,6 +128,14 @@ const ADULLAM = {
       pic: "w4/pano_narrows", fill: true, rock: "dark", ground: "dark", near: "pile" },
     { id: "oilstore", name: "The Oil Store", w: 46, cave: true, mx: 12, my: 0, mw: 2, dark: 0.6,
       pic: "w4/lamp/far", mid: "w4/lamp/mid.png", k: 0.9, rock: "red", ground: "sandstone" },
+    // (Glen 12-01: "a climb and then it is an invisible cave hole that he goes up and into another room with a truth") up
+    //  a tall cave's pillar (secrets.js: only with the wall climb, World 5), a crack at its top, in: a hidden cave, a Truth
+    { id: "wellhigh", name: "The Cleft to the Skies", w: 44, cave: true, mx: 16, my: 0, mw: 2, dark: 0.35,
+      pic: "w4/pano_spring", fill: true, rock: "pale", ground: "limestone" },
+    { id: "climbhigh", name: "The Singer's Hollow", w: 40, cave: true, mx: 15, my: 3, mw: 1, dark: 0.85,
+      pic: "w4/pano_narrows", fill: true, rock: "dark", ground: "dark", near: "pile" },
+    { id: "roosthigh", name: "The High Cell", w: 40, cave: true, mx: 4, my: 0, mw: 1, dark: 0.6,
+      pic: "w4/pano_spring", fill: true, rock: "pale", ground: "limestone" },
   ],
   // the Journal: Glen's song, the Chorus (SONG_PSALM57.md, his words exactly)
   steps: ["r4_camp"],
@@ -613,6 +621,17 @@ function r4Build(R) {
     L("m", 16, 500); const u = L("l", 24, 390); r4Olives(u);
     const t = L("m", 34, 290); rRelic("r4_oil_store", "oil", t.c, onTop(t.y));
     rRat(rm, c + 26, 4); rSpider(rm, c + 38, 170);
+  }
+  // -- the hidden caves at the pillars' tops (secrets.js SX_PLACE adullam "pillar": its crack, "sxadullam_pillar_<room><side>_hole")
+  for (const [rm, rock, hole, words] of [
+    ["wellhigh", "pale", "sxadullam_pillar_wellL_hole", "For your great loving kindness reaches to the heavens, and your truth to the skies. (Psalm 57:10)"],
+    ["climbhigh", "dark", "sxadullam_pillar_climbR_hole", "My heart is steadfast, God. My heart is steadfast. I will sing, yes, I will sing praises. (Psalm 57:7)"],
+    ["roosthigh", "pale", "sxadullam_pillar_roostR_hole", "Bring my soul out of prison, that I may give thanks to your name. The righteous will surround me, for you will be good to me. (Psalm 142:7)"]]) {
+    c = R(rm); const X = k => (c + k) * T, w = roomById(rm).w;
+    ground(c, c + w - 1);
+    r4Tunnel(rm + "_in", rm, X(5), G, hole);
+    const t = r4L(rm, rock, "m", X(w - 16), 400); rRelic("r4_truth_" + rm, "truth", t.c, onTop(t.y), words);
+    r4Olives(r4L(rm, rock, "l", X(w - 28), 520)); rBat(rm, c + 20, 120);
   }
 
   // -- The 400 (1 Samuel 22:2): newcomers hiding around the cave, scared; Up by one, he gets up and goes to the camp. In
