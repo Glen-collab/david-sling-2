@@ -3,7 +3,7 @@
 Glen's list to paint next time. **The files to paint are all in one folder: `Desktop/david-sling-2-art/TO_PAINT/`** (with a README): edit them there, same names and sizes, and Claude copies them into the game. When one's done, drop the file in and tell Claude; each is already wired up or is one line.
 
 1. **Goliath's sword strike: fill in the top of the sword.** The tip/top is cut off in the strike clip.
-   - (12-01) It's `david_gsword_smash.png`, the one in TO_PAINT. Glen first edited `sprites/david_sword/david_gsword_smash_sheet.png`, the old 11-10 clip the game no longer uses.
+   - (12-01, settled) It's **`david_gsword_hold.png`** (the strain while you mash, 9 frames of 571 x 359): frames 5-8, the tip cut off at the top. In TO_PAINT. The smash itself is fine. Glen first edited `sprites/david_sword/david_gsword_smash_sheet.png`, the old 11-10 clip the game no longer uses.
    - Was: most likely `assets/sprites/david_sword_overhead_gsword.png` (the X swing with Goliath's sword), or
      `david_gsword_smash.png` (the "test your might" smash). Check which one when you see it again.
    - Keep the sheet's frame size the same.
