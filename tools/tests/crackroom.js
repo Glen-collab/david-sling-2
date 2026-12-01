@@ -1,0 +1,8 @@
+// (12-01) Beneath Nob: what's by the cracked wall (Glen: "mini rock gates")
+startSetup = () => {}; setup.active = false; helpT = 0;
+const log = m => TEST_ERRORS.push("INFO " + m);
+const C = id => roomById(id).c0;
+testRun([{ n: 1, fn() { region.crawl = null; dialog.t = 0; } }, { keys: [], n: 10 },
+  { n: 2, fn() { const cr = roomById("crack"); regionGo((C("crack") + cr.w - 26) * T, 1, () => { david.y = GR * T; snapCamera(); }); } }, { keys: [], n: 40 },
+  { n: 1, fn() { const cr = roomById("crack"); log("w " + cr.w + " props " + region.props.filter(p => p.room === "crack").map(p => `${p.n}@${(p.x / T - C("crack")).toFixed(0)}`).join(" ") + " | sx " + (sx.cuts || []).filter(o => o.room === "crack").map(o => o.kind).join(",")); } }, { n: 1, fn() { const c0 = C("crack"), f = o => o && o.room === "crack"; for (const k of ["blocks", "breaks", "drops", "relics", "walls", "seals", "ledges"]) log(k + ": " + (region[k] || []).filter(f).map(o => JSON.stringify(o).slice(0, 140)).join(" || ")); for (const k of Object.keys(sx)) if (Array.isArray(sx[k])) log("sx." + k + ": " + sx[k].filter(f).length); for (const k of Object.keys(r3)) if (Array.isArray(r3[k])) log("r3." + k + ": " + r3[k].filter(f).map(o => (o.kind || o.n || "") + "@" + ((o.x || o.c * T || 0) / T - c0).toFixed(0)).join(",")); } },
+  { keys: [], n: 1, snap: true, fn() { const o = sx.loose.find(q => q.room === "crack"); log("toast: " + toastText + " told " + JSON.stringify(sx.told) + " d " + Math.round(david.x) + "," + Math.round(david.y) + " loose " + (o && [o.x0, o.x1, o.y1, o.broken]) + " room " + region.room.id); } }]);

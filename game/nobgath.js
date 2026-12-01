@@ -166,7 +166,8 @@ const R3_KIT = {   // (cut_w3_props.py prints these; into region.js's KIT when t
   w3_bridge_l: { w: 88, h: 157 }, w3_bridge_m1: { w: 113, h: 126 }, w3_bridge_m2: { w: 120, h: 124 }, w3_bridge_r: { w: 91, h: 156 }, w3_climbtree_tall: { w: 466, h: 1354 },
   w3_ladder_1: { w: 117, h: 165 }, w3_ladder_2: { w: 117, h: 323 }, w3_ladder_3: { w: 108, h: 363 }, w3_ladder_4: { w: 80, h: 397 },
   w3_rope_1: { w: 134, h: 215 }, w3_rope_2: { w: 94, h: 363 }, w3_rope_3: { w: 67, h: 329 }, w3_rope_4: { w: 46, h: 389 } };
-const R3_LADDER_KNOT = [53, 53, 52, 39];   // (w3_ladder.json: each frame's knot, from its left)
+const R3_LADDER_KNOT = [53, 53, 52, 39];
+const R3_LADDER_W = 0.85;   // (Glen 12-01: "make these ropes smaller ... like 15%") the rope ladders drawn this much narrower   // (w3_ladder.json: each frame's knot, from its left)
 const R3_CLIMBTREE = [{ side: "L", top: 1234, x0: 15, x1: 253 }, { side: "R", top: 1189, x0: 213, x1: 464 }, { side: "L", top: 1089, x0: 1, x1: 253 }, { side: "R", top: 979, x0: 213, x1: 465 }, { side: "L", top: 851, x0: 50, x1: 253 }, { side: "L", top: 720, x0: 1, x1: 253 }, { side: "R", top: 610, x0: 213, x1: 465 }, { side: "L", top: 483, x0: 50, x1: 253 }, { side: "L", top: 382, x0: 69, x1: 253 }, { side: "R", top: 323, x0: 213, x1: 406 }];   // (w3_climbtree_tall.json: its branches, low to high, tree px; Glen 11-12: "way taller so the screen has to go up")   // (w3_climbtree.json: its branches, tree px)
 const R3_DATES = [{ n: "w3_dates_1", x: 144, y: 255 }, { n: "w3_dates_2", x: 196, y: 256 }, { n: "w3_dates_3", x: 206, y: 197 }];   // (w3_palm_b.json)
 const R3_ROPE_KNOT = [72, 44, 39, 29];   // (w3_rope.json)
@@ -335,7 +336,8 @@ function r3PropsDraw(camX) {
     }
     if (o.kind === "rope" && i === 3) { r3DrawRopeLong(o.x - camX, o.top - 10, FOOT - o.top + 14); continue; }
     const s = o.kind === "rope" ? R3.COIL : (FOOT - o.top) / KIT[`w3_${o.kind}_4`].h, knot = o.kind === "rope" ? R3_ROPE_KNOT : R3_LADDER_KNOT; if (!im) continue;
-    ctx.drawImage(im, o.x - camX - knot[i] * s, o.top - 10, k.w * s, k.h * s);
+    const sw = o.kind === "rope" ? s : s * R3_LADDER_W;   // (Glen 12-01: the rope ladders 15% narrower; still floor to top)
+    ctx.drawImage(im, o.x - camX - knot[i] * sw, o.top - 10, k.w * sw, k.h * s);
   }
 }
 // (Glen 11-12) the swinging ropes: Donkey Kong style. Each hangs from AY and swings on its own; jump into one and he

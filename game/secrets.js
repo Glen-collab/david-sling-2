@@ -210,6 +210,8 @@ function sxUpdate(dt, r) {
     r3.t += dt; r3PropsUpdate(dt); r3SwingUpdate(dt); for (const q of r3.swings) if (q.room === r.id) r3RopeChain(q, dt);
     for (const o of sx.coils) if (o.room === r.id && !o.down && hasSkill("bow") && Math.abs(d.x - o.x) < 420 && Math.abs(d.y - o.y) < 700) sxTell("coil", "A rope, coiled and tied up high. Shoot it loose: hold Up and shoot the bow.");
   }
+  for (const o of sx.loose) if (o.room === r.id && !o.broken && Math.abs(d.x - (o.x0 + o.x1) / 2) < 300 && Math.abs(d.y - o.y1) < 150)   // (Glen 12-01: "mini rock gates here for some reason")
+    sxTell("looseNear", "A little pile of loose stones, not like the rock around it. Something's in it: knock it down with stones (or the sword).");
   for (const h of sx.hangs) if (h.room === r.id && h.state === "hang" && Math.abs(d.x - h.x) < 380 && d.y > h.y) sxTell("hang", "Something's hanging up high, out of reach. Knock it down with an arrow, or a stone thrown up.");
   for (let i = sx.chips.length - 1; i >= 0; i--) if (sx.chips[i].t > sx.chips[i].life) sx.chips.splice(i, 1);
   // by one of Goliath's sword's: say so (once), or show the Up arrow
