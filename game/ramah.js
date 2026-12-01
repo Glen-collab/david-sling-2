@@ -32,6 +32,7 @@ const R2 = {
   SAUL_LET_GO: 15, SAUL_HAND: [191, 211],
   // David's bow (Jonathan's, 18:4; Glen 11-06): a long, straight shot
   ARROW: { SPEED: 1350, GRAV: 0.1, LIFE: 1.7, COOL: 0.65, UP: 0.62, UP_DX: 40, UP_DY: 96 },   // (UP_DX, UP_DY: where the arrow leaves his raised bow)   // (UP, Glen 11-12: the angle, radians, when he isn't holding forward: high, for birds and things in the trees)
+  MICHAL_SMALL: { K: 0.27, CROP: [92, 92, 154, 292], HANDS: [172, 376], ROPE_X: 88, SILL_Y: 184 },   // (Glen 12-01) Michal at 0.27 of her clip's size in the window: her head a bit smaller than David's; CROP: her part of the clip (x, y, w, h), HANDS: where her hands are in it, put on the rope at ROPE_X, SILL_Y in his window picture
   MICHAL_WIN_K: 0.5, MICHAL_BACK: 1.5,   // (MICHAL_BACK: how much faster she goes back in than she came)   // Michal's window sheet (330 wide) drawn at the window picture's width (165)
   DJ_GAP: 158,   // the goodbye two-shots: David stands this far right of Jonathan (the clip's anchor), in sheet px (times SCALE)
   BOY_REACH: 30, BOY_PICK: [4, 9, 16],   // the arrows: he stops this far short of the arrow; boy_stone frames: start (standing, leaning), the arrow is taken up, stands holding it
@@ -186,7 +187,7 @@ function r2Build(R) {
     // down (19:12, "Michal let David down through the window"). (Glen 11-07: no balcony; not stepping out, climbing down)
     { const first = walks.filter(u => u.k === 0).sort((a, b) => a.x0 - b.x0)[0];
       const wx = Math.min(first.x0 + 5 * T, first.x1 - 2 * T), winTop = deck + 70, sillY = winTop + 182, wk = "tw_win_arch_lit_with-rope";
-      region.props.push({ room: "palace", n: wk, x: wx - 88, y: winTop, back: true, draw: r2MichalWindow });   // (his window, lamplit, his rope over the sill: the rope at x 88 in the picture)
+      region.props.push({ room: "palace", n: wk, x: wx - 88, y: winTop, back: true, draw: r2MichalWindow }); kitImg("tw_michal_cut");   // (his window, lamplit, his rope over the sill: the rope at x 88 in the picture)
       r2.lights.push({ room: "palace", x: wx, y: sillY - 20, r: 230 });
       r2Rope("palace", wx, sillY, first.y); const rope = ladders[ladders.length - 1];
       region.ladders[region.ladders.length - 1].top = winTop + 220;   // (drawn from the picture's bottom edge down: his rope over the sill is in the picture)
@@ -871,8 +872,14 @@ function r2Wall(camX, x0, x1, capSide, tall) {   // a stretch of Gibeah's city w
 function r2MichalWindow(p, camX) {
   const s = SPR.michal_window; if (!s || !s.img.naturalWidth || r2Has("r2_samuel")) return false;
   if (!(r2.mwT > 0)) return false;   // (she's gone in: the empty window)
-  const k = R2.MICHAL_WIN_K, f = Math.min(s.frames - 1, Math.floor(r2.mwT * 1000 / s.ms));
-  ctx.drawImage(s.img, f * s.w, 0, s.w, s.h, Math.round(p.x - camX), Math.round(p.y), s.w * k, s.h * k);
+  const f = Math.min(s.frames - 1, Math.floor(r2.mwT * 1000 / s.ms)), M = R2.MICHAL_SMALL, wim = kitImg(p.n), wk = KIT[p.n];
+  // (Glen 12-01: "make Michal way smaller ... her head slightly smaller than David's") his empty lit window at full size,
+  //  and Michal cut from her clip (its arch left out, the edges feathered into the lamplight), small, her hands on the rope
+  if (wim) ctx.drawImage(wim, Math.round(p.x - camX), Math.round(p.y), wk.w, wk.h);
+  const cut = kitImg("tw_michal_cut"), [cx, cy, cw, ch] = M.CROP;   // (tools/cut_michal_window.py: her 24 frames, cut from the clip)
+  if (!cut) return true;
+  const k = R2.MICHAL_WIN_K * M.K, [hx, hy] = M.HANDS;   // (her hands, in the clip, go to the rope over his sill)
+  ctx.drawImage(cut, f * cw, 0, cw, ch, Math.round(p.x - camX + M.ROPE_X - (hx - cx) * k), Math.round(p.y + M.SILL_Y - (hy - cy) * k), cw * k, ch * k);
   return true;
 }
 function r2DrawBack(camX) {   // behind the props: Naioth's compound wall at the end of Ramah; Gibeah's wall and gate outside the city
