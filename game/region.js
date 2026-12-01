@@ -94,6 +94,7 @@ const SEAL_SKILL = {
 const REGION_GIBEAH = {
   key: "gibeah", name: "Gibeah",
   // (Glen 12-01) his own pit edges for each room's floor, when he paints them (till then the cave kit's p_left / p_right)
+  pitPic: "w8/jerusalem/gorge_pit.png",   // (Glen 12-01: the dark cave walls down the hole, as at the Leap of Faith)
   pit: { cellars: ["rooms/gibeah/kit_cave", "g_cellars_pit_left", "g_cellars_pit_right"], deep: ["rooms/gibeah/kit_cave", "g_deep_pit_left", "g_deep_pit_right"], cisterns: ["rooms/gibeah/kit_cave", "g_cisterns_pit_left", "g_cisterns_pit_right"] },
   strCap: 4,   // (Glen 11-05) strength from fighting can't go past this level in this world
   rooms: [
