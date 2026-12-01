@@ -1,6 +1,6 @@
 // (12-01) secrets.js: "test your might" at Goliath's sword's: a wall (the long mash) and thorns (the short one),
 // lazy (no mashing: how many swings) and hard (mash A and B: gold, one swing)
-startSetup = () => {}; setup.active = false;
+startSetup = () => {}; setup.active = false; skills.add("heavySword");   // (a fresh save has none: 12-01, Nob gives it)
 const log = m => TEST_ERRORS.push("INFO " + m);
 const clear = () => { dialog.t = 0; region.script.length = 0; region.wait = 0; };
 let C0 = 0;
