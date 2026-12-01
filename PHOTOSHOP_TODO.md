@@ -17,3 +17,11 @@ Glen's list to paint next time. When one's done, drop the file in and tell Claud
    spear lying on the ground** after he throws them down and runs. A picture of a round shield and a spear lying flat
    (about 120 x 40 px, transparent) would replace it: name it `phil_dropped_gear.png`, and Claude swaps it in
    (region.js drawPhil).
+
+4. **Keilah's escape gate: one that comes DOWN** (so the dive and roll under it makes sense on the run out). Now it's
+   his gate in four stages swinging shut (`tools/cut_stages.py`, `K4_GATE` in keilah.js, night picture 404 x 359,
+   drawn 520 px tall). For a dropping gate, two night pictures:
+   - `k4_gate_arch_night.png`: the stone gateway with the opening **empty** (transparent where the gate goes);
+   - `k4_gate_drop_night.png`: the gate itself (wooden beams with iron, or bars), the size of that opening.
+   Claude slides the gate down the opening as it shuts (the gap under it shrinking: Down to roll under at the end),
+   with a thud when it lands. Same width/height as the current night gate is easiest.
