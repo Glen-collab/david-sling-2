@@ -37,7 +37,7 @@ const K4 = {
 const KEILAH = {
   key: "keilah", name: "Keilah", start: "hereth", carry: ["gibeah", "ramah", "nobgath", "adullam"],
   pitPic: "w8/jerusalem/gorge_pit.png",   // (Glen 12-01: the dark cave walls down the hole, as at the Leap of Faith)
-  pit: { hereth: ["rooms/w4/kit", "k4_hereth_pit_left", "k4_hereth_pit_right"], road: ["rooms/w4/kit", "k4_road_pit_left", "k4_road_pit_right"], escape: ["rooms/w4/kit", "k4_escape_pit_left", "k4_escape_pit_right"] },   // (Glen 12-01: his own pit edges for each room's ground, when he paints them: the forest, the road, the night street)
+  pit: Object.fromEntries(["hereth", "road", "escape"].map(r => [r, ["rooms/w4/kit", ...["pitw_left", "pitw_right", "pitback_n", "pitback_w"].map(n => `k4_${r}_${n}`)]])),   // (Glen 12-01: his full pit, its walls and back, for each room's ground: tools/make_pit_full.py; his end caps instead: pit_left / pit_right, no backs)   // (Glen 12-01: his own pit edges for each room's ground, when he paints them: the forest, the road, the night street)
   strCap: 8,
   rooms: [
     // (stand-ins till Glen's: the hills of World 3's road for the forest, his Fields for the floors, Gibeah's town)

@@ -95,7 +95,7 @@ const REGION_GIBEAH = {
   key: "gibeah", name: "Gibeah",
   // (Glen 12-01) his own pit edges for each room's floor, when he paints them (till then the cave kit's p_left / p_right)
   pitPic: "w8/jerusalem/gorge_pit.png",   // (Glen 12-01: the dark cave walls down the hole, as at the Leap of Faith)
-  pit: { cellars: ["rooms/gibeah/kit_cave", "g_cellars_pit_left", "g_cellars_pit_right"], deep: ["rooms/gibeah/kit_cave", "g_deep_pit_left", "g_deep_pit_right"], cisterns: ["rooms/gibeah/kit_cave", "g_cisterns_pit_left", "g_cisterns_pit_right"] },
+  pit: Object.fromEntries(["cellars", "deep", "cisterns"].map(r => [r, ["rooms/gibeah/kit_cave", ...["pitw_left", "pitw_right", "pitback_n", "pitback_w"].map(n => `g_${r}_${n}`)]])),   // (his full pit: tools/make_pit_full.py; his end caps instead: pit_left / pit_right, no backs)
   strCap: 4,   // (Glen 11-05) strength from fighting can't go past this level in this world
   rooms: [
     { id: "fields",  name: "The Fields",       w: 84, bg: "w4_1", mx: 0, my: 2, mw: 3, left: "@road", right: "town",
@@ -336,7 +336,7 @@ function rShelves(room, x, nMid, bottom = FOOT) {   // stone shelves from x (px)
 // (Glen 12-01: "this sediment and pit" in Keilah) REGION.pit: [folder, left name, right name], Glen's own pit edges for
 //  that region, the same size as p_left / p_right (242 x 177). Used if the pictures are there; till then, the cave kit's
 const PIT_OWN = {}, PIT_ROOMS = {};
-function pitOwn([dir, ln, rn], room) {   // (REGION.pit: one [dir, l, r] for the region, or { room: [dir, l, r] } room by room)
+function pitOwn([dir, ln, rn, ...backs], room) {   // (REGION.pit: one [dir, l, r] for the region, or { room: [dir, l, r] } room by room)
   const mine = p => p.room === room;
   for (const [n, from] of [[ln, "p_left"], [rn, "p_right"]]) {
     if (PIT_OWN[n]) { if (PIT_OWN[n] === "ok") for (const p of region.props) if (p.n === from && mine(p)) p.n = n; continue; }
@@ -345,6 +345,19 @@ function pitOwn([dir, ln, rn], room) {   // (REGION.pit: one [dir, l, r] for the
     im.onerror = () => { PIT_OWN[n] = "none"; };
     im.src = "../assets/" + dir + "/" + n + ".png";
   }
+  for (const n of backs) if (n && !KIT_IMG[n]) { const im = KIT_IMG[n] = new Image(); im.src = "../assets/" + dir + "/" + n + ".png"; }   // (his pit's backs: drawn by pitBack)
+}
+// (Glen 12-01: "a full pit with two different wide back depth pits") REGION.pit's [3], [4]: the far wall down the hole,
+//  fading dark, narrow (holes up to PIT_BACK.NARROW tiles) and wide, stretched across it behind his walls
+const PIT_BACK = { NARROW: 3, S: 0.75, UNDER: 10 };   // (S: drawn at the walls' scale; UNDER: px each side, under the walls)
+function pitBack(h, x) {
+  const own = REGION.pit && (Array.isArray(REGION.pit) ? REGION.pit : REGION.pit[h.room]);
+  const im = own && own[3] && KIT_IMG[h.w <= PIT_BACK.NARROW ? own[3] : own[4]];
+  if (!im || !im.naturalWidth) return false;
+  const B = PIT_BACK, w = h.x1 - h.x0, y = GR * T - 3, ih = im.naturalHeight * B.S;
+  ctx.fillStyle = "#000"; ctx.fillRect(Math.round(x), y + ih - 2, w, H - y - ih + 400);
+  ctx.drawImage(im, Math.round(x - B.UNDER), y, w + 2 * B.UNDER, ih);
+  return true;
 }
 function rHole(room, c, w, opts = {}) {
   pitFloor(c, w);
@@ -1495,6 +1508,7 @@ function drawRegion(camX) {
   }
   if (!REGION.softHoles) for (const h of region.holes) {   // the dark down a hole (softHoles: the region draws its own, adullam.js)
     const x = h.x0 - camX; if (x > W || x + (h.x1 - h.x0) < 0) continue;
+    if (pitBack(h, x)) continue;
     if (REGION.pitPic && drawPitPic(roomImg(REGION.pitPic), h, x)) continue;
     const g = ctx.createLinearGradient(0, GR * T, 0, H); g.addColorStop(0, "#1a120c"); g.addColorStop(0.35, "#050302"); g.addColorStop(1, "#000");
     ctx.fillStyle = g; ctx.fillRect(Math.round(x), GR * T - 2, h.x1 - h.x0, H - GR * T + 2);
