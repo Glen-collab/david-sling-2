@@ -378,7 +378,7 @@ const BIRD = {
   // (Glen 11-12, his clips: wildlife.js's cutter) the stork on the road to Gath, guarding its patch (Jeremiah 8:7); the
   //  owl in the ruins of Goliath's yard (Psalm 102:6)
   stork: { fly: "stork_fly",  perch: "stork_peck", size: 0.8, speed: 250, near: 300, chase: 5 },
-  owl:   { fly: "owl_fly",    perch: "owl_perch",  size: 0.9, speed: 280, near: 340, chase: 6 },
+  owl:   { fly: "owl_fly",    perch: "owl_perch",  size: 0.9, speed: 280, near: 340, chase: 6, flyLeft: true },   // (Glen 12-01: "flys backward": its fly sheet faces left)
 };
 const rSpider = (room, c, hangY = 200) => beast("spider", room, c, { y: hangY, hy: hangY, state: "hang" });   // hangs on its thread; drops when he's under
 const rCrawler = (room, c, range = 4) => beast("spiderw", room, c, { range: range * T, state: "walk" });     // a spider walking the floor
@@ -1787,7 +1787,7 @@ function drawBeasts(camX) {
       const B = BIRD[b.kind], fl = B.fly;
       if (b.state === "perch") drawSprite(B.perch, frameOf(B.perch, b.t), x, b.y, b.facing, B.size);
       else if (b.dive && b.state === "fly" && B.dive && SPR[B.dive]) drawSprite(B.dive, frameOf(B.dive, b.t), x, b.y + 20, b.facing, B.diveK);   // (Glen 11-19: talons out)
-      else drawSprite(fl, frameOf(fl, b.t), x, b.y + 20, fl.startsWith("raven") ? -b.facing : b.facing, B.size);   // (the raven sheets face left)
+      else drawSprite(fl, frameOf(fl, b.t), x, b.y + 20, fl.startsWith("raven") || B.flyLeft ? -b.facing : b.facing, B.size);   // (the raven sheets face left, and the owl's)
     }
     else if (b.kind === "bat2") {
       if (b.state === "hang") drawSprite("bat2_hang", frameOf("bat2_hang", b.t), x, b.y + 50, 1);
