@@ -26,7 +26,8 @@ const RTUNE = {
   BIRD_WAKE: 2.5,   // (Glen 11-19: s after he comes into a room before a perched bird can come at him)
   WALL_STRIDE: 28,   // px climbed per frame of david_wallclimb_side
   FACE_REACH: 70,    // Up this close to a rock face starts the climb (Glen 12-01, easier: 46 before)
-  PUSH_OFF: { VX: 0.8, VY: 0.75, REGRAB: 0.22 },   // A on a face: off it (walk speed, jump speed), and how soon he can grab one again (s)
+  PUSH_OFF: { VX: 0.8, VY: 0.75, REGRAB: 0.22 },
+  LOOK_UP: { PX: 280, WAIT: 14, EASE: 0.08, LOW: 50 },   // a tall room, Up held standing still WAIT frames: the view rises PX (easing in); he can sit LOW px nearer the bottom   // A on a face: off it (walk speed, jump speed), and how soon he can grab one again (s)
   ROPE_W: 7,         // (Glen 11-03: half to 5/8 of the first 12) how wide the rope is drawn (Glen's rope picture, repeated down its length)
   ROPE_IN_HANDS: 29, // where the rope is in his hands in david_climb (sheet px from the left of a frame)
   FACE_OFF: 14,      // his feet this far out from the face while he climbs (Glen 11-03: close, so his hands and knee are on the rock)
@@ -445,8 +446,12 @@ function regionCamY() {   // main.js: how far up the camera is (0 but in a tall 
   // ladder at), and only follows him in the air if he gets near the top or bottom of the screen
   const d = david, footed = d.onGround || d.state === "climb" || region.climb || d.deadT > 0;
   if (footed || region.camFootY == null) region.camFootY = d.y;
-  let y = region.camFootY - H * 0.6;
-  y = Math.min(y, d.y - 170); y = Math.max(y, d.y - H + 90);   // (never lose him off the top or bottom)
+  // (Glen 12-01: things up high for Jonathan's bow) holding Up, standing still a moment (aiming up): the view rises
+  const L = RTUNE.LOOK_UP, want = d.onGround && held("up") && Math.abs(d.vx) < 30 && !region.climb ? 1 : 0;
+  region.lookHold = want ? (region.lookHold || 0) + 1 : 0;
+  region.look = (region.look || 0) + ((region.lookHold > L.WAIT ? 1 : 0) - (region.look || 0)) * L.EASE;
+  let y = region.camFootY - H * 0.6 - region.look * L.PX;
+  y = Math.min(y, d.y - 170); y = Math.max(y, d.y - H + 90 - region.look * L.LOW);   // (never lose him off the top or bottom)
   return Math.max(-r.up * T, Math.min(0, y));
 }
 function regionWrite() { try { localStorage.setItem(regionSaveKey(), JSON.stringify(region.save)); } catch (e) {} }
@@ -987,6 +992,7 @@ function regionClimbDown(d) {   // on top of a rock face, by its edge: over the 
 function regionClimbHold(d, dt) {   // main.js updateDavid: true while he's climbing (no gravity, no walking)
   if (REGION_ON && region.pathWalk) { d.vx = 0; d.vy = 0; d.charging = false; d.swordT = -1; return true; }   // (walking off along a path)
   if (REGION_ON && REGION.holdDavid && REGION.holdDavid(d, dt)) return true;   // (a region's own: nobgath.js's swinging ropes)
+  if (REGION_ON && sxHold(d, dt)) return true;   // (secrets.js: a swing rope shot loose, anywhere but Nob)
   const c = REGION_ON && region.climb; if (!c) return false;
   d.vx = 0; d.vy = 0; d.onGround = false; d.swordT = -1; d.shield = false; d.charging = false; d.throwT = -1;
   if (d.state !== "idle") setState("idle");

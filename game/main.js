@@ -2475,7 +2475,7 @@ function updateDavid(dt) {
                     vy: Math.sin(ang) * sp, charged: full >= 1, life: 2.5 };
       // (Part Two, Glen 11-12: "the olives I can't hit with my sling ... the ladders I should be able to hit") thrown up with
       //  a knot or fruit hanging overhead: straight at it (nobgath.js slingAim)
-      if (aimUp && typeof REGION !== "undefined" && REGION_ON && REGION.slingAim) { const tg = REGION.slingAim(st.x, st.y);
+      if (aimUp && typeof REGION !== "undefined" && REGION_ON) { const tg = (REGION.slingAim && REGION.slingAim(st.x, st.y)) || sxSlingAim(st.x, st.y);
         if (tg) { const dx = tg[0] - st.x, dy = tg[1] - st.y, l = Math.hypot(dx, dy) || 1; st.vx = dx / l * sp; st.vy = dy / l * sp; st.grav = 0.1; } }
       stones.push(st);
       sfx("sling_throw", undefined, full >= 1 ? 0.95 : 0.8, 0.95 + Math.random() * 0.1);   // always the whip of the throw

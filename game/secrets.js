@@ -32,12 +32,18 @@ const SX = {
   //  for the Adullam wall climb into a secret for a book of Truth") a stone pillar up a tall cave's side (his watercourse
   //  pillar, cols wide), a Truth on its top: too sheer the first time; the wall climb (En-Gedi's ibex) and back
   CLIMB: { art: "w8/jerusalem/shaft/pillar.png", w: 276, h: 944, cols: 3, in: 2, wide: 18, say: "A sheer stone pillar, too smooth to climb. Something's up on top of it. Not yet." },
+  // (Glen 12-01: "Jonathan's bow ... I want that readily available"; "use ropes to shoot down if we need to swing")
+  //  HANG: fruit up high on a stem: only an arrow (or a stone thrown up) brings it down, onto what's under it. COIL: a swing
+  //  rope coiled up at its tie: shoot it loose and it drops into a swing (nobgath.js's, Left and Right to swing, A to let go)
+  HANG: { STEM: 46, HIT: 42, G: 1500, FOOD_H: 36, POM_H: 40 },
+  COIL: { HIT: 60, K: 0.55 },
   MIGHT: {
     short: { TIME: 1.3, NEED: 12, GOLD: 0.6, DMG: [50, 100] },   // (seconds of mashing; presses to fill it; the gold line; a swing's damage of 100)
   },
 };
-const sx = { quivers: [], loose: [], cuts: [], pillars: [], smash: null, told: {}, ate: {}, chips: [] };
-function sxReset() { sx.quivers.length = 0; sx.loose.length = 0; sx.cuts.length = 0; sx.pillars.length = 0; sx.smash = null; sx.chips.length = 0; }
+const sx = { quivers: [], loose: [], cuts: [], pillars: [], hangs: [], coils: [], smash: null, told: {}, ate: {}, chips: [] };
+function sxReset() { for (const k of ["quivers", "loose", "cuts", "pillars", "hangs", "coils", "chips"]) sx[k].length = 0; sx.smash = null; }
+const sxNob = () => REGION.key === "nobgath";   // (Nob runs its own ropes, ladders and swings: nobgath.js; anywhere else, they run from here)
 const sxTell = (k, t) => { if (sx.told[k]) return; sx.told[k] = true; toast(t); };
 
 // ---- placing them (in a region's build) ----
@@ -68,6 +74,35 @@ function rPillar(id, room, side, topRow, botRow = 0, hole = null) {   // (botRow
   const z0 = side === "L" ? c + K.cols : c - 4; rSeal(id, room, side === "L" ? c + K.cols : c - 1, "wallClimb", K.say, z0, z0 + 4);
   return o;
 }
+// a surface under column c, from px y down: a ledge's top or the rock's (px), or the floor
+function sxSurfBelow(c, y) {
+  for (let q = Math.max(TOP_ROW, Math.floor(y / T)); q < GR + 1; q++) {
+    if (oneway[q] && oneway[q][c]) { const t = onewayTop.get(q * COLS + c); if (t !== undefined && t > y) return t; }
+    if (solid[q] && solid[q][c] && q * T > y) return q * T;
+  }
+  return GR * T;
+}
+function rHang(id, room, c, row, art) {   // fruit hanging from row (its stem's top) at column c; what it is lies where it lands
+  const x = c * T + T / 2, hy = row * T, land = sxSurfBelow(c, hy + SX.HANG.STEM + 4), down = regionHas("taken", id);
+  const h = { id, room, art, x, hy, y: hy + SX.HANG.STEM, land, state: down ? "down" : "hang", vy: 0 }; sx.hangs.push(h);
+  const fr = land / T - 1;
+  if (art === "pom") rRelic(id.replace("_hang_", "_pom_"), "pomegranate", c, fr, null, id); else rFood(id + "_f", art, c, fr, id);
+  return h;
+}
+function rCoil(id, room, c, row, lenRows) {   // a swing rope, coiled up at its tie (column c, row): shot loose, a swing
+  const o = { id, room, x: c * T + T / 2, y: row * T, len: lenRows * T, t: 0 }; sx.coils.push(o);
+  if (regionHas("taken", id)) sxUncoil(o, true);
+  return o;
+}
+function sxUncoil(o, quiet = false) {
+  o.down = true; r3Swing(o.room, o.x, o.y, o.len, { a0: 0.08 });
+  if (!quiet) { regionAdd("taken", o.id); sfx("sling_throw_quick", o.x, 0.6, 0.6); if (typeof chime === "function") chime(5); toast("The rope drops loose! Jump to it: Left and Right to swing, A to let go."); }
+}
+function sxLedge(room, c, row, size = "m") {   // a ledge of the room's own rock (Adullam's pieces), or a plain one
+  const rr = roomById(room);
+  if (typeof r4L === "function" && REGION.key === "adullam") return r4L(room, rr.rock || "dark", size, c * T, row * T);
+  rLedge(room, c, row * T, size === "l" ? 6 : size === "s" ? 2 : 4); return { c: c + 1, y: row * T };
+}
 function sxOpen(o, rows) {   // (a cracked wall: the hole at its bottom; the rest of it stays)
   const hole = o.kind === "wall" ? SX.CUT.wall.hole : rows, y0 = o.r ?? GR - hole;
   for (let x = o.c; x < o.c + o.w; x++) for (let y = y0; y < y0 + (o.r !== undefined ? rows : hole); y++) if (solid[y]) solid[y][x] = 0;
@@ -83,6 +118,15 @@ function sxUpdate(dt, r) {
   for (const o of sx.loose) { o.shake = Math.max(0, o.shake - dt); o.cool = Math.max(0, o.cool - dt); }
   for (const o of sx.cuts) { o.shake = Math.max(0, o.shake - dt); if (o.broken) o.t += dt; }
   for (const q of sx.chips) { q.t += dt; q.vy += 1400 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+  for (const h of sx.hangs) if (h.room === r.id && h.state === "fall") {   // (down onto what's under it: there, what it was)
+    h.vy += SX.HANG.G * dt; h.y += h.vy * dt;
+    if (h.y >= h.land) { h.y = h.land; h.state = "down"; regionAdd("taken", h.id); sfx("stone_hit", h.x, 0.25, 0.7); for (const f of region.relics) if (f.need === h.id) f.readyT = 0; }
+  }
+  if (!sxNob() && typeof r3 !== "undefined") {   // (Nob's ropes and ladders, anywhere: nobgath.js)
+    r3.t += dt; r3PropsUpdate(dt); r3SwingUpdate(dt); for (const q of r3.swings) if (q.room === r.id) r3RopeChain(q, dt);
+    for (const o of sx.coils) if (o.room === r.id && !o.down && hasSkill("bow") && Math.abs(d.x - o.x) < 420 && Math.abs(d.y - o.y) < 700) sxTell("coil", "A rope, coiled and tied up high. Shoot it loose: hold Up and shoot the bow.");
+  }
+  for (const h of sx.hangs) if (h.room === r.id && h.state === "hang" && Math.abs(d.x - h.x) < 380 && d.y > h.y) sxTell("hang", "Something's hanging up high, out of reach. Knock it down with an arrow, or a stone thrown up.");
   for (let i = sx.chips.length - 1; i >= 0; i--) if (sx.chips[i].t > sx.chips[i].life) sx.chips.splice(i, 1);
   // by one of Goliath's sword's: say so (once), or show the Up arrow
   const c = sxCutNear(d);
@@ -123,8 +167,24 @@ function sxUp(d) {   // region.js: Up on the ground. True if it's Goliath's swor
   return true;
 }
 // ---- stones, arrows and the sword's edge on loose stones ----
+function sxSegDist(s, px, py) {   // how near this frame's stretch of flight passed (an arrow skips 36 px a frame)
+  const ax = s.x - (s.vx || 0) / 60, ay = s.y - (s.vy || 0) / 60, dx = s.x - ax, dy = s.y - ay, L = dx * dx + dy * dy || 1;
+  const u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L));
+  return Math.hypot(ax + u * dx - px, ay + u * dy - py);
+}
+const sxHangAt = h => [h.x, h.y - (h.art === "pom" ? SX.HANG.POM_H : SX.HANG.FOOD_H) / 2];
+const sxCoilAt = o => [o.x, o.y + 40];
 function sxStoneHits(s) {
   const r = region.room; if (!r) return false;
+  if (!s.sword) {
+    for (const h of sx.hangs) if (h.room === r.id && h.state === "hang" && sxSegDist(s, ...sxHangAt(h)) < SX.HANG.HIT) {
+      h.state = "fall"; h.vy = 0; s.life = 0; sfx("stone_hit", h.x, 0.35, 1.6);
+      for (let i = 0; i < 6; i++) sx.chips.push({ x: h.x, y: h.y - 20, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 120, t: 0, life: 0.7, r: 3 + Math.random() * 3, col: i % 2 ? "#5d7a3a" : "#8a6a3c" });
+      return true;
+    }
+    for (const o of sx.coils) if (o.room === r.id && !o.down && sxSegDist(s, ...sxCoilAt(o)) < SX.COIL.HIT) { s.life = 0; sxUncoil(o); return true; }
+  }
+  if (!sxNob() && typeof r3PropsHit === "function" && r3PropsHit(s)) return true;   // (a rope ladder's knot)
   for (const o of sx.loose) {
     if (o.broken || o.room !== r.id || s.x < o.x0 - 6 || s.x > o.x1 + 6 || s.y < o.y0 - 6 || s.y > o.y1 + 6) continue;
     if (o.cool > 0) return true;   // (one sword stroke, one hit)
@@ -142,6 +202,30 @@ function sxStoneHits(s) {
   }
   return false;
 }
+// ---- aiming up (ramah.js r2LooseArrow, main.js's sling): straight for a knot, a coil or fruit overhead ----
+function sxTargets() {
+  const r = region.room; if (!r) return [];
+  const t = [];
+  for (const h of sx.hangs) if (h.room === r.id && h.state === "hang") t.push(sxHangAt(h));
+  for (const o of sx.coils) if (o.room === r.id && !o.down) t.push(sxCoilAt(o));
+  if (!sxNob() && typeof r3 !== "undefined") for (const o of r3.ladders) if (o.room === r.id && o.state === "up" && !o.kick) t.push(r3Knot(o));
+  return t;
+}
+function sxBowAim(d, dir) {
+  let best = null, bd = 1000;
+  for (const [tx, ty] of sxTargets()) {
+    const sx0 = d.x + dir * R2.ARROW.UP_DX, dx = (tx - sx0) * dir, dy = d.y - R2.ARROW.UP_DY - ty, dd = Math.hypot(dx, dy);
+    if (dy > 40 && dx > -80 && dd < bd) { bd = dd; best = Math.max(0.25, Math.min(Math.PI - 0.25, Math.atan2(dy + dd * 0.04, dx))); }
+  }
+  return best;
+}
+function sxSlingAim(x, y) {
+  let best = null, bd = 900;
+  for (const [tx, ty] of sxTargets()) { const dy = y - ty, dd = Math.hypot(tx - x, dy); if (dy > 40 && dd < bd) { bd = dd; best = [tx, ty]; } }
+  return best;
+}
+function sxHold(d, dt) { return !sxNob() && typeof r3SwingHold === "function" && r3SwingHold(d, dt); }   // (region.js regionClimbHold: on a swing rope)
+
 // ---- drawing ----
 function sxDraw(camX) {
   const r = region.room; if (!r) return;
@@ -157,6 +241,22 @@ function sxDraw(camX) {
     ctx.save(); ctx.strokeStyle = "rgba(40,28,14,0.55)"; ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(x + w * 0.3, o.y0 + 4); ctx.lineTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.34, o.y0 + h * 0.7);
     ctx.moveTo(x + w * 0.42, o.y0 + h * 0.4); ctx.lineTo(x + w * 0.7, o.y0 + h * 0.55); ctx.stroke(); ctx.restore();
+  }
+  if (!sxNob() && typeof r3 !== "undefined") { r3PropsDraw(camX); r3SwingDraw(camX); }
+  for (const o of sx.coils) {   // his coiled rope, tied up high
+    if (o.room !== r.id || o.down) continue; const im = kitImg("w3_rope_1"), k = KIT.w3_rope_1; if (!im || !k) continue;
+    const s = SX.COIL.K, sw = Math.sin(now * 1.3 + o.x) * 0.04;
+    { const g = ctx.createRadialGradient(o.x - camX, o.y + 50, 4, o.x - camX, o.y + 50, 80); g.addColorStop(0, "rgba(255,240,170,0.4)"); g.addColorStop(1, "rgba(255,230,150,0)"); ctx.fillStyle = g; ctx.fillRect(o.x - camX - 82, o.y - 32, 164, 164); }
+    ctx.save(); ctx.translate(o.x - camX, o.y); ctx.rotate(sw); ctx.drawImage(im, -k.w * s / 2, -10, k.w * s, k.h * s); ctx.restore();
+  }
+  for (const h of sx.hangs) {   // fruit on its stem, swaying; falling
+    if (h.room !== r.id || h.state === "down") continue;
+    const x = h.x - camX; if (x < -60 || x > W + 60) continue;
+    const sw = h.state === "hang" ? Math.sin(now * 1.7 + h.x) * 4 : 0;
+    if (h.state === "hang") { ctx.strokeStyle = "#5a4326"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, h.hy); ctx.quadraticCurveTo(x + sw, h.hy + 20, x + sw, h.y - 30); ctx.stroke(); }
+    const im = h.art === "pom" ? ITEM.pomegranate : ITEM[h.art], hh = h.art === "pom" ? SX.HANG.POM_H : SX.HANG.FOOD_H;
+    if (h.state === "hang") { const g = ctx.createRadialGradient(x + sw, h.y - hh / 2, 2, x + sw, h.y - hh / 2, 44); g.addColorStop(0, "rgba(255,240,170,0.5)"); g.addColorStop(1, "rgba(255,230,150,0)"); ctx.fillStyle = g; ctx.fillRect(x + sw - 46, h.y - hh / 2 - 46, 92, 92); }   // (a glow: seen in a dark cave)
+    if (im && im.naturalWidth) ctx.drawImage(im, x + sw - im.naturalWidth * hh / im.naturalHeight / 2, h.y - hh, im.naturalWidth * hh / im.naturalHeight, hh);
   }
   for (const o of sx.pillars) {   // his watercourse pillar, stacked up from its foot, cut off flat at its top
     if (o.room !== r.id) continue; const K = SX.CLIMB, im = roomImg(K.art); if (!im) continue;
@@ -207,6 +307,7 @@ function sxDraw(camX) {
   if (o) upHint((o.x0 + o.x1) / 2 - camX, GR * T - 300);
 }
 function sxDrawDavid(d, x, y) {   // Goliath's sword (as Nob's): lifted while you mash, straining; the smash; the blade on the ground
+  if (!sxNob() && typeof r3 !== "undefined" && r3.swing) return r3DrawDavid(d, x, y);   // (on a swing rope: nobgath.js's)
   const m = sx.smash; if (!m) return false;
   const n = m.phase === "mash" ? "david_gsword_hold" : m.phase === "smash" ? "david_gsword_smash" : "david_gsword_rest", S = SPR[n] || SPR.david_gsword_smash;
   const nm = SPR[n] ? n : "david_gsword_smash";
@@ -250,7 +351,15 @@ const SX_PLACE = {
     //  any ledge near it: past the scout's leap (~9 rows), so only the climb gets him there
     ["pillar", "well", "L", -96, null, 0, "wellhigh_in"],
     ["pillar", "climb", "R", -56, null, 8, "climbhigh_in"],
-    ["pillar", "roost", "R", -44, null, 8, "roosthigh_in"]],
+    ["pillar", "roost", "R", -44, null, 8, "roosthigh_in"],
+    // (Glen 12-01) Jonathan's bow up the tall caves: fruit hanging high (["hang", room, column, its stem's row, what]: it
+    //  lands on the ledge under it), a rope ladder up to the side cave, a rope at the top of the shaft to the camp that
+    //  drops when he's up there, and a swing rope coiled up in the Long Climb, out to a ledge with nothing else near it
+    //  (hung about 7 rows over what they land on: in sight, and only an arrow or a stone gets them down)
+    ["hang", "well", 35, -61, "grapes"], ["hang", "ledges", 29, -33, "fig_cake"], ["hang", "roost", 18, -39, "grapes"], ["hang", "climb", 21, -49, "figs"],
+    ["rope", "roost", 22, -32],   // (a rope, not his rope ladder: that one's drawn as tall as it hangs, too big down a tall cave)
+    ["rope", "campshaft", 22, -42, true],
+    ["coil", "climb", 13, -58, 13], ["ledge", "climb", 2, -48, "l", ["food", "bread"]], ["ledge", "climb", 25, -47, "s"]],
   keilah: [["food", "hereth", 48, "grapes"], ["food", "road", 80, "cheese"], ["food", "floors", 20, "roasted_grain"], ["food", "floors", 70, "bread"], ["food", "escape", 40, "figs"], ["food", "escape", 158, "raisins"], ["food", "hills", 50, "dates"],
     ["arrows", "road", 6], ["arrows", "escape", 80], ["arrows", "escape", 210], ["arrows", "floors", 100],
     ["cut", "floors", 52, "thorn"], ["loose", "hills", 12, ["pom"]]],
@@ -291,6 +400,7 @@ const SX_PLACE = {
 };
 function sxPlace() {   // region.js regionInit: this region's, from the table
   const key = REGION.key, list = SX_PLACE[key] || [];
+  if (!sxNob() && typeof R3_KIT !== "undefined" && list.some(e => ["coil", "ladder", "rope"].includes(e[0]))) { Object.assign(KIT, R3_KIT); for (let i = 1; i <= 4; i++) { kitImg("w3_rope_" + i); kitImg("w3_ladder_" + i); } }
   const id = (k, room, col) => `sx${key}_${k}_${room}${col}`;   // (by where it is, so the save keeps it; a pomegranate's "<region>_pom...": what the meter counts)
   const find = (f, room, col, need, row = GR - 1) => {   // a find: [kind, art or words] (row: what it sits on, less one)
     const [kind, v] = f, c = roomById(room).c0 + col;
@@ -305,6 +415,13 @@ function sxPlace() {   // region.js regionInit: this region's, from the table
     else if (kind === "truth") find(["truth", e[3]], room, col, null);
     else if (kind === "arrows") rArrows(room, c0 + col);
     else if (kind === "loose") { const lid = id("loose", room, col); rLoose(lid, room, c0 + col, GR - 2, 2, 2); if (e[3]) find(e[3], room, col + 1, lid); }
+    else if (kind === "hang") rHang(id("hang", room, col), room, c0 + col, e[3], e[4]);
+    else if (kind === "ledge") { const l = sxLedge(room, c0 + col, e[3], e[4] || "m"); if (e[5]) find(e[5], room, l.c - c0, null, l.y / T - 1); }
+    else if (kind === "coil") rCoil(id("coil", room, col), room, c0 + col, e[3], e[4]);
+    else if (kind === "ladder" || kind === "rope") {   // [kind, room, column, its top row (a ledge's), kick: it drops when he's up there]
+      if (typeof r3RopeLadder !== "function" || sxNob()) continue;
+      const top = sxSurfBelow(c0 + col - 1, (e[3] - 1) * T); r3RopeLadder(id(kind, room, col), room, (c0 + col) * T, top, kind);
+      if (e[4]) r3.ladders[r3.ladders.length - 1].kick = true; }
     else if (kind === "pillar") { const [, , side, top, f, bot, hole] = e, o = rPillar(id("pillar", room, side), room, side, top, bot, hole); if (f) find(f, room, o.c - c0 + 1, null, top - 1); }
     else if (kind === "cut") { const cid = id("cut", room, col); rCut(cid, room, c0 + col, e[3]); if (e[4]) find(e[4], room, e[5], cid); }
   }
