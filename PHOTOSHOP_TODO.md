@@ -1,9 +1,10 @@
 # Photoshop to-do (Glen, from the 12-01 playtest)
 
-Glen's list to paint next time. When one's done, drop the file in and tell Claude; each is already wired up or is one line.
+Glen's list to paint next time. **The files to paint are all in one folder: `Desktop/david-sling-2-art/TO_PAINT/`** (with a README): edit them there, same names and sizes, and Claude copies them into the game. When one's done, drop the file in and tell Claude; each is already wired up or is one line.
 
 1. **Goliath's sword strike: fill in the top of the sword.** The tip/top is cut off in the strike clip.
-   - Most likely `assets/sprites/david_sword_overhead_gsword.png` (the X swing with Goliath's sword), or
+   - (12-01) It's `david_gsword_smash.png`, the one in TO_PAINT. Glen first edited `sprites/david_sword/david_gsword_smash_sheet.png`, the old 11-10 clip the game no longer uses.
+   - Was: most likely `assets/sprites/david_sword_overhead_gsword.png` (the X swing with Goliath's sword), or
      `david_gsword_smash.png` (the "test your might" smash). Check which one when you see it again.
    - Keep the sheet's frame size the same.
 
