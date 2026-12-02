@@ -20,7 +20,8 @@ Glen's list to paint next time. **The files to paint are all in one folder: `Des
    (about 120 x 40 px, transparent) would replace it: name it `phil_dropped_gear.png`, and Claude swaps it in
    (region.js drawPhil).
 
-4. **Keilah's escape gate: one that comes DOWN** (so the dive and roll under it makes sense on the run out). Now it's
+4. (12-02) Glen's door-going-up video is in `TO_PAINT/gate/` (green screen, with its first/last frames): he's angling it to a side profile, then saves the sprite or the door on its own for Claude to bring down.
+   **Keilah's escape gate: one that comes DOWN** (so the dive and roll under it makes sense on the run out). Now it's
    his gate in four stages swinging shut (`tools/cut_stages.py`, `K4_GATE` in keilah.js, night picture 404 x 359,
    drawn 520 px tall). For a dropping gate, two night pictures:
    - `k4_gate_arch_night.png`: the stone gateway with the opening **empty** (transparent where the gate goes);
