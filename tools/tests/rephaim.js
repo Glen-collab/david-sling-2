@@ -12,11 +12,11 @@ const hitCap = (n, o = {}) => { for (let i = 0; i < n && rph.cap; i++) { rph.cap
 testRun([
   { n: 1, fn() { clean(); ["jr_taunt", "jr_course", "jr_leap", "jr_street", "jr_end"].forEach(k => regionAdd("taken", k)); rphMen(); region.jscene = null; region.script.length = 0; hb.cine = null; dialog.t = 0; region.wait = 0; rphGo(); } },
   { keys: [], n: 60 }, snap, drain, { keys: [], n: 3, fn() { log("came " + has("jr_came") + " " + where()); put("rephaim", 25); } },
-  { keys: [], n: 3, fn() { log("not asked, held at " + where()); put("rephaim", 8); } }, { keys: [], n: 20 }, snap,
+  { keys: [], n: 3, fn() { log("not asked, held at " + where()); put("rephaim", 12); } }, { keys: [], n: 20 }, snap,
   { keys: ["ArrowUp"], n: 2 }, { keys: [], n: 70, fn() { log("kneel " + !!rph.kneel); } }, snap, drain, { keys: [], n: 3, fn() { log("ask1 " + has("jr_ask1")); put("rephaim", 20); } },
   { keys: [], n: 12 }, snap, { n: 1, fn() { log("phils " + jrSpears("rephaim").length); for (const b of region.beasts) if (b.room === "rephaim") { b.state = "flee"; b.t = 0; b.fleeDir = 1; } } },
   { keys: [], n: 5 }, drain, { keys: [], n: 40, fn() { log("perazim " + has("jr_perazim") + " " + where()); } },
-  { n: 1, fn() { put("rephaim", 9); } }, { keys: ["ArrowUp"], n: 2 }, { keys: [], n: 3 }, drain, { keys: [], n: 3, fn() { log("ask2 " + has("jr_ask2")); put("rephaim", 21); } },
+  { n: 1, fn() { put("rephaim", 13); } }, { keys: ["ArrowUp"], n: 2 }, { keys: [], n: 3 }, drain, { keys: [], n: 3, fn() { log("ask2 " + has("jr_ask2")); put("rephaim", 21); } },
   { keys: [], n: 3 }, snap, { n: 1, fn() { put("rephaim", 23); } }, { keys: [], n: 2, fn() { log("at the shields: sent to " + where()); put("rephaim", 1); } },
   { keys: ["ArrowLeft"], n: 40 }, { keys: [], n: 20, fn() { log("round behind: " + where() + " rear " + jrSpears("grove").length); put("grove", 15); } }, { keys: [], n: 175 }, snap,
   { n: 1, fn() { put("grove", 26); } }, { keys: [], n: 2, fn() { log("too soon: " + where() + " wait " + rph.wait.toFixed(1) + " marched " + has("jr_marched")); } },

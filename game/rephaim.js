@@ -11,7 +11,7 @@
 //   guards and Philistines. The flags are all jr_ (Jerusalem plays again once it's won: jrBuild).
 
 const RPH = {
-  ABI: 9,                         // (the valley: Abiathar's column; David kneels KNEEL px to his left)
+  ABI: 13,                         // (the valley: Abiathar's column; David kneels KNEEL px to his left)
   KNEEL: 130, ASK_NEAR: 120,
   FIRST: [[26, 4], [33, 4], [44, 5], [50, 4], [62, 5], [68, 4]],   // (the first battle: the Philistines' columns and posts)
   WALL: [28, 30.4, 32.8, 35.2, 37.6], WALL_STOP: 22,               // (the second: their line of shields, and how near he gets)
@@ -72,7 +72,7 @@ function rphBuild(R) {
     ground(c, c + 79);
     campfire(c + 4, GR - 1);   // an olive press (the save point)
     rph.abi = P(rm, SPR.abiathar_stand ? "abiathar_stand" : "abiathar_talk", X(RPH.ABI), -1, null, 1);
-    P(rm, "abishai_idle", X(13), 1, null, 1); P(rm, "benaiah_idle", X(15.5), 1, null, 0.85);
+    P(rm, "abishai_idle", X(16.5), 1, null, 1); P(rm, "benaiah_idle", X(18.5), 1, null, 0.85);
   }
   c = R("grove");
   { const rm = "grove", X = k => (c + k) * T;
