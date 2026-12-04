@@ -5,8 +5,8 @@
 //   Leap of Faith, leap.js's test stage brought in: a bridge no one can see, found only by walking out on it; Glen 11-25:
 //   "let's have it not show up and then after he throws sand on it and it shows up in the cut scene, then we see it")
 //   -> the Watercourse (up the shaft into the city, the water rising behind him) -> the Stronghold of Zion (5:7, 9-10).
-// Glen 11-25: the leap "before he enters the water shaft"; "use existing [art] now". Still to come: the valley of
-//   Rephaim (5:17-25) and the ark (6). Stand-in art throughout.
+// Glen 11-25: the leap "before he enters the water shaft"; "use existing [art] now". The valley of Rephaim
+//   (5:17-25) is rephaim.js; then the ark (6).
 
 const JR = {
   WALK: 150,                   // (Glen's fortress wall: the wall-walk behind its battlements, px down from its top; the Jebusites stand there)
@@ -148,7 +148,7 @@ function jrBuild(R) {
   //  stronghold is won, Jerusalem plays again from the walls: its story flags off (jx_: what stays won, the map's tick
   //  and the Journal's pages), back to the valley
   { const S = region.save;
-    if ((S.taken || []).includes("jr_end")) {   // (the stronghold won: from the ark films on, or left partway through them)
+    if ((S.taken || []).includes("jr_ark")) {   // (all of it won, the ark in; 12-04: Rephaim comes after the stronghold, so jr_end alone carries on from there)
       for (const [a, b] of [["jr_end", "jx_zion"], ["jr_ark", "jx_ark"]]) if (S.taken.includes(a) && !S.taken.includes(b)) S.taken.push(b);
       S.taken = S.taken.filter(k => !/^jr_/.test(k));
       if (!S.atRoom || JR_ROOMS.includes(S.atRoom)) { S.atRoom = "jvalley"; S.atOff = 3; S.at = 0; }
@@ -257,6 +257,8 @@ function jrUpdate(dt, r) {
     const [g0, g1] = JR.ZION.CITADEL.GATE, at = d.x > (r.c0 + g0) * T && d.x < (r.c0 + g1) * T;
     if (at && pressed("up")) { jr.inGate = true; jrZion(); }
   }
+  if (r.id === "citadel" && jrHas("jr_end") && free && !region.trans && d.onGround && pressed("up")   // (won, and left before the valley: Up at the gate again)
+    && d.x > (r.c0 + JR.ZION.CITADEL.GATE[0]) * T && d.x < (r.c0 + JR.ZION.CITADEL.GATE[1]) * T) rphGo();
 }
 
 function jrTaunt() {
@@ -499,7 +501,7 @@ function jrZion() {
     HB_SAY("", "Nevertheless David took the stronghold of Zion. This is David’s city. (2 Samuel 5:7)"),
     HB_SAY("", "David lived in the stronghold, and called it David’s city. David built around from Millo and inward. David grew greater and greater, for the LORD, the God of Armies, was with him. (2 Samuel 5:9-10)"),
     { fn() { regionAdd("taken", "jr_end"); regionAdd("taken", "jx_zion"); regionAdd("taken", "g_exit_open"); hb.cine = null; } }, { wait: 1.2 },
-    { fn() { jrArk(); } },
+    { fn() { rphGo(); } },   // (12-04: the valley of Rephaim, 5:17-25: rephaim.js; then the ark)
   ]);
 }
 // ---- the ark comes into the city (6:12-15), the end of the game: Glen's two films, his song under them (the first
@@ -523,7 +525,7 @@ function jrArk() {
 function jrDraw(camX) {
   const r = region.room; if (r && r.id === "shaft") { jrDrawShaft(camX); return; }
   if (r && (r.id === "zion" || r.id === "citadel")) { jrDrawBattle(camX);
-    if (r.id === "citadel" && jr.won && !jrHas("jr_end") && !jr.inGate && !region.script.length) {   // (Glen 11-30: just the white Up arrow at the gate, as all game)
+    if (r.id === "citadel" && jr.won && (jrHas("jr_end") || !jr.inGate) && !region.script.length) {   // (Glen 11-30: just the white Up arrow at the gate, as all game)
       const [g0, g1] = JR.ZION.CITADEL.GATE, gx = (r.c0 + (g0 + g1) / 2) * T;
       if (david.x > (r.c0 + g0) * T && david.x < (r.c0 + g1) * T) upHint(gx - camX, GR * T - 240); }
     return; }

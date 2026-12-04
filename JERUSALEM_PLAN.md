@@ -25,8 +25,7 @@ Tuning: `JR` at the top of jerusalem.js (the water's speed `WATER.RATE`, the gor
 height on the wall `WALL_Y`). Test: `tools/tests/jerusalem.js`.
 
 ## Still to come
-- **The valley of Rephaim (5:17-25), the final boss.** Ask the LORD; "You shall not go up. Circle around behind them";
-  wait for "the sound of marching in the tops of the mulberry trees", then attack. Attacking early is the mistake.
+- ~~The valley of Rephaim, the final boss~~ built 12-04 (below).
 - The ark ending is in (Glen's films). The Rephaim boss goes between Zion and `jrArk()`.
 - Art: Glen's rooms are in (11-26, `tools/key_jerusalem.py` -> `assets/rooms/w8/jerusalem/`): the wall drawn once with
   the Jebusites on its top edge (`JR.WALL`), the gorge's two cliffs at its edges (`JR.CLIFF`) with his rocky edge as
@@ -63,3 +62,20 @@ height on the wall `WALL_Y`). Test: `tools/tests/jerusalem.js`.
 - Glen: "instead of having them run away lets just have them fade out when hit": the last hit fades him where he stands.
 - `tools/pack_strip.py` re-packs a strip Glen edited by hand (any widths) into a game sheet.
 - Still to come: his mockers (`jeb_mock_a`, `jeb_mock_b`) for the taunt at the valley wall.
+
+## 12-04: the valley of Rephaim, the last battle (game/rephaim.js)
+
+Glen: "you can build the final boss if we have the backgrounds." After the stronghold (`jrZion`), before the ark (`jrArk`).
+Not play-tested by Glen yet.
+
+1. **The Valley of Rephaim** (`rephaim`): ask the LORD (Up by Abiathar): "Go up" (5:19). Six Philistines driven off (5:20).
+2. They come up again (5:22). Ask again: "You shall not go up. Circle around behind them" (5:23). Straight at their line of
+   shields sends him back; the way is left.
+3. **The Mulberry Trees** (`grove`): wait (18 s) for the marching in the treetops (5:24). Two winds first; too soon and he's
+   sent back to the trees (no heart lost). At the marching: go; one hit each and they run.
+4. **Their captain** (Gath's royal guard): his shield stops everything; open after a lunge (jump it, or the shield) and
+   whenever the marching passes over; three hits an opening. Two more men at half. Then 5:25, a Journal page (Psalm 27:14), the ark.
+
+Tuning: `RPH` at the top. Tests: `tools/tests/rephaim.js`, `rephaim2.js`. To play it: "Play the Last Battle, Rephaim (test).bat".
+The marching sound is made in code (`rphFoot`). Art: `tools/clean_rephaim.py` (run after key_jerusalem.py).
+Draft words, for Glen: the Journal entry, and the short hints on screen.
