@@ -83,7 +83,7 @@ const k4Size = n => K4.SIZE[n.replace(/_(stand|run|talk|ephod|pray|walk|hide)$/,
 function k4Person(room, spr, x, y = FOOT, dir = 1, show = null, k = K4.NPC_K) { k *= k4Size(spr); const p = { room, spr, x, y, dir, show, k, t: Math.random() * 3 }; k4.people.push(p); return p; }
 // (Part Two's own: main.js held("right")) Out of Keilah runs by itself, as Part One's Rout did
 function regionAutoRun() {
-  return typeof REGION_KEY !== "undefined" && REGION_KEY === "keilah" && !!region.room && region.room.id === "escape" && !!k4.run && k4.run.on && !k4.run.done && !k4.run.fail && david.deadT <= 0 && !(k4.run.grabT > 0);
+  return typeof REGION_KEY !== "undefined" && REGION_KEY === "keilah" && !!region.room && region.room.id === "escape" && !!k4.run && k4.run.on && !k4.run.fail && david.deadT <= 0 && !(k4.run.grabT > 0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -199,7 +199,8 @@ function k4Build(R) {
   c = R("escape");
   { const rm = "escape", X = k => (c + k) * T;
     ground(c, c + 229);
-    k4.runStart = X(4); k4.runGate = X(214);
+    for (const n of ["back", "door", "front"]) kitImg("w4_drop_" + n);   // (loaded before he gets there)
+    k4.runStart = X(4); k4.runGate = X(230) - K4_DROP.END;   // (its near wall runs to the street's end)
     campfire(c + 2, GR - 1);   // (the olive press: down in the street, back to here)
     const cart = k => { const kk = KIT.w3_cart; region.props.push({ room: rm, n: "w3_cart", x: X(k) - kk.w / 2 + T, y: FOOT - kk.h }); block(c + k, GR - 2, 3, 2, 1); platAt(c + k, FOOT - kk.h + 30, 3); for (let i = 0; i < 3; i++) artSolid.add((c + k + i) + "," + (GR - 2)); };
     const beam = k => k4.beams.push({ room: rm, x: X(k) });
@@ -211,6 +212,7 @@ function k4Build(R) {
     beam(132); rHole(rm, c + 138, 3); cart(146); man(152, "villager_man"); beam(158); man(164, "villager_capman");
     cart(172); beam(178); rHole(rm, c + 184, 4); man(192, "staffman"); cart(198); beam(206);
     for (let k = 10; k < 210; k += 16) k4.lights.push({ room: rm, x: X(k), y: G - 260, r: 230 });   // (torches on the walls)
+    k4.lights.push({ room: rm, x: k4.runGate + K4_DROP.TORCH[0], y: FOOT + K4_DROP.TORCH[1], r: 300 });   // (the gate's torch)
     for (const k of [30, 70, 110, 150, 190]) rDeco(rm, "t_house", c + k);
   }
 
@@ -277,6 +279,7 @@ function k4Enter(r) {
   if (r.id === "floors" && !k4Has("k4_floors")) k4RaidStart();
   if (r.id === "town" && k4Has("k4_floors") && !k4Has("k4_abiathar")) k4AbiatharScene();
   if (r.id === "escape" && !k4Has("k4_escaped")) k4RunStart();
+  if (r.id === "escape" && k4Has("k4_escaped")) k4.run = null;   // (the gate's up again)
   if (r.id === "escape" && k4Has("k4_escaped")) k4Tell("escape2", "Keilah's gate stands open again. Saul gave up coming here (1 Samuel 23:13).");
 }
 
@@ -476,7 +479,9 @@ function k4RunStart() {
   k4Tell("run", "Run! David runs by himself: A to jump the carts and gaps, Down + A to roll under the beams, and get past the men before the gate shuts.");
 }
 function k4RunUpdate(dt) {
-  const R_ = k4.run, P = K4.RUN, d = david; if (!R_ || R_.done) return;
+  const R_ = k4.run, P = K4.RUN, d = david; if (!R_) return;
+  k4DropMove(R_, dt);
+  if (R_.done) return;   // (through: he runs on behind the wall to the street's end, and the gate slams after him)
   if (d.deadT > 0) { R_.dead = true; return; }
   if (R_.dead) { k4RunStart(); return; }   // (back at the olive press at the street's start: from the top)
   if (R_.fail) {   // caught: back to the start of the street
@@ -526,9 +531,9 @@ function k4RunUpdate(dt) {
   // the gate
   if (d.x > k4.runGate - 30) {
     if (shut >= 1 || (shut > P.GATE_LOW && d.state !== "roll")) {
-      if (shut >= 1) { R_.fail = 0.001; toast("The gate's shut! Back to the street: faster this time."); }
-      else { d.x = k4.runGate - 80; d.vx = 0; k4Tell("gate", "The gate's nearly shut! Dive through the gap: Down + A."); }
-    } else { R_.done = true; regionAdd("taken", "k4_escaped"); toast("Out of Keilah, into the night!"); }
+      if (shut >= 1) { d.x = k4.runGate - 60; d.vx = 0; R_.fail = 0.001; toast("The gate's shut! Back to the street: faster this time."); }
+      else { d.x = k4.runGate - 80; d.vx = 0; k4Tell("gate", "The gate's nearly down! Roll under it: Down + A."); }
+    } else { R_.done = true; k4.pots.length = 0; regionAdd("taken", "k4_escaped"); toast("Out of Keilah, into the night!"); }
   }
   R_.shut = shut;
 }
@@ -577,14 +582,13 @@ function k4Draw(camX) {
   }
   // the beams and carts' men (Out of Keilah)
   if (r.id === "escape") {
+    k4DrawDrop("back", camX); if (david.x <= k4.runGate) k4DrawDrop("door", camX);   // (the gate: his door is past David till he's under it)
     for (const b of k4.beams) {
       const x = b.x - camX; if (x < -300 || x > W + 300) continue;
       // (Glen's log, 11-15: hung across the street on ropes from the roofs, seen end on; its ropes' top rows drawn on up)
       const k = K4_KIT.w4_hanging_log, im = kitImg("w4_hanging_log"), bot = FOOT - K4.RUN.BEAM_Y, top = bot - k.h;
       if (im) { ctx.drawImage(im, 0, 0, k.w, 4, x - k.w / 2, top - 700, k.w, 701); ctx.drawImage(im, x - k.w / 2, top, k.w, k.h); }
     }
-    // the gate (Glen's stone kit): swinging shut as he runs
-    { const sh = k4.run ? (k4.run.done ? 0 : k4.run.shut || 0) : 0; k4DrawGate(k4.runGate - camX, sh); }
   }
 }
 // (Glen's gate, 11-14: his gate in four stages, day and night, cut by tools/cut_stages.py: 0 shut and barred, 1 swinging
@@ -598,6 +602,50 @@ function k4DrawGate(x, shut) {
   const im = kitImg("w4_gstage_" + v + "_" + f); if (!im) return;
   const G = K4_GATE[v], h = K4_GATE.H[v], w = G.w * h / G.h;
   ctx.drawImage(im, x - w / 2, FOOT - h, w, h);
+}
+// (Glen 12-04: "a good angle of the door closing that David has to run and roll under") his video's gate, cut by
+//  tools/cut_drop_gate.py: the far post behind David, the near post and wall in front of him, the door between, coming down
+const K4_DROP = {
+  MID: 525, BASE: 680, END: 563,        // in its pictures (px): the doorway's middle, the ground; from the middle to the near wall's end
+  UP: 205, LOW: 78,                     // the gap under the door: wide open, and just before it slams (he rolls 64 px high)
+  SLAM: 900, SINK: 3,                   // how fast it slams (px/s); px its foot is in the ground
+  TORCH: [172, -330], TORCH_H: 105,   // the torch on the near post, from the doorway's middle at the ground
+  SEE: 0.4,                             // the near wall, when David's behind it (coming back this way)
+};
+function k4DropMove(R_, dt) {   // the gap under the door: down to where you must roll by GATE_LOW, on down slowly, then it slams
+  const D = K4_DROP, s = R_.shut || 0, low = K4.RUN.GATE_LOW, mid = 112;
+  const want = R_.done || s >= 1 ? 0 : s < low ? D.UP + (mid - D.UP) * s / low : mid + (D.LOW - mid) * (s - low) / (1 - low);
+  if (R_.gap == null) R_.gap = want;
+  if (R_.done && david.x < k4.runGate + 70) return;   // (not on top of him)
+  const was = R_.gap;
+  R_.gap = want > R_.gap ? want : Math.max(want, R_.gap - D.SLAM * dt);
+  if (want === 0 && was > 0 && R_.gap === 0) {
+    sfx("stone_hit", k4.runGate, 1, 0.45);
+    for (let i = 0; i < 16; i++) bits.push({ x: k4.runGate - 110 + Math.random() * 220, y: FOOT - 6, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 160, life: 0.6, color: i % 2 ? "#8a7a66" : "#5c5044" });
+  }
+}
+function k4DrawDrop(part, camX) {
+  const D = K4_DROP, x = k4.runGate - D.MID - camX, y = FOOT - D.BASE + D.SINK, im = kitImg("w4_drop_" + part);
+  if (!im || x > W || x + im.naturalWidth < 0) return;
+  ctx.save();
+  if (part === "back") {   // through the gateway: the dark hills, not the street
+    const L = x + 425, Rt = x + 660, g = ctx.createLinearGradient(0, FOOT - 330, 0, FOOT);
+    g.addColorStop(0, "#0d2a66"); g.addColorStop(0.45, "#0f2c63"); g.addColorStop(0.62, "#0a1c40"); g.addColorStop(1, "#060f22"); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(L, FOOT + 2); ctx.lineTo(L, FOOT - 290); ctx.lineTo(Rt, FOOT - 345); ctx.lineTo(Rt, FOOT + 2); ctx.fill();
+    const m = roomImg("keilah/hills/mid.png");   // (his Wilderness, the next room, its ground on the gate's)
+    if (m) { ctx.save(); ctx.clip(); const k = 0.62; ctx.drawImage(m, L - 330, FOOT + 4 - GR * T * k, m.naturalWidth * k * 720 / m.naturalHeight, 720 * k); ctx.fillStyle = "rgba(6,14,38,0.45)"; ctx.fillRect(L, FOOT - 400, Rt - L, 410); ctx.restore(); }
+  }
+  if (part === "door") {   // (nearer the camera it rises further: the wall runs away from us)
+    const gap = k4.run ? k4.run.gap ?? D.UP : D.UP, k = 0.0012;
+    ctx.beginPath(); ctx.rect(x, -2000, im.naturalWidth, 2000 + FOOT + D.SINK); ctx.clip();
+    ctx.transform(1, -gap * k, 0, 1, x, y - gap * (1 - k * D.MID)); ctx.drawImage(im, 0, 0);
+  } else {
+    if (part === "front" && !k4.run && david.x > k4.runGate + 60) ctx.globalAlpha = D.SEE;
+    ctx.drawImage(im, Math.round(x), y);
+    const t = part === "front" && kitImg("tw_torch_hand");
+    if (t) { const h = D.TORCH_H, w = t.naturalWidth * h / t.naturalHeight; ctx.drawImage(t, x + D.MID + D.TORCH[0] - w / 2, FOOT + D.TORCH[1] - h * 0.25, w, h); }
+  }
+  ctx.restore();
 }
 function k4DrawFront(camX) {
   const r = region.room; if (!r) return;
@@ -636,6 +684,8 @@ function k4DrawFront(camX) {
     }
     for (const w of k4.throwers) if (SPR.townswoman_throw) drawSprite("townswoman_throw", frameOf("townswoman_throw", w.t), w.x - camX, FOOT, -1, K4.NPC_K * K4.SIZE.townswoman);
     for (const p of k4.pots) if (!p.broken) drawItem("camp_jar_small", p.x - camX, p.y, 0.4);
+    if (david.x > k4.runGate) k4DrawDrop("door", camX);
+    k4DrawDrop("front", camX);
   }
 }
 // the night (ramah.js's wash): moonlit over the room, clear round the lamps, the torches and David
