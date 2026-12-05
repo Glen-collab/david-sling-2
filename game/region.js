@@ -95,6 +95,7 @@ const REGION_GIBEAH = {
   key: "gibeah", name: "Gibeah",
   // (Glen 12-01) his own pit edges for each room's floor, when he paints them (till then the cave kit's p_left / p_right)
   pitPic: "w8/jerusalem/gorge_pit.png",   // (Glen 12-01: the dark cave walls down the hole, as at the Leap of Faith)
+  pitFull: { cellars: "gibeah/kit_cave/pitfull_cellars.png", deep: "gibeah/kit_cave/pitfull_deep.png" },   // (Glen's picks, 12-05: A21, A12)
   pit: Object.fromEntries(["cellars", "deep", "cisterns"].map(r => [r, ["rooms/gibeah/kit_cave", ...["pitw_left", "pitw_right", "pitback_n", "pitback_w"].map(n => `g_${r}_${n}`)]])),   // (his full pit: tools/make_pit_full.py; his end caps instead: pit_left / pit_right, no backs)
   strCap: 4,   // (Glen 11-05) strength from fighting can't go past this level in this world
   rooms: [
@@ -365,8 +366,12 @@ function rHole(room, c, w, opts = {}) {
   region.holes.push(h);
   const s = 0.75, L = KIT.p_left, Rr = KIT.p_right;
   { const own = REGION.pit && (Array.isArray(REGION.pit) ? REGION.pit : REGION.pit[room]); if (own) pitOwn(own, room); }   // (a region's (or a room's) own pit edges, once Glen's pictures are there)
-  region.props.push({ room, n: "p_left", x: c * T + 22 - L.w * s, y: GR * T - 3, s });
-  region.props.push({ room, n: "p_right", x: (c + w) * T - 22, y: GR * T - 3, s });
+  const full = REGION.pitFull && REGION.pitFull[room];
+  if (full) { h.full = full; roomImg(full); }   // (Glen 12-05: his picked pit, whole: drawPitFull, no end caps)
+  else {
+    region.props.push({ room, n: "p_left", x: c * T + 22 - L.w * s, y: GR * T - 3, s });
+    region.props.push({ room, n: "p_right", x: (c + w) * T - 22, y: GR * T - 3, s });
+  }
   if (opts.planks) { const k = KIT.p_planks; region.props.push({ room, n: "p_planks", x: (c + w / 2) * T - k.w / 2, y: GR * T - 8 }); platAt(c, GR * T, w); }
   if (opts.crumble) { platAt(c, GR * T, w); region.crumbles.push({ room, c, w, state: "whole", t: 0 }); }
   return h;
@@ -1472,6 +1477,21 @@ function drawPitPic(im, h, x) {
   ctx.drawImage(im, Math.round(sx), 0, w, ih, Math.round(x), y, w, ih);
   return true;
 }
+// (Glen 12-05: the pits he picked from the mock-ups, one per room: tools/cut_pit_picks.py) as the mock-ups drew them:
+//  three slices, his left wall, the back stretched across the hole, his right wall, DEPTH px tall, its rim LIP px above
+//  the ground line, each wall INSIDE px inside the hole (the rest of it out over the ground)
+const PIT_FULL = { WALL: 0.27, DEPTH: 128, LIP: 8, INSIDE: 12 };
+function drawPitFull(h, x) {
+  const im = roomImg(h.full); if (!im) return false;
+  const P = PIT_FULL, iw = im.naturalWidth, ih = im.naturalHeight, s = P.DEPTH / ih;
+  const wl = Math.round(iw * P.WALL), ww = Math.max(1, Math.round(wl * s)), top = GR * T - P.LIP;
+  const x0 = Math.round(x), x1 = Math.round(x + h.x1 - h.x0), mid = Math.max(1, x1 - x0 - 2 * P.INSIDE);
+  ctx.fillStyle = "#000"; ctx.fillRect(x0 + P.INSIDE, top + P.DEPTH - 2, mid, H + 400);   // (below his picture, if it ends on screen)
+  ctx.drawImage(im, wl, 0, iw - 2 * wl, ih, x0 + P.INSIDE, top, mid, P.DEPTH);
+  ctx.drawImage(im, 0, 0, wl, ih, x0 + P.INSIDE - ww, top, ww, P.DEPTH);
+  ctx.drawImage(im, iw - wl, 0, wl, ih, x1 - P.INSIDE, top, ww, P.DEPTH);
+  return true;
+}
 function drawRegion(camX) {
   if (!REGION_ON) return;
   const d = david, now = performance.now() / 1000;
@@ -1508,6 +1528,7 @@ function drawRegion(camX) {
   }
   if (!REGION.softHoles) for (const h of region.holes) {   // the dark down a hole (softHoles: the region draws its own, adullam.js)
     const x = h.x0 - camX; if (x > W || x + (h.x1 - h.x0) < 0) continue;
+    if (h.full && drawPitFull(h, x)) continue;
     if (pitBack(h, x)) continue;
     if (REGION.pitPic && drawPitPic(roomImg(REGION.pitPic), h, x)) continue;
     const g = ctx.createLinearGradient(0, GR * T, 0, H); g.addColorStop(0, "#1a120c"); g.addColorStop(0.35, "#050302"); g.addColorStop(1, "#000");
