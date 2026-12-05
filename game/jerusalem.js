@@ -57,8 +57,10 @@ const JR = {
   //  (the same). All driven off: the stronghold is David's. Columns from the room's left
   ZION: {
     SPEAR: [[16, 4], [23, 3], [30, 3]], SPEAR_HP: 3, SPEAR_K: 0.8,
-    HOUSES: [12, 19, 26],              // (a house (the town kit's) at each; an archer behind the 1st and 3rd one's roof)
-    ARCHERS: [12, 26], ARCH_HP: 2, ARCH_K: 0.9, ARCH_Y: 14, ARCH_UP: 36,   // (Glen 11-30 "need to move up higher": px over the roof; the roof still hides his legs)
+    // (Glen 12-04: his mud-brick houses, "to replace those other ones that looked fake": tools/cut_houses.py) [column,
+    //  which, px from its top down to the roof you'd stand on (null: a sloped roof, none)]; an archer behind the flat ones
+    HOUSES: [[10, 1, 16], [19, 2, null], [28, 3, 24], [37, 4, null], [46, 5, 26]],
+    ARCHERS: [10, 28], ARCH_HP: 2, ARCH_K: 0.9, ARCH_Y: 14, ARCH_UP: 40,   // (Glen 11-30 "need to move up higher"; 12-04 "they look like they are cut in half instead of on the house": standing on the roof, px of him over it)
      // (his clip (waist-up): its foot this far under the roof line)
     // (Glen 11-27: "After the stronghold of Zion the wall is mid range so the guys on top look large ... then we go to the
     //  wall which looks like the 'below jerusalem' wall again and fight guys on the ground and on the wall there, then at
@@ -203,10 +205,14 @@ function jrBuild(R) {
     campfire(c + 4, GR - 1);   // an olive press (the save point)
     const Z = JR.ZION;
     P(rm, "abishai_idle", X(2), 1); jr.joab = P(rm, "soldier_talk", X(11), 1, null, 0.85);   // (stand-in: Joab)
-    for (const k of Z.HOUSES) { rDeco(rm, "t_house", c + k); platAt(c + k - 3, FOOT - KIT.t_house.h + 14, 7); }   // (its flat roof to stand on)
+    for (const [k, n, roof] of Z.HOUSES) { const h = "w4_mudhouse_" + n; KIT[h] = KIT[h] || W4_HOUSE[n - 1]; kitImg(h); rDeco(rm, h, c + k);
+      if (roof != null) platAt(c + k - 3, jrRoofY(k), 7); }   // (a flat roof to stand on)
     jrZionFoes(c);
   }
 }
+// Glen's houses' sizes (assets/rooms/w4/kit/kit.json), and where a house's flat roof is (px), by its column
+const W4_HOUSE = [{ w: 322, h: 230 }, { w: 348, h: 267 }, { w: 312, h: 354 }, { w: 388, h: 261 }, { w: 291, h: 389 }];
+function jrRoofY(k) { const [, n, roof] = JR.ZION.HOUSES.find(h => h[0] === k); return FOOT - W4_HOUSE[n - 1].h + roof; }
 // the battle's men (not once the stronghold's been taken): the spearmen (region.js's skirmishers), the archers, the slingers
 function jrZionFoes(c) {
   const X = k => (c + k) * T, Z = JR.ZION, C = Z.CITADEL, cc = roomById("citadel").c0, XC = k => (cc + k) * T;
@@ -218,7 +224,7 @@ function jrZionFoes(c) {
   if (jr.won) return;
   if (!jrHas("jr_street")) {   // the street: spearmen, archers over the roofs
     for (const [k] of Z.SPEAR) spear("zion", X(k));
-    for (const k of Z.ARCHERS) jr.foes.push({ room: "zion", kind: "arch", x: X(k) + T / 2, y: FOOT - KIT.t_house.h + 14 - Z.ARCH_UP, cut: FOOT - KIT.t_house.h + 14, hp: Z.ARCH_HP, st: "hide", t: Math.random(), flash: 0, gone: 0 });
+    for (const k of Z.ARCHERS) jr.foes.push({ room: "zion", kind: "arch", x: X(k) + T / 2, y: jrRoofY(k) - Z.ARCH_UP, cut: jrRoofY(k), hp: Z.ARCH_HP, st: "hide", t: Math.random(), flash: 0, gone: 0 });
   }
   // the gate: spearmen in front of the wall; slingers, archers and spear throwers behind its top
   for (const k of C.GROUND) spear("citadel", XC(k));
