@@ -38,7 +38,7 @@ const JR = {
              ["l", 0, -1170], ["l", 360, -1240], ["l", 790, -1240]],
     MID: 6, TOP: 9, JEB: 10,   // (which ledge: halfway (where the water starts you again), the way out, the Jebusites')
     FACES: [[0, 216, 140], [1080, 1296, -540, 0, -70], [0, 216, -1170, 140, -720]],   // (on the tiles: the pillars solid down by the floor)
-    JEB_AT: [40, 210], JEB_HP: 3, JEB_K: 0.8,   // (the two Jebusites on their ledge (px in from its left), stones each, their size)
+    JEB_AT: [40, 210], JEB_HP: 3, JEB_K: 0.93, THROW_LEAD: 0.7,   // (the two Jebusites on their ledge (px in from its left), stones each, their size)
     // (Glen 11-27: "These guys look mini ... the mouth of the tunnel as another layer so it looks like rocks are being
     //  thrown down the hole? We don't need to see people there ... David will go behind the new mouth hole and to the
     //  next room") the Jebusites unseen: their rocks come out of his tunnel mouth (drawn in front of David), and from
@@ -163,8 +163,8 @@ function jrBuild(R) {
   let c = R("jvalley");
   { const rm = "jvalley", X = k => (c + k) * T;
     ground(c, c + 63);
-    for (const [k, spr, dir] of [[30, "gath_guard_laugh", -1], [36, "gath_guard_point", -1], [44, "gath_guard_laugh", -1], [52, "gath_guard_idle", -1]]) {
-      const p = P(rm, spr, X(k), dir, null, 0.8); p.y = JR.WALK; jr.jeb.push(p);
+    for (const [k, spr, dir] of [[30, "jeb_laugh", -1], [36, "jeb_laugh", -1], [44, "jeb_idle", -1], [52, "jeb_idle", -1]]) {   // (Glen's Jebusites, 12-06)
+      const p = P(rm, spr, X(k), dir, null, JR.CLIMB.JEB_K); p.y = JR.WALK; jr.jeb.push(p);
     }
   }
   // -- Under the Stronghold: his painting; David sees the watercourse
@@ -194,7 +194,7 @@ function jrBuild(R) {
     const jl = jr.ledges[C.JEB];
     const M = C.MOUTH; roomImg(M.IMG);
     jr.throwers = [-1, 1].map((dir, i) => ({ x: x0 + M.X + dir * M.OUT, y: M.Y - M.DROP, hp: 1, flash: 0, t: i * 0.7, throwT: 0, gone: 0, dir, unseen: true }));   // (out of the mouth, each way in turn)
-    jr.rocks = []; jr.rockT = C.ROCK.FIRST;
+    jr.rocks = []; jr.rockT = C.ROCK.FIRST; jr.windup = null;
   }
   // -- The Gate of the Stronghold: his wall up close (its foes: jrZionFoes)
   ground(R("citadel"), R("citadel") + 63);
@@ -272,7 +272,7 @@ function jrTaunt() {
     hbCine("Jerusalem", "The city of the Jebusites"),
     { fn() { david.vx = 0; david.facing = 1; } }, { wait: 2 },
     HB_SAY("", "The king and his men went to Jerusalem against the Jebusites, the inhabitants of the land, who spoke to David, saying, “The blind and the lame will keep you out of here,” thinking, “David can’t come in here.” (2 Samuel 5:6)"),
-    { fn() { for (const p of jr.jeb) if (p.spr === "gath_guard_idle") p.spr = "gath_guard_laugh"; } }, { wait: 1.2 },
+    { fn() { for (const p of jr.jeb) if (p.spr === "jeb_idle") p.spr = "jeb_laugh"; } }, { wait: 1.2 },
     { fn() { regionAdd("taken", "jr_taunt"); hb.cine = null; toast("The gate is shut. There must be another way in (right)."); } },
   ]);
 }
@@ -356,7 +356,7 @@ function jrShaft(dt, d, free) {
   if (w.on) jrRocks(dt, d, w);
   if (w.on && w.y < d.y - W_.CATCH) {   // caught: back down (no heart lost), the water back down too
     const s = jr.cp || { x: hbRoomX("shaft", 3), y: GR * T };
-    region.climb = null; jr.rocks.length = 0; jr.rockT = JR.CLIMB.ROCK.FIRST;
+    region.climb = null; jr.rocks.length = 0; jr.rockT = JR.CLIMB.ROCK.FIRST; jr.windup = null;
     d.x = s.x; d.y = s.y; d.vx = d.vy = 0; d.fallTop = null; setState("idle"); snapCamera();
     w.y = s.y + W_.START; w.t = 0; w.on = !!jr.cp;
     jr.fade = W_.FADE; toast(jr.cp ? "The water caught you! From halfway up again." : "The water caught you! Up again, quickly.");
@@ -375,9 +375,11 @@ function jrShaft(dt, d, free) {
 function jrRocks(dt, d, w) {
   const R = JR.CLIMB.ROCK, live = jr.throwers.filter(t => t.hp > 0);
   for (const t of jr.throwers) { t.t += dt; t.flash = Math.max(0, t.flash - dt); if (t.throwT > 0) t.throwT -= dt; if (t.hp <= 0) t.gone += dt; }
+  // (Glen's clip, 12-06: jeb_throw) the next one winds up THROW_LEAD s before his rock leaves his hand
+  if (live.length && !jr.windup && jr.rockT - dt <= JR.CLIMB.THROW_LEAD) { const t = jr.windup = live[jr.rockSide++ % live.length]; t.throwT = t.throwLen = SPR.jeb_throw ? SPR.jeb_throw.frames * SPR.jeb_throw.ms / 1000 : 0.5; }
   if (live.length && (jr.rockT -= dt) <= 0) {
     jr.rockT = R.EVERY * (live.length === 1 ? 1.3 : 1);
-    const t = live[jr.rockSide++ % live.length]; t.throwT = 0.5;
+    const t = jr.windup && jr.windup.hp > 0 ? jr.windup : live[jr.rockSide++ % live.length]; jr.windup = null;
     jr.rocks.push({ x: t.x + t.dir * 20, y: t.y - 70, vx: t.dir * R.THROW_VX * (0.8 + Math.random() * 0.4), vy: R.THROW_VY, on: null, spin: 0 });
     sfx("stone_hit", t.x, 0.35, 0.5);
   }
@@ -629,8 +631,8 @@ function jrDrawShaft(camX) {
   for (const t of jr.throwers) {
     if (t.unseen) continue;
     const a = t.hp > 0 ? 1 : Math.max(0, 1 - t.gone / 1.2); if (a <= 0) continue;
-    const spr = t.hp <= 0 ? "gath_guard_walk" : t.throwT > 0 ? "gath_guard_point" : "gath_guard_idle", S = SPR[spr];
-    const f = S ? Math.floor(t.t * 10) % S.frames : 0, x = t.x - camX + (t.hp <= 0 ? t.dir * t.gone * 160 : 0);
+    const spr = t.hp <= 0 || t.throwT > 0 ? "jeb_throw" : "jeb_idle", S = SPR[spr];   // (Glen's Jebusites, 12-06; knocked off: the throw's last, stepping frame)
+    const f = !S ? 0 : t.hp <= 0 ? S.frames - 1 : t.throwT > 0 ? Math.min(S.frames - 1, Math.floor((t.throwLen - t.throwT) * 1000 / S.ms)) : frameOf(spr, t.t), x = t.x - camX + (t.hp <= 0 ? t.dir * t.gone * 160 : 0);
     drawSprite(spr, f, x, t.y + 4, t.hp <= 0 ? t.dir : t.dir, C.JEB_K, a, t.flash > 0 ? "brightness(2.2)" : "");
   }
   const im = ITEM.boulder_grey;

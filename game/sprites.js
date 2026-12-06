@@ -5052,6 +5052,30 @@ window.SPRITE_DATA = {
   "ay": 120,
   "align": "feet"
  },
+ "jeb_idle": {
+  "src": "../assets/sprites/jeb_idle.png",
+  "frames": 6,
+  "w": 71,
+  "h": 246,
+  "ms": 240,
+  "loop": true,
+  "pingpong": true,
+  "ax": 35,
+  "ay": 244,
+  "align": "feet"
+ },
+ "jeb_laugh": {
+  "src": "../assets/sprites/jeb_laugh.png",
+  "frames": 12,
+  "w": 109,
+  "h": 244,
+  "ms": 66,
+  "loop": true,
+  "pingpong": false,
+  "ax": 25,
+  "ay": 242,
+  "align": "feet"
+ },
  "jeb_spear_hurl": {
   "src": "../assets/sprites/jeb_spear_hurl.png",
   "frames": 8,
@@ -5074,6 +5098,18 @@ window.SPRITE_DATA = {
   "pingpong": false,
   "ax": 69,
   "ay": 354,
+  "align": "feet"
+ },
+ "jeb_throw": {
+  "src": "../assets/sprites/jeb_throw.png",
+  "frames": 11,
+  "w": 284,
+  "h": 284,
+  "ms": 101,
+  "loop": false,
+  "pingpong": false,
+  "ax": 131,
+  "ay": 281,
   "align": "feet"
  },
  "jeb_wall_bow": {
