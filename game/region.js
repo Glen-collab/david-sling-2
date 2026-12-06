@@ -2362,6 +2362,13 @@ const CRAWLS = {
     "But Nabal's wife Abigail is wise.", "", "Even a good man needs someone to stop him."],
 };
 // (Glen 11-23) a second stop on the same stage (Ziklag, on Hachilah's): REGION.crawlKey() names its crawl, seen once too
+// (Glen 12-06) a world's film plays after its crawl, before play (TO_PAINT/FILM_REELS.md): [src, words as preFilm's]
+const REGION_FILMS = {
+  gibeah: ["../assets/video/film_gibeah.mp4", [[1.0, 5.0, "Gibeah"], [7.0, 13.6, "Through the window", "“So Michal let David down through the window. He went away, fled, and escaped.” (1 Samuel 19:12)"]]],
+};
+function regionFilm(key) { const f = REGION_FILMS[key]; if (f && typeof preFilm !== "undefined") {
+  const held = [toastText, toastTime]; toastTime = 0;   // (the room's name waits for the film)
+  preFilm.start({ src: f[0], words: f[1] }, () => { if (held[1] > 0) { toastText = held[0]; toastTime = held[1]; } }); } }
 const regionCrawlStart = (key = REGION.key) => { region.crawl = { t: 0, key, flag: key === REGION.key ? "crawl" : "crawl_" + key }; };
 function regionCrawlFrame(dt) {   // regionMapFrame: true while the crawl has the screen
   const C = region.crawl, L = CRAWLS[C.key || REGION.key] || [];
@@ -2374,7 +2381,7 @@ function regionCrawlFrame(dt) {   // regionMapFrame: true while the crawl has th
   if (up || down) C.paused = false;
   C.t = Math.max(0, C.t + dt * rate);
   const end = L.length * CRAWL.SPACE / CRAWL.SPEED + CRAWL.TAIL;
-  if ((C.t > end && rate > 0) || (C.age > 1.5 && (pressed("a") || pressed("start")))) { region.crawl = null; regionAdd("taken", C.flag || "crawl"); return; }
+  if ((C.t > end && rate > 0) || (C.age > 1.5 && (pressed("a") || pressed("start")))) { region.crawl = null; regionAdd("taken", C.flag || "crawl"); regionFilm(C.key || REGION.key); return; }
   ctx.fillStyle = `rgba(8,5,2,${Math.min(0.94, 0.75 + C.age * 0.2)})`; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.textAlign = "center";
   const top = H * 0.1;
