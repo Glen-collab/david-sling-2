@@ -2365,6 +2365,11 @@ const CRAWLS = {
 // (Glen 12-06) a world's film plays after its crawl, before play (TO_PAINT/FILM_REELS.md): [src, words as preFilm's]
 const REGION_FILMS = {
   ramah: ["../assets/video/film_gibeah.mp4", [[1.0, 5.0, "Gibeah, by night"], [7.0, 13.6, "Through the window", "“So Michal let David down through the window. He went away, fled, and escaped.” (1 Samuel 19:12)"]]],   // (World 2, The Window, opens on it)
+  nobgath: ["../assets/video/film_nobgath.mp4", [[0.8, 4.6, "Nob, the city of the priests"], [5.0, 9.2, "Goliath's sword", "“The sword of Goliath the Philistine, whom you killed in the valley of Elah, behold, it is here wrapped in a cloth.” (1 Samuel 21:9)"],
+    [10.4, 14.4, "Gath"], [14.6, 19.0, "The giant's city", "“David arose, and fled that day for fear of Saul, and went to Achish the king of Gath.” (1 Samuel 21:10)"]]],
+  adullam: ["../assets/video/film_adullam.mp4", [[0.8, 4.2, "The cave of Adullam"], [4.8, 9.6, "Four hundred men", "“Everyone who was in distress, everyone who was in debt, and everyone who was discontented gathered themselves to him.” (1 Samuel 22:2)"]]],
+  keilah: ["../assets/video/film_keilah.mp4", [[0.8, 4.4, "Keilah"], [4.8, 9.2, "The threshing floors", "“Behold, the Philistines are fighting against Keilah, and are robbing the threshing floors.” (1 Samuel 23:1)"],
+    [10.6, 14.4, "Go"], [14.6, 19.0, "Save Keilah", "“Go, and strike the Philistines, and save Keilah.” (1 Samuel 23:2)"]]],
 };
 // after the crawl: the region's scene of its own (REGION.scenes[key]: a frame function, false when done), then its film;
 //  the room's name waits for them
