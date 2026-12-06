@@ -661,7 +661,9 @@ function r2WindowScene() {   // 19:11-12: Michal's warning; the rope (a drill: P
 }
 function r2SamuelScene() {   // 19:18
   const d = david, S = r2.story;
-  d.facing = 1;
+  d.facing = 1; d.vx = 0;
+  // (Glen 12-06) his film first: David on the path up to Ramah, turning to walk to Samuel at the gate (not in the tests' copy)
+  if (!r2.samFilm && (!/simgame/.test(location.pathname) || window.R2_FILMS)) { r2.samFilm = true; preFilm.start({ src: "../assets/video/film_ramah.mp4", words: [[0.8, 4.4, "Ramah"]] }, r2SamuelScene); return; }
   rPlay([
     { say: ["", "Now David fled, and escaped, and came to Samuel to Ramah, and told him all that Saul had done to him. He and Samuel went and lived in Naioth. (1 Samuel 19:18)"] },
     { say: ["Samuel", "Come up to Naioth, to the house where the prophets are. The LORD is there."] },
