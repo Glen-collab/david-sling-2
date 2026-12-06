@@ -18,7 +18,7 @@ FILMS = {   # film -> [(label, sprite or item:name, frame or None for the middle
     "10_ziklag": [("David", "david_idle", 0), ("Abishai", "abishai_idle", None), ("Asahel", "asahel_idle", None), ("Abiathar the priest", "abiathar_stand", None), ("one of the men", "soldier3_go", 0)],
     "11_hebron": [("David", "david_idle", 0), ("the elder with the horn of oil", "elder_anoint_idle", None), ("an elder", "elder_staff_idle", None), ("a man of Judah", "tribe_judah_stand", None), ("Joab", "joab_idle", 0)],
     "12_jerusalem": [("Jebusite guard", "jeb_laugh", 4), ("David", "david_idle", 0), ("Joab", "joab_idle", 0), ("Abishai", "abishai_idle", None)],
-    "13_rephaim": [("David", "david_idle", 0), ("Philistine soldier", "gath_elite_idle", None), ("Abishai", "abishai_idle", None), ("Benaiah", "benaiah_idle", None), ("Joab", "joab_idle", 0)],
+    "13_rephaim": [("David", "david_idle", 0), ("Philistine soldier", "gath_elite_idle", None), ("Abishai", "abishai_idle", None), ("Benaiah", "benaiah_idle", None), ("Joab", "joab_idle", 0), ("Abiathar", "abiathar_stand", None)],
 }
 def still(src, f):
     if src.startswith("item:"):
