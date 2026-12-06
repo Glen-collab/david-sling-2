@@ -117,6 +117,7 @@ const HEB = {
       entry: ["Thirty years old. Long ago old Samuel poured oil on a shepherd boy's head in Bethlehem. Today all Israel did. The LORD kept His word, in His time, not mine.", "2 Samuel 5:3-4"],
       psalm: { ref: "Psalm 23:5", text: "You prepare a table before me in the presence of my enemies. You anoint my head with oil. My cup runs over." } },
   ],
+  scenes: { hebron: () => hbNewsScene() },   // (after the crawl: Ziklag, the man with the crown, 12-06)
   build: R => hbBuild(R), enter: r => hbEnter(r), update: (dt, r) => hbUpdate(dt, r),
   holdDavid: d => hbHold(d), drawDavid: (d, x, y) => hbDrawDavid(d, x, y),
   draw: camX => hbDraw(camX), drawFront: camX => hbDrawFront(camX), drawOver: () => hbDrawOver(),
@@ -137,6 +138,7 @@ function hbBuild(R) {
   for (const k of ["people", "follow", "tribes", "foods", "table"]) hb[k].length = 0;
   hb.cine = null; hb.lament = null; hb.carry = null; hb.grave = null; hb.crown = false;
   const P = hbPerson;
+  HB_NEWS_ART.forEach(roomImg);   // (the Ziklag scene's art, loading under the crawl)
 
   // (Glen 11-27) no Ziklag or road on this stage now: the lament, "Shall I go up?" and the road are told in the crawl,
   //  so they're done; the families come in behind him at Hebron
@@ -290,6 +292,89 @@ function hbZiklag() {
     { fn() { hb.abiathar.spr = "abiathar_stand"; regionAdd("taken", "hb_ask"); } }, hbCineEnd,
     { fn() { toast("Up to Hebron (right)."); } },
   ].map(s => s.jscene ? { fn() { jsceneOpen(false, s.jscene); } } : s));
+}
+// (Glen 12-06: "We can play those clips. I want it like a cinematic game") after the crawl, before play: Ziklag, and the
+//  man from Saul's camp with the crown (2 Samuel 1:2-12), on a screen of its own (no stage: Glen 11-27, "start Hebron in
+//  only Hebron levels"). Glen's clips: messenger_run, messenger_kneel, messenger_bow, david_tear, david_weep. Letterboxed,
+//  the camera slow, words like a film's; A skips. region.js plays it (REGION.scenes) after the crawl, once
+const HB_NEWS = {
+  K: 2.2,                        // (the people's size, x the game's)
+  GY: 700, GY_S: 560,             // (the ground in Glen's Ziklag (mid.png, 2160 wide, its foot at 720); where it sits on screen)
+  DAVID_X: 1330,                  // (David, facing left, at the right of the town)
+  MSG_FROM: 160, MSG_STOP: 985,  // (the messenger runs in from the left and kneels here)
+  RUN: 340, RUN_AT: 2.4,          // (his speed, px/s; when he comes)
+  TEAR_AT: 17.2,                  // (David takes hold of his clothes)
+  END: 30.5,
+  BAR: 60,                        // (the letterbox bars, px)
+  CAM: [[0, 960, 1.0], [5, 1120, 1.0], [16.5, 1160, 1.22], [22, 1250, 1.38], [30.5, 1200, 1.12]],   // [s, middle x, zoom]
+  DUSK: [21, 30, 0.42],           // (evening comes as they weep: from s, to s, how dark)
+  WORDS: [[0.6, 4.6, "Ziklag", "Three days after the battle on Mount Gilboa"]],
+  LINES: [[5.8, 8.6, "David", "\u201cWhere do you come from?\u201d", "2 Samuel 1:3"],
+          [9.0, 12.0, "The man from Saul's camp", "\u201cI have escaped out of the camp of Israel.\u201d", "2 Samuel 1:3"],
+          [12.4, 16.8, "The man from Saul's camp", "\u201cSaul and Jonathan his son are dead also.\u201d", "2 Samuel 1:4"],
+          [17.6, 22.6, "", "Then David took hold of his clothes and tore them.", "2 Samuel 1:11"],
+          [23.2, 29.4, "", "They mourned, wept, and fasted until evening for Saul and for Jonathan his son.", "2 Samuel 1:12"]],
+};
+const HB_NEWS_ART = ["w8/hebron/ziklag/far.jpg", "w8/hebron/ziklag/mid.png"];
+function hbNewsScene() { const s = { t: 0, out: 0, wait: 0 }; HB_NEWS_ART.forEach(roomImg); return dt => hbNewsFrame(s, dt); }
+function hbNewsCam(t) {
+  const C = HB_NEWS.CAM; let i = 0; while (i < C.length - 2 && t > C[i + 1][0]) i++;
+  const [t0, x0, z0] = C[i], [t1, x1, z1] = C[i + 1], u = Math.max(0, Math.min(1, (t - t0) / (t1 - t0))), e = u * u * (3 - 2 * u);
+  return [x0 + (x1 - x0) * e, z0 + (z1 - z0) * e];
+}
+function hbNewsFrame(s, dt) {   // false when it's over
+  const N = HB_NEWS;
+  if (!HB_NEWS_ART.every(roomImg) && (s.wait += dt) < 4) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); return true; }   // (its art first)
+  s.t += dt; const t = s.t;
+  if (!s.out && t > 1 && (pressed("a") || pressed("start"))) s.out = 0.001;
+  if (s.out) { s.out += dt; if (s.out > 0.5) return false; }
+  if (t > N.END) return false;
+  const [cx, z] = hbNewsCam(t), far = roomImg("w8/hebron/ziklag/far.jpg"), mid = roomImg("w8/hebron/ziklag/mid.png");
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  if (far) { const k = H * 1.08 * (1 + (z - 1) * 0.3) / far.height, w = far.width * k; ctx.drawImage(far, W / 2 - w / 2 - (cx - 1080) * 0.45, H + 40 - far.height * k, w, far.height * k); }   // (the sky and hills, slower)
+  ctx.save(); ctx.translate(W / 2, N.GY_S); ctx.scale(z, z); ctx.translate(-cx, -N.GY);   // (the camera: the ground stays put as it moves in)
+  if (mid) {
+    const g = ctx.createLinearGradient(0, 716, 0, 1000); g.addColorStop(0, "rgb(121,73,41)"); g.addColorStop(1, "rgb(52,30,18)");   // (its dirt on down)
+    ctx.fillStyle = g; ctx.fillRect(-400, 716, 3000, 400); ctx.drawImage(mid, 0, 720 - mid.height); }
+  // the messenger: runs in, kneels, holds out the crown
+  if (t > N.RUN_AT) {
+    const kneelAt = N.RUN_AT + (N.MSG_STOP - N.MSG_FROM) / N.RUN;
+    if (t < kneelAt) drawSprite("messenger_run", frameOf("messenger_run", t), N.MSG_FROM + (t - N.RUN_AT) * N.RUN, N.GY, 1, N.K);
+    else if (!animDone("messenger_kneel", t - kneelAt)) drawSprite("messenger_kneel", frameOf("messenger_kneel", t - kneelAt), N.MSG_STOP, N.GY, 1, N.K);
+    else {   // (Saul's crown held out: a soft gold light behind it, or it's lost on the dirt)
+      const k = SCALE * N.K, gx = N.MSG_STOP + 62 * k, gy = N.GY - 96 * k, r = 46 * k, a = Math.min(1, (t - kneelAt - 3.5) / 1.2) * (0.8 + 0.2 * Math.sin(t * 2.4));
+      if (a > 0) { const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, `rgba(255,225,140,${a})`); g.addColorStop(1, "rgba(255,225,140,0)");
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, r * 2, r * 2); ctx.restore(); }
+      drawSprite("messenger_bow", frameOf("messenger_bow", t), N.MSG_STOP, N.GY, 1, N.K);
+    }
+  }
+  // David: stands; tears his clothes; weeps
+  if (t < N.TEAR_AT) drawSprite("david_idle", frameOf("david_idle", t, 120), N.DAVID_X, N.GY, -1, N.K);
+  else if (!animDone("david_tear", t - N.TEAR_AT)) drawSprite("david_tear", frameOf("david_tear", t - N.TEAR_AT), N.DAVID_X, N.GY, -1, N.K);
+  else drawSprite("david_weep", frameOf("david_weep", t), N.DAVID_X, N.GY, -1, N.K);
+  ctx.restore();
+  const [d0, d1, dk] = N.DUSK, dusk = dk * Math.max(0, Math.min(1, (t - d0) / (d1 - d0)));
+  if (dusk > 0) { ctx.fillStyle = `rgba(45,18,40,${dusk})`; ctx.fillRect(0, 0, W, H); }
+  // the bars, the words
+  const bar = N.BAR * Math.min(1, t / 0.8); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
+  const words = [...N.WORDS.map(([a, b, big, small]) => [a, b, "", big, small, true]), ...N.LINES];
+  for (const [a0, a1, who, line, ref, title] of words) {
+    const a = Math.max(0, Math.min(1, (t - a0) / 0.5, (a1 - t) / 0.5)); if (a <= 0) continue;
+    ctx.save(); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 10;
+    const band = ctx.createLinearGradient(0, H - 200, 0, H); band.addColorStop(0, "rgba(0,0,0,0)"); band.addColorStop(1, "rgba(0,0,0,0.6)");
+    ctx.fillStyle = band; ctx.fillRect(0, H - 200, W, 200);
+    if (title) { ctx.fillStyle = "#fff3d6"; ctx.font = "italic 44px Georgia, serif"; ctx.fillText(line, W / 2, H - 130); ctx.font = "italic 24px Georgia, serif"; ctx.fillText(ref, W / 2, H - 94); }
+    else {
+      if (who) { ctx.fillStyle = "#ffe08a"; ctx.font = "bold 20px Georgia, serif"; ctx.fillText(who, W / 2, H - 140); }
+      ctx.fillStyle = "#fff3d6"; let fs = 32; do ctx.font = `italic ${fs--}px Georgia, serif`; while (ctx.measureText(line).width > W - 80 && fs > 18); ctx.fillText(line, W / 2, H - 104);
+      ctx.fillStyle = "#c9b27a"; ctx.font = "italic 18px Georgia, serif"; ctx.fillText(ref, W / 2, H - 76);
+    }
+    ctx.restore();
+  }
+  if (t > 1.5) caption("A: skip", 0.6, true);
+  const f = Math.min(1, t / 0.8, (N.END - t) / 0.8, 1 - s.out / 0.5);
+  if (f < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - Math.max(0, f)})`; ctx.fillRect(0, 0, W, H); }
+  return true;
 }
 // the lament (Glen 11-24: "do cut scene for lament"): David at his harp, the song's lines one at a time (2 Samuel 1:17-27;
 //  1:20-22 left out). WEB
