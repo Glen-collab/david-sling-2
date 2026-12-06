@@ -204,7 +204,7 @@ function jrBuild(R) {
     ground(c, c + 59);
     campfire(c + 4, GR - 1);   // an olive press (the save point)
     const Z = JR.ZION;
-    P(rm, "abishai_idle", X(2), 1); jr.joab = P(rm, "soldier_talk", X(11), 1, null, 0.85);   // (stand-in: Joab)
+    P(rm, "abishai_idle", X(2), 1); jr.joab = P(rm, "joab_idle", X(11), 1, null, 1);   // (Glen's Joab, 12-06)
     for (const [k, n, roof] of Z.HOUSES) { const h = "w4_mudhouse_" + n; KIT[h] = KIT[h] || W4_HOUSE[n - 1]; kitImg(h); rDeco(rm, h, c + k);
       if (roof != null) platAt(c + k - 3, jrRoofY(k), 7); }   // (a flat roof to stand on)
     jrZionFoes(c);
@@ -429,14 +429,15 @@ function jrZionBattle() {
     hbCine("The Stronghold of Zion", "The Jebusites' last stand"),
     { fn() { david.vx = 0; david.facing = 1; } }, { wait: 1.5 },
     HB_SAY("", "David said, “Whoever strikes the Jebusites first shall be chief and captain.” Joab the son of Zeruiah went up first, and was made chief. (1 Chronicles 11:6)"),
-    { fn() { hb.cine = null; jr.battle = true; jr.joab.spr = "soldier_run";
+    { fn() { hb.cine = null; jr.battle = true; jr.joab.spr = "joab_run";
       toast("Take the stronghold! Archers on the roofs: hold your shield (G) toward them. Hit them as they rise."); } },
   ]);
 }
 const jrSpears = (rm = region.room && region.room.id) => region.beasts.filter(b => b.room === rm && b.kind === "phil" && !b.dead && b.state !== "flee" && b.state !== "drop");
 function jrBattle(dt, d) {
   const Z = JR.ZION, S = Z.SHOT;
-  if (jr.joab && jr.joab.spr === "soldier_run") { jr.joab.x = Math.min(jr.joab.x + 160 * dt, d.x - 70); jr.joab.dir = 1; if (jr.joab.x >= d.x - 72) jr.joab.spr = "soldier_talk"; }   // (Joab, up with him)
+  if (jr.joab && jr.battle && jr.joab.spr === "joab_idle" && d.x - jr.joab.x > 220) jr.joab.spr = "joab_run";   // (left behind: after him again)
+  if (jr.joab && jr.joab.spr === "joab_run") { jr.joab.x = Math.min(jr.joab.x + 300 * dt, d.x - 70); jr.joab.dir = 1; if (jr.joab.x >= d.x - 72) jr.joab.spr = "joab_idle"; }   // (Joab, up with him)
   // (one at a time: only the nearest of them on the wall or roofs shoots, so he's never shot from behind while he holds his
   //  shield to another; Glen 11-30: the spearmen on the ground each throw as soon as he's near, on his own pace, "so they
   //  are not all together like robots")

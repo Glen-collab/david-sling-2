@@ -31,7 +31,7 @@ const HB = {
   CHASE_BACK: [6, 91, 117],                   // (the stretches to go back to when Abner gets away)
   // (Glen 11-24: "a cut scene of ashael climbing up the last ridge and then wham") from the foot of the Hill of Ammah
   //  Asahel goes up by himself, Abner turns, warns him (2:22), and strikes with the back end of the spear (2:23)
-  BLOW: { FILM_HIT: 4.05, REACH: 170, FROM: 117, HOP: 0.55, RUN: 620, STOP: 150, GAP: 100, FLASH: 0.3, HIT_FPS: 22, HIT_HOLD: 6, BACK: 110, SPEAR: 230 },
+  BLOW: { FILM: false, TURN: 0.7, CLOSE: 0.45, THRUST_HIT: 1.75, DOWN: 1.1, FILM_HIT: 4.05, REACH: 170, FROM: 117, HOP: 0.55, RUN: 620, STOP: 150, GAP: 100, FLASH: 0.3, HIT_FPS: 22, HIT_HOLD: 6, BACK: 110, SPEAR: 230 },
   LAMENT_SECS: 6,                             // (each line of the lament on screen; A for the next)
   TRIBE_SPEED: 140, GRAVE_W: 300, GRAVE_SINK: 10, CROWN_H: 40,   // (Abner's grave: drawn this wide, its foot this far into the ground)
    TABLE: 19, TABLE_K: 0.42, TABLE_TOP: 0.4, TABLE_ITEM: 34,   // (Glen 11-25: his table, carmel/kit/12_tribes_table.png: its scale, where the top is (x its height from the top), each gift's height)
@@ -162,7 +162,7 @@ function hbBuild(R) {
   c = R("gibeon");
   { const rm = "gibeon", X = k => (c + k) * T;
     ground(c, c + 59);
-    hb.joab = P(rm, "soldier_talk", X(12), 1, null, 0.85);   // (stand-in: Joab)
+    hb.joab = P(rm, "joab_idle", X(12), 1, null, 1);   // (Glen's Joab, 12-06)
     P(rm, "abishai_idle", X(16), 1);
     for (const k of [40, 44, 48]) P(rm, "saul_soldier_listen", X(k), -1, () => !hbHas("hb_pool"));   // (Abner's men: Saul's soldiers)
     hb.abnerPool = P(rm, "abner_talk", X(36), -1, () => !hbHas("hb_pool"));
@@ -420,11 +420,20 @@ function hbFall() {
     { fn() { A.look = true; A.spr = "abner_present"; A.t = 0; } }, { wait: 0.9 },   // he turns (the spear: in Glen's film)
     HB_SAY("Abner", "“Turn away from following me. Why should I strike you to the ground? How then could I look Joab your brother in the face?” (2 Samuel 2:22)"),
     HB_SAY("", "However, he refused to turn away. (2 Samuel 2:23)"),
+    // (Glen 12-06: "you can have him flip and then push the butt end in") his back to Asahel, going on; Asahel runs up;
+    //  Abner flips round, the spear held reversed, and drives the back end in (abner_thrust, Glen's clip). BLOW.FILM: his
+    //  film of it through Asahel's eyes instead, as it was
+    ...(HB.BLOW.FILM ? [] : [
+      { fn() { A.look = false; A.spr = null; A.moving = false; } }, { wait: HB.BLOW.TURN },
+      { fn() { hb.auto = { legs: [[A.x - HB.BLOW.FROM, d.y, "run"]], i: 0, u: 0 }; } }, { wait: HB.BLOW.CLOSE },
+      { fn() { A.look = true; A.spr = "abner_thrust"; A.t = 0; } }, { wait: HB.BLOW.THRUST_HIT },
+      { fn() { hb.auto = null; hb.blow = { t: 0, x0: d.x }; sfx("stone_hit", A.x, 1); sfx("lion_hit", A.x, 0.7); } }, { wait: HB.BLOW.DOWN },
+      { fn() { hb.dark = { at: performance.now() / 1000 - 5 }; hb.fallen = true; hb.blow = null; A.spear = null; } }]),
     // (Glen 11-24: his film of the strike, through Asahel's eyes, made backwards and played forwards: the point toward
     //  him, the spear turned, the back end; then the dark. The game holds still while it plays)
-    { fn() { hb.auto = null;
+    ...(!HB.BLOW.FILM ? [] : [{ fn() { hb.auto = null;
       preFilm.start({ src: "../assets/rooms/w8/hebron/abner_strike.mp4", cues: [[HB.BLOW.FILM_HIT, "stone_hit", 1], [HB.BLOW.FILM_HIT, "lion_hit", 0.7]] }, () => {
-        hb.dark = { at: performance.now() / 1000 - 5 }; hb.fallen = true; hb.blow = null; A.spear = null; }); } },
+        hb.dark = { at: performance.now() / 1000 - 5 }; hb.fallen = true; hb.blow = null; A.spear = null; }); } }]),
     { wait: 1.2 },
     HB_SAY("", "Therefore Abner with the back end of the spear struck him, and he fell down there and died in the same place. As many as came to the place where Asahel fell down and died stood still. (2 Samuel 2:23)"),
     { fn() { A.st = "gone"; hb.fallen = true; } },

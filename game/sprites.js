@@ -420,6 +420,18 @@ window.SPRITE_DATA = {
   "ay": 267,
   "align": "feet"
  },
+ "abner_thrust": {
+  "src": "../assets/sprites/abner_thrust.png",
+  "frames": 16,
+  "w": 431,
+  "h": 247,
+  "ms": 224,
+  "loop": false,
+  "pingpong": false,
+  "ax": 230,
+  "ay": 245,
+  "align": "feet"
+ },
  "abner_walk": {
   "src": "../assets/sprites/abner_walk.png",
   "frames": 12,
@@ -3012,6 +3024,18 @@ window.SPRITE_DATA = {
   "ay": 247,
   "align": "feet"
  },
+ "david_tear": {
+  "src": "../assets/sprites/david_tear.png",
+  "frames": 20,
+  "w": 147,
+  "h": 249,
+  "ms": 230,
+  "loop": false,
+  "pingpong": false,
+  "ax": 98,
+  "ay": 247,
+  "align": "feet"
+ },
  "david_topout": {
   "src": "../assets/sprites/david_topout.png",
   "frames": 5,
@@ -3167,6 +3191,18 @@ window.SPRITE_DATA = {
   "ax": 144,
   "ay": 259,
   "align": "corner"
+ },
+ "david_weep": {
+  "src": "../assets/sprites/david_weep.png",
+  "frames": 5,
+  "w": 147,
+  "h": 249,
+  "ms": 280,
+  "loop": true,
+  "pingpong": true,
+  "ax": 98,
+  "ay": 247,
+  "align": "feet"
  },
  "david_well_climb": {
   "src": "../assets/sprites/david_well_climb.png",
@@ -5112,6 +5148,66 @@ window.SPRITE_DATA = {
   "ay": 306,
   "align": "feet"
  },
+ "joab_horn": {
+  "src": "../assets/sprites/joab_horn.png",
+  "frames": 12,
+  "w": 151,
+  "h": 245,
+  "ms": 198,
+  "loop": true,
+  "pingpong": false,
+  "ax": 78,
+  "ay": 243,
+  "align": "feet"
+ },
+ "joab_idle": {
+  "src": "../assets/sprites/joab_idle.png",
+  "frames": 8,
+  "w": 97,
+  "h": 246,
+  "ms": 260,
+  "loop": true,
+  "pingpong": true,
+  "ax": 58,
+  "ay": 244,
+  "align": "feet"
+ },
+ "joab_run": {
+  "src": "../assets/sprites/joab_run.png",
+  "frames": 12,
+  "w": 216,
+  "h": 234,
+  "ms": 80,
+  "loop": true,
+  "pingpong": false,
+  "ax": 133,
+  "ay": 233,
+  "align": "feet"
+ },
+ "joab_talk": {
+  "src": "../assets/sprites/joab_talk.png",
+  "frames": 16,
+  "w": 155,
+  "h": 245,
+  "ms": 300,
+  "loop": true,
+  "pingpong": false,
+  "ax": 71,
+  "ay": 243,
+  "align": "feet"
+ },
+ "joab_walk": {
+  "src": "../assets/sprites/joab_walk.png",
+  "frames": 12,
+  "w": 150,
+  "h": 245,
+  "ms": 101,
+  "loop": true,
+  "pingpong": false,
+  "ax": 73,
+  "ay": 244,
+  "align": "feet"
+ },
  "jonathan_climb": {
   "src": "../assets/sprites/jonathan_climb.png",
   "frames": 10,
@@ -5940,6 +6036,18 @@ window.SPRITE_DATA = {
   "ay": 252,
   "align": "feet"
  },
+ "messenger_bow": {
+  "src": "../assets/sprites/messenger_bow.png",
+  "frames": 5,
+  "w": 229,
+  "h": 249,
+  "ms": 260,
+  "loop": true,
+  "pingpong": true,
+  "ax": 142,
+  "ay": 247,
+  "align": "feet"
+ },
  "messenger_dismount": {
   "src": "../assets/sprites/messenger_dismount.png",
   "frames": 14,
@@ -5964,6 +6072,18 @@ window.SPRITE_DATA = {
   "ay": 344,
   "align": "feet"
  },
+ "messenger_kneel": {
+  "src": "../assets/sprites/messenger_kneel.png",
+  "frames": 16,
+  "w": 229,
+  "h": 249,
+  "ms": 220,
+  "loop": false,
+  "pingpong": false,
+  "ax": 142,
+  "ay": 247,
+  "align": "feet"
+ },
  "messenger_ride_talk": {
   "src": "../assets/sprites/messenger_ride_talk.png",
   "frames": 14,
@@ -5974,6 +6094,18 @@ window.SPRITE_DATA = {
   "pingpong": true,
   "ax": 248,
   "ay": 344,
+  "align": "feet"
+ },
+ "messenger_run": {
+  "src": "../assets/sprites/messenger_run.png",
+  "frames": 10,
+  "w": 239,
+  "h": 244,
+  "ms": 75,
+  "loop": true,
+  "pingpong": false,
+  "ax": 158,
+  "ay": 242,
   "align": "feet"
  },
  "messenger_stop": {
