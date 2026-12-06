@@ -2376,6 +2376,7 @@ const REGION_FILMS = {
   w7: ["../assets/video/film_w7.mp4", [[0.8, 4.4, "The hill of Hachilah"], [4.8, 9.6, "Saul's camp, by night", "“Saul lay sleeping within the place of the wagons, with his spear stuck in the ground at his head.” (1 Samuel 26:7)"]]],
   ziklag: ["../assets/video/film_ziklag.mp4", [[0.8, 4.4, "Ziklag"], [4.8, 9.4, "Burned", "“When David and his men came to the city, behold, it was burned with fire.” (1 Samuel 30:3)"],
     [11.0, 18.8, "", "“Then David and the people who were with him lifted up their voice and wept, until they had no more power to weep.” (1 Samuel 30:4)"]]],
+  jerusalem: ["../assets/video/film_jerusalem.mp4", [[0.8, 4.4, "Jebus"], [4.8, 9.6, "The stronghold", "“The blind and the lame will keep you out of here.” (2 Samuel 5:6)"]]],
 };
 // after the crawl: the region's scene of its own (REGION.scenes[key]: a frame function, false when done), then its film;
 //  the room's name waits for them
