@@ -2370,6 +2370,12 @@ const REGION_FILMS = {
   adullam: ["../assets/video/film_adullam.mp4", [[0.8, 4.2, "The cave of Adullam"], [4.8, 9.6, "Four hundred men", "“Everyone who was in distress, everyone who was in debt, and everyone who was discontented gathered themselves to him.” (1 Samuel 22:2)"]]],
   keilah: ["../assets/video/film_keilah.mp4", [[0.8, 4.4, "Keilah"], [4.8, 9.2, "The threshing floors", "“Behold, the Philistines are fighting against Keilah, and are robbing the threshing floors.” (1 Samuel 23:1)"],
     [10.6, 14.4, "Go"], [14.6, 19.0, "Save Keilah", "“Go, and strike the Philistines, and save Keilah.” (1 Samuel 23:2)"]]],
+  ziph: ["../assets/video/film_ziph.mp4", [[0.8, 4.4, "The wilderness of Ziph"], [4.8, 9.6, "Hunted", "“Saul sought him every day, but God didn't deliver him into his hand.” (1 Samuel 23:14)"]]],
+  engedi: ["../assets/video/film_engedi.mp4", [[0.8, 4.4, "En-Gedi"], [4.8, 9.6, "The strongholds", "“David went up from there, and lived in the strongholds of En Gedi.” (1 Samuel 23:29)"]]],
+  carmel: ["../assets/video/film_carmel.mp4", [[0.8, 4.4, "Carmel"], [4.8, 9.6, "Shearing time", "“He had three thousand sheep and a thousand goats; and he was shearing his sheep in Carmel.” (1 Samuel 25:2)"]]],
+  w7: ["../assets/video/film_w7.mp4", [[0.8, 4.4, "The hill of Hachilah"], [4.8, 9.6, "Saul's camp, by night", "“Saul lay sleeping within the place of the wagons, with his spear stuck in the ground at his head.” (1 Samuel 26:7)"]]],
+  ziklag: ["../assets/video/film_ziklag.mp4", [[0.8, 4.4, "Ziklag"], [4.8, 9.4, "Burned", "“When David and his men came to the city, behold, it was burned with fire.” (1 Samuel 30:3)"],
+    [11.0, 18.8, "", "“Then David and the people who were with him lifted up their voice and wept, until they had no more power to weep.” (1 Samuel 30:4)"]]],
 };
 // after the crawl: the region's scene of its own (REGION.scenes[key]: a frame function, false when done), then its film;
 //  the room's name waits for them

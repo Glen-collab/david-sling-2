@@ -414,7 +414,10 @@ function hbJudah() {
     hbCine("Hebron", "The hill country of Judah"),
     { fn() { d.vx = 0; d.facing = 1; } }, { wait: 2.5 },
     HB_SAY("", "They lived in the cities of Hebron. The men of Judah came, and there they anointed David king over the house of Judah. (2 Samuel 2:3-4)"),
-    { fn() { hb.kneel = true; hbAnointNow(hb.elder); } }, { wait: HB.ANOINT.WAIT },
+    // (Glen 12-06) his film of it, in place of the sprites (not in the tests' copy): the elder stands holding the horn after
+    ...(!/simgame/.test(location.pathname) || window.HB_FILMS
+      ? [{ fn() { hb.elder.x = d.x + HB.ANOINT.AT; preFilm.start({ src: "../assets/video/film_hebron.mp4", words: [[1.0, 6.0, "King over Judah", "2 Samuel 2:4"]] }, () => { hb.elder.spr = "elder_anoint_idle"; }); } }, { wait: 0.4 }]
+      : [{ fn() { hb.kneel = true; hbAnointNow(hb.elder); } }, { wait: HB.ANOINT.WAIT }]),
     { fn() { hb.kneel = false; regionAdd("taken", "hb_judah"); } },
     HB_SAY("", "They told David, “The men of Jabesh Gilead were those who buried Saul.” David sent messengers to the men of Jabesh Gilead, and said to them, “Blessed are you by the LORD, that you have shown this kindness to your lord, even to Saul, and have buried him. Now may the LORD show loving kindness and truth to you.” (2 Samuel 2:4-6)"),
     HB_SAY("", "Now Abner the son of Ner, captain of Saul’s army, had taken Ishbosheth the son of Saul and brought him over to Mahanaim, and he made him king over all Israel. But the house of Judah followed David. (2 Samuel 2:8-10)"),

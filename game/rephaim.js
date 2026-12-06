@@ -90,7 +90,13 @@ function rphMen() {   // the Philistines (not the ones already driven off)
   for (const k of RPH.REAR) man("grove", k, 10, { rout: true });
   for (const k of RPH.CAP.HELP) man("grove", k, 10, { rout: true, need: "jr_half" });
 }
-function rphGo() { regionGo(hbRoomX("rephaim", 3), 1); }   // (from the stronghold's gate: jerusalem.js)
+function rphGo() {   // (from the stronghold's gate: jerusalem.js)
+  // (Glen 12-06) his film first, once: the valley, the Philistine camp; David asks the LORD at the edge of the trees
+  if (!rph.filmed && (!/simgame/.test(location.pathname) || window.RPH_FILMS)) { rph.filmed = true; david.vx = 0;
+    preFilm.start({ src: "../assets/video/film_rephaim.mp4", words: [[0.8, 4.4, "The Valley of Rephaim"], [4.8, 9.4, "", "“The Philistines had come and spread themselves in the valley of Rephaim.” (2 Samuel 5:18)"],
+      [10.8, 18.8, "", "David inquired of the LORD, saying, “Shall I go up against the Philistines? Will you deliver them into my hand?” (2 Samuel 5:19)"]] }, rphGo); return; }
+  regionGo(hbRoomX("rephaim", 3), 1);
+}
 function rphTell(k, text) { if (!rph.told[k]) { rph.told[k] = true; toast(text); } }
 
 function rphEnter(r) {
