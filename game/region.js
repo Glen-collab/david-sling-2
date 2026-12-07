@@ -545,7 +545,6 @@ function buildRegion() {
   ground(c, c + 83);
   // (Glen 11-05: built from his Fields kit, orthographic, on his sky and hills; a few plants pass close in front)
   campfire(c + 4, GR - 1);   // an olive press: the save point (drawn as Glen's press: drawRegionFire)
-  label(c + 6, 6, "Gibeah of Saul: the region test. Select = the map.");
   oliveRow(c + 9, 16, 5);
   rBreak("jar", "fields", c + 14, 16); rBreak("jar", "fields", c + 15, 16);
   rDeco("fields", "fg_grass", c + 12, true, 1.35);
