@@ -276,6 +276,46 @@ if (location.protocol.startsWith("http") && !/simgame/.test(location.pathname)) 
 let padMap = null;
 try { localStorage.removeItem("david2-padmap"); } catch (e) {}   // the old single setup: each controller is set up again
 function mapFor(p) { return p ? padMaps[p.id] || null : null; }
+// (Glen 12-07: "ps4/5, Xbox, and the 8bitdo which are common to plug in. Check David 1") Part One's Xbox and PlayStation
+// (its 11-23 work), and 8BitDo's pads. The browser numbers all three the "standard" way, so every button has its own name
+// (PAD_NAMES[family][index]); not set up, each works as it is (PAD_DEFAULTS: Part Two's moves), and the setup asks for
+// moves (Jump, Throw...) with any button the player likes for each. 8BitDo's buttons carry Nintendo's letters (B at the
+// bottom, A on the right), so there the game's A, B, X and Y are the very buttons printed with those letters.
+const PAD_NAMES = {
+  xbox: ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "Left stick", "Right stick", "D-pad Up", "D-pad Down", "D-pad Left", "D-pad Right", "Xbox"],
+  playstation: ["✕", "○", "□", "△", "L1", "R1", "L2", "R2", "Share", "Options", "L3", "R3", "D-pad Up", "D-pad Down", "D-pad Left", "D-pad Right", "PS"],
+  "8bitdo": ["B", "A", "Y", "X", "L", "R", "L2", "R2", "Select", "Start", "L3", "R3", "D-pad Up", "D-pad Down", "D-pad Left", "D-pad Right", "Home"],
+};
+const PAD_FAMILY_NAMES = { xbox: "Xbox", playstation: "PlayStation", "8bitdo": "8BitDo" };
+// not set up: which button does what (Part Two: X the sword, Y the shield, L the harp, R the bow, Select the map and card)
+const PAD_DEFAULTS = {
+  xbox: { a: 0, b: 1, b2: 2, x: 3, y: 6, l: 4, r: 5, select: 8, start: 9 },          // A jump, B (or X) throw, Y sword, LT shield
+  playstation: { a: 0, b: 2, b2: 1, x: 3, y: 6, l: 4, r: 5, select: 8, start: 9 },   // ✕ jump, □ (or ○) throw, △ sword, L2 shield
+  "8bitdo": { a: 1, b: 0, x: 3, y: 2, l: 4, r: 5, select: 8, start: 9 },             // the letters as printed: A jump, B throw, X sword, Y shield
+};
+function padFamily(p) {   // which kind of modern controller this is, from the name the browser gives it (null: an NES/SNES-style pad)
+  if (!p || p.mapping !== "standard") return null;
+  const id = p.id.toLowerCase();
+  if (/2dc8|8bitdo/.test(id)) return "8bitdo";   // (before Xbox: in its Xbox mode an 8BitDo calls itself one, and reads as one)
+  if (/045e|xbox|xinput/.test(id)) return "xbox";   // (first: "Xbox Wireless Controller" also says "wireless controller")
+  if (/054c|playstation|dualshock|dualsense|wireless controller|sony/.test(id)) return "playstation";
+  return null;
+}
+// the name of the button that does `act` on this family's controller: from its setup if it has one, or the defaults
+function padButtonName(fam, act, p = readPad()) {
+  const m = p ? mapFor(p) : null, names = PAD_NAMES[fam];
+  let i;
+  if (m) { const q = m[act]; if (!q) return null; if (q.type !== "button") return q.type === "axis" ? "the stick" : "the D-pad"; i = q.index; }
+  else { i = PAD_DEFAULTS[fam][act]; if (i === undefined) return null; }
+  return names[i] || "button " + (i + 1);
+}
+// an Xbox, PlayStation or 8BitDo pad set up by hand still walks with the left stick, as well as the D-pad it was given
+function withStick(p, st) {
+  if (!padFamily(p)) return st;
+  const ax = p.axes;
+  st.up = st.up || ax[1] < -0.5; st.down = st.down || ax[1] > 0.5; st.left = st.left || ax[0] < -0.5; st.right = st.right || ax[0] > 0.5;
+  return st;
+}
 
 function readPad() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -298,7 +338,12 @@ function padControl(p, m) {
 }
 function defaultPadState(p) {
   // Works for "standard" pads (Xbox-style numbering) and pads whose D-pad is axes 0/1.
-  const ax = p.axes;
+  const ax = p.axes, fam = padFamily(p);
+  if (fam) {   // (12-07) Xbox, PlayStation, 8BitDo: their own defaults (PAD_DEFAULTS)
+    const D = PAD_DEFAULTS[fam], on = i => i !== undefined && !!(p.buttons[i] && p.buttons[i].pressed);
+    return { up: on(12) || ax[1] < -0.5, down: on(13) || ax[1] > 0.5, left: on(14) || ax[0] < -0.5, right: on(15) || ax[0] > 0.5,
+      a: on(D.a), b: on(D.b) || on(D.b2), select: on(D.select), start: on(D.start), x: on(D.x), y: on(D.y), l: on(D.l), r: on(D.r) };
+  }
   return {
     up: (p.buttons[12] && p.buttons[12].pressed) || ax[1] < -0.5,
     down: (p.buttons[13] && p.buttons[13].pressed) || ax[1] > 0.5,
@@ -317,7 +362,7 @@ function defaultPadState(p) {
 
 const input = { now: {}, prev: {} };
 const input2 = { now: {}, prev: {} };   // the second controller: the lamb (only the D-pad and A matter)
-function padState(p) { const m = mapFor(p); return m ? Object.fromEntries(BUTTONS.map(b => [b, padControl(p, m[b])])) : defaultPadState(p); }
+function padState(p) { const m = mapFor(p); return m ? withStick(p, Object.fromEntries(BUTTONS.map(b => [b, padControl(p, m[b])]))) : defaultPadState(p); }
 // (Part Two) Player 2 on the keyboard: the number pad. p2Swap (key P, player2.js): the one controller plays Player 2
 const P2_KEYMAP = { up: ["Numpad8"], down: ["Numpad5", "Numpad2"], left: ["Numpad4"], right: ["Numpad6"], a: ["Numpad0"], b: ["NumpadDecimal"],
   select: ["NumpadAdd"], start: [], x: ["Numpad3"], y: [], r: [], l: [] };
@@ -334,7 +379,7 @@ function pollInput() {
   const p = p2Swap ? null : readPad();
   padMap = mapFor(p);
   if (p && !setup.active) {
-    const ps = padMap ? Object.fromEntries(BUTTONS.map(b => [b, padControl(p, padMap[b])])) : defaultPadState(p);
+    const ps = padMap ? withStick(p, Object.fromEntries(BUTTONS.map(b => [b, padControl(p, padMap[b])]))) : defaultPadState(p);
     if (padMap && !padMap.r) ps.r = !!(p.buttons[5] && p.buttons[5].pressed);   // (a controller set up before the bow had a button: RB)
     if (padMap && !padMap.l) ps.l = !!(p.buttons[4] && p.buttons[4].pressed);   // (...and before the harp had one: LB)
     for (const b of BUTTONS) s[b] = s[b] || ps[b];
@@ -358,6 +403,7 @@ function startSetup(index) {   // index: which controller (a newly plugged-in on
 function updateSetup(dt) {
   const p = navigator.getGamepads ? navigator.getGamepads()[setup.index] : null;
   if (!p || !p.connected) { setup.active = false; return; }
+  setup.fam = padFamily(p) || (PAD_NAMES[SETTINGS.controller] ? SETTINGS.controller : null);   // a modern pad: the screen names its buttons
   if (setup.wait > 0) {
     setup.wait -= dt;
     setup.rest = { axes: [...p.axes], buttons: p.buttons.map(b => b.pressed) };
@@ -386,12 +432,20 @@ function updateSetup(dt) {
       padMaps[p.id] = padMap = setup.map; setup.active = false;
       try { localStorage.setItem("david2-padmaps", JSON.stringify(padMaps)); } catch (e) {}
       padShare();
-      toast(setup.map.x ? "Controller saved. X rolls, Y plays the harp." : "Controller saved.");
+      if (setup.fam) {
+        const n = a => padButtonName(setup.fam, a, p) || "nothing";
+        toast(`Controller saved. ${n("a")} jumps, ${n("b")} throws, ${n("x")} the sword, ${n("y")} the shield, ${n("l")} the harp, ${n("r")} the bow.`);
+      } else toast(setup.map.x ? "Controller saved. X: the sword, Y: the shield." : "Controller saved.");
     }
   }
 }
 // Start the setup by itself the first time a controller shows up with no saved buttons.
-addEventListener("gamepadconnected", e => { if (!padMaps[e.gamepad.id] && !setup.active) setTimeout(() => { if (!padMaps[e.gamepad.id] && !setup.active) startSetup(e.gamepad.index); }, 600); });   // (600: time for the shared setups to come)
+addEventListener("gamepadconnected", e => {   // (12-07) an Xbox, PlayStation or 8BitDo pad works as it is: say which buttons do what (Settings can change them)
+  const fam = padFamily(e.gamepad); if (!fam || padMaps[e.gamepad.id]) return;
+  const n = a => padButtonName(fam, a, e.gamepad);
+  toast(`${PAD_FAMILY_NAMES[fam]} controller ready: ${n("a")} jump, ${n("b")} throw, ${n("x")} sword, ${n("y")} shield, ${n("l")} harp, ${n("r")} bow, ${n("select")} map, ${n("start")} pause. Other buttons: Settings, Set up a controller.`);
+});
+addEventListener("gamepadconnected", e => { if (padFamily(e.gamepad)) return; if (!padMaps[e.gamepad.id] && !setup.active) setTimeout(() => { if (!padMaps[e.gamepad.id] && !setup.active) startSetup(e.gamepad.index); }, 600); });   // (600: time for the shared setups to come)
 // Holding Select + Start on the controller (default layout) for 2 seconds also starts it.
 const comboT = {};   // per controller (the lamb's can be set up the same way)
 // (Glen 2026-11-11) the words on screen follow what the player last pressed: a key -> the keys' names, player 1's
@@ -425,13 +479,17 @@ function controllerKind() {
   const c = SETTINGS.controller;
   if (c !== "keyboard") return c;
   const p = readPad(); if (!p) return "keyboard";
+  const fam = padFamily(p); if (fam) return fam;   // an Xbox, PlayStation or 8BitDo pad
   const m = mapFor(p); return m && !m.x ? "nes" : "snes";
 }
 function keyText(s) {
   if (!s || s.indexOf("{") < 0) return s;
-  const roll = { keyboard: "press Down + Z, or V", nes: "hold Down, then press A", snes: "press X" }[controllerKind()];
-  const sword = controllerKind() === "keyboard" ? "V" : "X";
-  s = s.replace(/\{sword\}/g, sword).replace(/\{harp\}/g, controllerKind() === "keyboard" ? "Q" : "L");
+  const k = controllerKind(), fam = PAD_NAMES[k] ? k : null;
+  // (a modern pad: in the game's own button words, which keyWords turns into the pad's names where it's drawn, once;
+  //  the harp's shoulder isn't one of those words, so it's named here)
+  const roll = fam ? "hold Down, then press A" : { keyboard: "press Down + Z, or V", nes: "hold Down, then press A", snes: "press X" }[k];
+  const sword = k === "keyboard" ? "V" : "X";
+  s = s.replace(/\{sword\}/g, sword).replace(/\{harp\}/g, k === "keyboard" ? "Q" : fam ? padButtonName(fam, "l") || "L" : "L");
   return s.replace(/\{ROLL\}/g, roll[0].toUpperCase() + roll.slice(1)).replace(/\{roll\}/g, roll);
 }
 
@@ -451,18 +509,36 @@ function onKeyboard() {   // (asked many times a frame: the controller is looked
 }
 // a button's letter for the throw code's boxes, Jesse's lesson and the harp's notes: on the keyboard, its key (B -> X, A -> Z).
 // (Only there: a lone "A" elsewhere, like on the name screen, is just a letter.)
-function btnLetter(table, k) { const v = table[k]; return onKeyboard() && /^(A|B|X|Y)$/.test(v) ? KEY_WORDS[v] : v; }
+// (12-07, Part One's 11-23) the same for an Xbox, PlayStation or 8BitDo controller: the game's A / B / X / Y / Select /
+// Start become that controller's own buttons ("press A" reads "press ✕"), as it's set up. null: the NES/SNES words as they are
+let wordCache = { t: -1e9, table: KEY_WORDS };
+function wordTable() {
+  const now = performance.now();
+  if (now - wordCache.t > 250) {
+    let table = KEY_WORDS;
+    try {
+      const k = controllerKind();
+      if (k === "keyboard") table = KEY_WORDS;
+      else if (PAD_NAMES[k]) { const n = a => padButtonName(k, a); table = { A: n("a"), B: n("b"), X: n("x") || "Down + " + n("a"), Y: n("y") || n("l"), Select: n("select"), Start: n("start") }; }
+      else table = null;
+    } catch (e) {}
+    wordCache = { t: now, table };
+  }
+  return wordCache.table;
+}
+function btnLetter(table, k) { const v = table[k], w = wordTable(); return w && /^(A|B|X|Y)$/.test(v) ? w[v] : v; }
 function keyWords(s) {
-  if (keyWordsOff || typeof s !== "string" || !/\b(A|B|X|Y|Select|Start)\b|D-pad/.test(s) || !onKeyboard()) return s;
+  if (keyWordsOff || typeof s !== "string" || !/\b(A|B|X|Y|Select|Start)\b|D-pad/.test(s)) return s;
+  const table = wordTable(); if (!table) return s;
   if (/player 2/i.test(s)) return s;   // (player 2 is always on a controller: Jonathan's "B shoots his bow")
-  return s.replace(/D-pad/g, "Arrows").replace(/\b(A|B|X|Y|Select|Start)\b/g, (b, _, i, str) => {
+  return (table === KEY_WORDS ? s.replace(/D-pad/g, "Arrows") : s).replace(/\b(A|B|X|Y|Select|Start)\b/g, (b, _, i, str) => {
     const before = str.slice(0, i), after = str.slice(i + b.length);
     const isButton = /\b(press|hold|tap|mash|let go of)\s$/i.test(before)          // "press A", "Hold B"
       || /^( again| twice)?:/.test(after)                                          // "A: next", "A again: skip"
       || /\+\s?$/.test(before) || /^\s?\+/.test(after)                             // "Down + A", "A + B"
       || /^( or| and|,) (A|B|X|Y|Select|Start)\b/.test(after) || /\b(A|B|X|Y|Select|Start)(,| or| and) $/.test(before)   // "A or B", "mash A and B", "Select, A or B"
       || (/\((or )?$/.test(before) && /^\)/.test(after));                          // "(A)", "Up (or X)"
-    return isButton ? KEY_WORDS[b] : b;
+    return isButton && table[b] ? table[b] : b;
   }).replace(/\b(Enter|Arrows|[ZXCV]) \(or \1\)/g, "$1");   // ("Press Start (or Enter)" -> "Press Enter")
 }
 for (const C of [CanvasRenderingContext2D.prototype]) {
@@ -3247,7 +3323,7 @@ function drawHelpText() {
     "Arrows: move (hold to run)   Z / Space = A: jump" + (CAN_DOUBLE_JUMP ? ", again in the air = flip" : ""),
     "X = B: sling (hold to charge; Up = aim up, Up+forward = diagonal, Down in the air = aim down)   A + B: Power Sling",
     "Hold Down + A (or V, SNES X): roll   Down next to the lamb: pick up / put down   Up by someone: hear them again   Jump into trees: they drop fruit",
-    "Shift = Select (SNES Y): play the harp   R: back to the campfire   M: set up a controller (NES or SNES)   H: hide this",
+    "Shift = Select (SNES Y): play the harp   R: back to the campfire   M: set up a controller (NES, SNES, Xbox, PlayStation, 8BitDo)   H: hide this",
     "Controller: " + (readPad() ? (padMap ? "set up ✓  (M or hold Select+Start to redo)" : "connected, not set up yet: press M") : "none (press a button on it so the browser sees it)"),
   ];
   if (readPad()) {   // what the game hears right now (to check a D-pad's diagonals): the buttons held, and the raw axes
@@ -3277,10 +3353,25 @@ function drawToastAndSetup() {
     ctx.fillText(lambPad && lambPad.index === setup.index ? "Controller setup: player 2, the lamb" : "Controller setup", W / 2, H / 2 - 60);
     ctx.font = "28px sans-serif"; ctx.fillStyle = "#ffe08a";
     const names = { up: "UP", down: "DOWN", left: "LEFT", right: "RIGHT", a: "A", b: "B", select: "SELECT", start: "START", x: "X (roll)", y: "Y (harp)", r: "the RIGHT SHOULDER (bow)", l: "the LEFT SHOULDER (harp)" };
+    const fam = setup.fam;
+    if (fam) {   // (12-07, Part One's 11-23) Xbox / PlayStation / 8BitDo: ask for each move; any button they like
+      const moves = { up: "UP on the D-pad", down: "DOWN on the D-pad", left: "LEFT on the D-pad", right: "RIGHT on the D-pad", a: "JUMP", b: "THROW a stone",
+                      select: "the MAP and David's card", start: "PAUSE", x: "the SWORD", y: "the SHIELD", r: "the BOW", l: "the HARP" };
+      const st = BUTTONS[setup.step];
+      ctx.fillText(st && setup.step < 4 ? "Press " + moves[st] : "Press the button you want for " + moves[st], W / 2, H / 2);
+      ctx.font = "18px sans-serif"; ctx.fillStyle = "#ccc";
+      ctx.fillText(`${PAD_FAMILY_NAMES[fam]} controller  (${setup.step + 1} of ${BUTTONS.length})   Esc on the keyboard to cancel`, W / 2, H / 2 + 40);
+      if (setup.step >= NES_BUTTONS) ctx.fillText("Press your PAUSE button again to skip the rest.", W / 2, H / 2 + 70);
+      const nm = q => !q ? "" : q.type === "button" ? (PAD_NAMES[fam][q.index] || "button " + (q.index + 1)) : q.type === "axis" ? "stick" : "D-pad";
+      const short = { a: "Jump", b: "Throw", select: "Map", start: "Pause", x: "Sword", y: "Shield", l: "Harp", r: "Bow" };
+      const got = ["a", "b", "select", "start", "x", "y", "r", "l"].filter(k => setup.map[k]).map(k => `${short[k]}: ${nm(setup.map[k])}`);
+      if (got.length) { ctx.fillStyle = "#ffe08a"; ctx.font = "22px sans-serif"; ctx.fillText(got.join("     "), W / 2, H / 2 + 120); }
+    } else {
     ctx.fillText("Press " + names[BUTTONS[setup.step]] + " on the controller", W / 2, H / 2);
     ctx.font = "18px sans-serif"; ctx.fillStyle = "#ccc";
     ctx.fillText(`(${setup.step + 1} of ${BUTTONS.length})   Esc on the keyboard to cancel`, W / 2, H / 2 + 40);
     if (setup.step >= NES_BUTTONS) ctx.fillText("No X or Y (an NES controller)? Press START to finish.", W / 2, H / 2 + 70);
+    }
     ctx.textAlign = "left";
     keyWordsOff = false;
   }

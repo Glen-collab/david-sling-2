@@ -13,8 +13,8 @@
 const MENU_TITLE_BG = "../assets/backgrounds/title2.jpg", MENU_TITLE_STANDIN = "../assets/rooms/gibeah/fields_far.jpg";
 // (the land map, landmap.js, is where Continue, a new game and a region's gate all go)
 const TITLE = { name: "David", part: "PART TWO", sub: "My Heart Is Steadfast" };
-const CONTROLLERS = ["keyboard", "nes", "snes"];
-const CONTROLLER_NAMES = { keyboard: "Keyboard", nes: "NES controller", snes: "SNES controller" };
+const CONTROLLERS = ["keyboard", "nes", "snes", "xbox", "playstation", "8bitdo"];   // (12-07: Xbox, PlayStation, 8BitDo, as in Part One)
+const CONTROLLER_NAMES = { keyboard: "Keyboard", nes: "NES controller", snes: "SNES controller", xbox: "Xbox controller", playstation: "PlayStation controller", "8bitdo": "8BitDo controller" };
 
 // Scenes (title screen): Glen's film clips, to watch again (or show someone) once they've been reached in the game
 // intro: a world's whole opening (its film, words and scene, as the game plays it): picking one loads its stage with only
@@ -356,7 +356,7 @@ const Menu = {
     if (cur && cur.lr && pressed("right")) cur.lr(1);
     if ((pressed("a") || pressed("start")) && cur && !cur.off && cur.act) { chime(4); cur.act(); return; }
     if (this.screen === "controls" && (pressed("left") || pressed("right"))) {
-      SETTINGS.controller = CONTROLLERS[(CONTROLLERS.indexOf(SETTINGS.controller) + (pressed("right") ? 1 : -1) + 3) % 3]; saveSettings();
+      SETTINGS.controller = CONTROLLERS[(CONTROLLERS.indexOf(SETTINGS.controller) + (pressed("right") ? 1 : -1) + CONTROLLERS.length) % CONTROLLERS.length]; saveSettings();
     }
     if (pressed("b")) {
       if (this.screen === "controls") this.go("settings");
@@ -479,37 +479,86 @@ const Menu = {
   // a picture of the chosen controller and what each button does
   drawControls() {
     const c = SETTINGS.controller;
+    // (12-07) Part Two's buttons: the sword, the shield, the harp and the bow have their own; Select is the map and card
     const rows = c === "keyboard" ? [
       ["Arrows (or W A S D)", "Walk. Keep holding to run"],
-      ["Z or Space", "Jump (A). Hold it to jump higher"],
+      ["Z or Space", "Jump (A). Down + Z: roll"],
       ["X", "Throw a stone (B). Up + X throws up"],
-      ["Down", "Crouch. Next to the lamb: pick it up"],
-      ["Down + Z, or V", "Roll"],
-      ["Up", "Go into a cave, read a carving"],
-      ["Shift", "Sit and play the harp (Select). On a map: the Journal"],
+      ["V", "The sword (X), once David has one"],
+      ["G", "The shield (Y): hold it"],
+      ["Q", "Sit and play the harp (L)"],
+      ["B", "The bow (R). Up + B shoots high"],
+      ["Shift", "The map and David's card (Select)"],
       ["Enter or Esc", "Pause and settings (Start)"],
-    ] : [
+    ] : PAD_NAMES[c] ? this.modernRows(c) : [
       ["D-pad", "Walk. Keep holding to run"],
-      ["A", "Jump. Hold it to jump higher"],
+      ["A", "Jump. Down + A: roll"],
       ["B", "Throw a stone. Up + B throws up"],
-      ["Down", "Crouch. Next to the lamb: pick it up"],
-      [c === "snes" ? "X  (or Down + A)" : "Down + A", "Roll"],
-      ["Up", "Go into a cave, read a carving"],
-      [c === "snes" ? "Y  (or Select)" : "Select", "Sit and play the harp. On a map: the Journal"],
+      [c === "snes" ? "X" : "(no X)", "The sword, once David has one"],
+      [c === "snes" ? "Y" : "(no Y)", "The shield: hold it"],
+      ["L", "Sit and play the harp"],
+      ["R", "The bow. Up + R shoots high"],
+      ["Select", "The map and David's card"],
       ["Start", "Pause and settings"],
     ];
     ctx.fillStyle = "rgba(10,6,2,0.55)"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(25,14,6,0.8)"; ctx.beginPath(); ctx.roundRect(636, 156, 610, 412, 16); ctx.fill();
+    ctx.fillStyle = "rgba(25,14,6,0.8)"; ctx.beginPath(); ctx.roundRect(636, 150, 610, 20 + rows.length * 46, 16); ctx.fill();
     ctx.fillStyle = "#ffe08a"; ctx.font = "bold 40px Georgia, serif"; ctx.fillText("◀  " + CONTROLLER_NAMES[c] + "  ▶", W / 2, 90);
-    if (c === "nes") this.drawNES(330, 300); else if (c === "snes") this.drawSNES(330, 300); else this.drawKeys(330, 300);
+    if (c === "nes") this.drawNES(330, 300); else if (c === "snes") this.drawSNES(330, 300); else if (PAD_NAMES[c]) this.drawModern(330, 300, c); else this.drawKeys(330, 300);
+    if (PAD_NAMES[c]) {   // (any button can do any move)
+      ctx.fillStyle = "rgba(255,240,215,0.85)"; ctx.font = "17px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Want other buttons? Settings, then \"Set up a controller\":", 330, 470);
+      ctx.fillText("press the button you want for each move.", 330, 494);
+    }
     ctx.textAlign = "left";
     rows.forEach(([b, what], i) => {
-      const y = 190 + i * 50;
+      const y = 182 + i * 46;
       ctx.fillStyle = "#ffe08a"; ctx.font = "bold 21px sans-serif"; ctx.fillText(b, 660, y);
       ctx.fillStyle = "#f3ead8"; ctx.font = "19px sans-serif"; ctx.fillText(what, 660, y + 22);
     });
     ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,240,215,0.75)"; ctx.font = "15px sans-serif";
     ctx.fillText("Left / Right: another controller    A or B: back", W / 2, H - 22);
+  },
+  // (12-07, Part One's 11-23) Xbox / PlayStation / 8BitDo: the rows name the buttons as this controller is set up (or the defaults)
+  modernRows(c) {
+    const p = readPad(), pad = p && padFamily(p) === c ? p : null;   // (its own setup only if that kind of pad is the one plugged in)
+    const n = a => padButtonName(c, a, pad) || "(none)";
+    const b2 = !pad || !mapFor(pad) ? PAD_DEFAULTS[c].b2 : undefined;
+    return [
+      ["D-pad or left stick", "Walk. Keep holding to run"],
+      [n("a"), `Jump. Down + ${n("a")}: roll`],
+      [n("b") + (b2 !== undefined ? `  (or ${PAD_NAMES[c][b2]})` : ""), "Throw a stone. Up + throw aims up"],
+      [n("x"), "The sword, once David has one"],
+      [n("y"), "The shield: hold it"],
+      [n("l"), "Sit and play the harp"],
+      [n("r"), "The bow. Up + bow shoots high"],
+      [n("select"), "The map and David's card"],
+      [n("start"), "Pause and settings"],
+    ];
+  },
+  drawModern(cx, cy, c) {
+    const ps = c === "playstation", eb = c === "8bitdo";
+    ctx.fillStyle = ps ? "#2b2d33" : eb ? "#b9b6c8" : "#e6e6e3";   // the body: two grips and a bar
+    ctx.beginPath(); ctx.arc(cx - 150, cy + 30, 95, 0, Math.PI * 2); ctx.arc(cx + 150, cy + 30, 95, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(cx - 170, cy - 70, 340, 170, 40); ctx.fill();
+    ctx.fillStyle = ps ? "#1d1e22" : eb ? "#8f8ba3" : "#cfcfcb";   // shoulder buttons
+    ctx.beginPath(); ctx.roundRect(cx - 230, cy - 98, 120, 22, 9); ctx.roundRect(cx + 110, cy - 98, 120, 22, 9); ctx.fill();
+    const N = PAD_NAMES[c], lab = ps ? "#c9cbd2" : "#555";
+    this.label(N[4], cx - 170, cy - 82, lab, 13); this.label(N[5], cx + 170, cy - 82, lab, 13);
+    const stick = (x, y) => { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#333"; ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill(); };
+    if (ps || eb) { this.dpad(cx - 150, cy, 28); stick(cx - 70, cy + 70); stick(cx + 70, cy + 70); }
+    else { stick(cx - 150, cy - 5); this.dpad(cx - 70, cy + 65, 24); stick(cx + 70, cy + 70); }
+    for (const [dx, t] of [[-45, N[8]], [45, N[9]]]) {
+      ctx.fillStyle = "#555"; ctx.beginPath(); ctx.roundRect(cx + dx - 12, cy - 30, 24, 14, 6); ctx.fill();
+      this.label(t, cx + dx, cy - 40, lab, 12);
+    }
+    // the four face buttons: top 3, left 2, right 1, bottom 0 (the standard numbering)
+    const col = ps ? ["#7fa8ff", "#ff6b6b", "#f29ad8", "#5fd6a4"] : eb ? ["#6c5fa8", "#6c5fa8", "#9a90c9", "#9a90c9"] : ["#5bb84a", "#d9453b", "#3a7bd5", "#e8c22a"];
+    const fx = cx + 150, fy = ps || eb ? cy : cy - 5;
+    for (const [i, dx, dy] of [[3, 0, -40], [2, -40, 0], [1, 40, 0], [0, 0, 40]]) {
+      ctx.fillStyle = ps ? "#16171a" : col[i]; ctx.beginPath(); ctx.arc(fx + dx, fy + dy, 19, 0, Math.PI * 2); ctx.fill();
+      this.label(N[i], fx + dx, fy + dy + 7, ps ? col[i] : "#fff", ps ? 20 : 18);
+    }
   },
   dpad(x, y, s) {
     ctx.fillStyle = "#1c1c1c"; ctx.fillRect(x - s * 1.5, y - s / 2, s * 3, s); ctx.fillRect(x - s / 2, y - s * 1.5, s, s * 3);
