@@ -6,12 +6,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPR = os.path.join(ROOT, "assets", "sprites"); ITEMS = os.path.join(ROOT, "assets", "items")
 OUT = r"C:\Users\big_g\Desktop\david-sling-2-art\TO_PAINT\film_refs"
 FILMS = {   # film -> [(label, sprite or item:name, frame or None for the middle)]
+    "00_opening": [("David", "david_idle", 0), ("King Saul, with his spear", "saul_walk", 0), ("Jonathan", "jonathan_idle", None), ("a singing woman", "villager_woman_stand", None), ("a singing girl", "villager_braidgirl_stand", None), ("David with his harp", "david_sit_harp", None)],
     "01_gibeah": [("David", "david_idle", 0), ("Michal", "michal_idle", None)],
     "02_ramah": [("David", "david_idle", 0), ("Samuel", "samuel_stand", None)],
     "03_nob_gath": [("David", "david_idle", 0), ("Ahimelech the priest", "ahimelech_idle", None), ("Gath's gate guard", "gath_guard_idle", None), ("Achish, king of Gath", "achish_idle", None)],
     "04_adullam": [("David", "david_idle", 0), ("Abishai", "abishai_idle", None), ("Asahel", "asahel_idle", None), ("one of the men", "soldier_talk", 0), ("one of the men", "soldier3_go", 0)],
     "05_keilah": [("David", "david_idle", 0), ("Abishai", "abishai_idle", None), ("Asahel", "asahel_idle", None), ("Philistine raider", "gath_elite_idle", None)],
-    "06_ziph": [("David", "david_idle", 0), ("Abishai", "abishai_idle", None), ("King Saul", "saul_walk", 0), ("Saul's soldier", "saul_soldier_walk", 0)],
+    "06_ziph": [("David", "david_idle", 0), ("Abishai", "abishai_idle", None), ("King Saul, with his spear", "saul_walk", 0), ("Saul's soldier", "saul_soldier_walk", 0)],
     "07_engedi": [("David", "david_idle", 0), ("Abishai", "abishai_idle", None), ("one of the men", "soldier_talk", 0)],
     "08_carmel": [("Nabal", "nabal_stand", None), ("Abigail", "abigail_idle", None), ("a shearer", "shearer", None)],
     "09_hachilah": [("King Saul asleep", "saul_sleep", None), ("Abner asleep", "item:w7_abner_sleep", None), ("Saul's soldier", "saul_soldier_walk", 0), ("Saul's spear", "item:saul_spear", None), ("Saul's water jar", "item:saul_jar", None), ("David", "david_idle", 0)],
