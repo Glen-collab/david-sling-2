@@ -128,3 +128,13 @@ You are my helper, You sustain me
 To You my thanks I'll bring
 ```
 First half: Psalm 54:1-3. Second half: 1 Samuel 26:7-11, Psalm 54:4 and 54:6.
+
+## 12-07: the psalms of David's real life (Glen: "His journal is filling out the psalms used in his real life ... our main song is psalm 57")
+Verse 4 above is no longer in the game. After Carmel:
+- the Hill of Hachilah and Ziklag (one page): **Psalm 54 itself** (54:1-4, WEB), the Ziphites' psalm (1 Samuel 23:19; 26:1)
+- Hebron: Glen's **Final Chorus** ("Be exalted ... My heart is steadfast")
+- Jerusalem: Glen's **Outro**
+And every place's song page now says, under the song, which psalm the Bible's own heading puts at that very time
+(region.js WROTE_BY_KEY): Ramah, Psalm 59 (19:11); Nob and Gath, Psalms 56 and 34; Adullam, Psalms 142 and 57 (this song);
+Keilah, Psalm 52 (Doeg, 22:9); Ziph, Psalms 54 and 63; En-Gedi, Psalm 57 (this song); Hachilah, Psalm 54; Hebron, the
+Song of the Bow (2 Samuel 1); Jerusalem, Psalm 18 (2 Samuel 22:1). Gibeah and Carmel have none.

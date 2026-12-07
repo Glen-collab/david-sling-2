@@ -173,5 +173,4 @@ Checked by `python tools/card_check.py` (every story bullet is one the game sets
   - A Truth at the stronghold's gate. *Find:* in The Gate of the Stronghold. `sxjerusalem_truth_citadel5`
 
 ## The song page
-Each place's Journal page writes the next part of Glen's song (SONG_PSALM57.md). Hachilah has Claude's draft Verse 4;
-Ziklag and Hebron reuse it until Glen writes theirs; Jerusalem has the Outro (12-07).
+See SONG_PSALM57.md (12-07): Glen's song, and under it the psalm David wrote at that very time.

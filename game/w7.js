@@ -6,7 +6,7 @@
 //   The Wilderness of Ziph (the spies, 26:4; "Who will go down with me?", 26:6) -> the Hill of Hachilah by night ->
 //   the Place of the Wagons (a maze: three thousand men asleep, 26:12; step over them, crawl under the loaded wagons,
 //   climb across the carts) -> Saul's Fire (the spear and the jar, 26:7-12) -> the Far Mountain (the climb; the call
-//   across the valley at dawn, 26:13-25). The Journal: Glen's song, Verse 4 (draft, from Psalm 54).
+//   across the valley at dawn, 26:13-25). The Journal: Psalm 54 itself, the Ziphites' psalm (12-07).
 //
 // Stand-ins (11-21) till Glen's art (ART_PROMPTS_W7.md): Ziph's pictures darkened to night; the sleepers are
 // Glen's sleeping soldier (11-21). The Place of the Wagons is Glen's (11-21): far/mid/near and the kit (w7_cart, w7_box, the baggage).
@@ -49,10 +49,13 @@ const W7 = {
     { id: "mountain", name: "The Far Mountain", w: 70, bg: "w4_1", mx: 12, my: 0, mw: 2, left: "fire",
       far: "ziph/mountain/far", mid: "ziph/mountain/mid.png", midY: 0, near: "ziph/mountain/near.png" },
   ],
-  // the Journal: Glen's song, Verse 4 (SONG_PSALM57.md: a first draft, for Glen to change)
+  // the Journal
   steps: ["h7_start", "h7_camp", "h7_taken", "h7_end"],
-  verse: ["Save me, O God, by Your great name", "Listen when I pray", "For strangers rise to seek my soul", "And will not walk Your way",
-          "The spear stood waiting at his head", "But I would not strike the king", "You are my helper, You sustain me", "To You my thanks I'll bring"],
+  // (Glen 12-07: "the psalms used in his real life") not my Verse 4: Psalm 54 itself, the psalm of the Ziphites
+  //  (1 Samuel 23:19 and again 26:1), 54:1-4 (WEB)
+  song: { title: "Save Me, O God", ref: "Psalm 54" },
+  verse: ["Save me, God, by your name.", "Vindicate me in your might.", "Hear my prayer, God.", "Listen to the words of my mouth.",
+          "For strangers have risen up against me.", "Violent men have sought after my soul.", "Behold, God is my helper.", "The Lord is the one who sustains my soul."],
   // (draft words, for Glen, 11-21)
   entries: [
     ["The Ziphites told Saul again where I was hiding. He came with three thousand men.", "1 Samuel 26:1–2"],

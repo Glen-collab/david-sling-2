@@ -95,9 +95,10 @@ const HEB = {
       far: "w8/hebron/hebron/far", mid: "w8/hebron/gate/mid.png", midP: 1, midX: -120, midY: 162 },   // (Glen's gate of Hebron, 11-25, Gemini: the tribes' banners; its arch at column 26)
   ],
   steps: [], entries: [], ownPage: false,   // (the Journal: a page at a time, below; no page of its own)
-  // (Glen: "I am using all of the same song") the song on the last page: Verse 4 till Glen's next verse
-  verse: ["Save me, O God, by Your great name", "Listen when I pray", "For strangers rise to seek my soul", "And will not walk Your way",
-          "The spear stood waiting at his head", "But I would not strike the king", "You are my helper, You sustain me", "To You my thanks I'll bring"],
+  // (Glen: "I am using all of the same song") the song on the last page
+  // (Glen 12-07: "our main song is psalm 57") not my Verse 4 again: Glen's Final Chorus, for the day he's made king
+  verse: ["Be exalted, O God, above the heavens", "Let Your glory fill the earth", "Be exalted, O God, above the heavens", "Let all creation know Your worth",
+          "My heart is steadfast, O my God", "My heart is steadfast in You", "I will sing, I will praise Your name", "For Your mercy carries me through"],
   // the Journal, a page after each part, a psalm of David's beside it (WEB, "the LORD"; David's words are drafts for Glen)
   spreads: [
     { id: "hs_lament", when: "hb_lament", title: "Ziklag",

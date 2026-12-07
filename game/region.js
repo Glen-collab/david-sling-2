@@ -2545,6 +2545,21 @@ const CARD_BY_KEY = {
     "A steadfast heart": [["jr_end", "Up the watercourse and through the stronghold's gate"], ["jr_rephaim", "The last battle, fought the LORD's way"], ["sxjerusalem_truth_citadel5", "A Truth at the stronghold's gate"]] },
 };
 if (!REGION.card && CARD_BY_KEY[REGION.key]) REGION.card = CARD_BY_KEY[REGION.key];
+// (Glen 12-07: "His journal is filling out the psalms used in his real life ... our main song is psalm 57") the psalms
+//  the Bible's own headings put at these very days, on each place's song page under Glen's song. Psalm 57 itself, the
+//  song, is "when he fled from Saul, in the cave": Adullam, En-Gedi. (WEB headings, shortened; none for Gibeah, Carmel)
+const WROTE_BY_KEY = {
+  ramah: "David wrote Psalm 59 when Saul sent men to watch his house, to kill him (1 Samuel 19:11).",
+  nobgath: "David wrote Psalm 56 when the Philistines seized him in Gath, and Psalm 34 when he pretended to be insane before the king (1 Samuel 21).",
+  adullam: "David wrote Psalm 142 and Psalm 57, this song, in the cave (1 Samuel 22:1).",
+  keilah: "David wrote Psalm 52 when Doeg the Edomite told Saul, and the priests of Nob were killed (1 Samuel 22:9-19).",
+  ziph: "David wrote Psalm 54 when the Ziphites told Saul, “Isn't David hiding himself among us?” (1 Samuel 23:19), and Psalm 63 in the wilderness of Judah.",
+  engedi: "David wrote Psalm 57, this song, when he fled from Saul in the cave (1 Samuel 24:3).",
+  w7: "Psalm 54 is the Ziphites' psalm: they told Saul where David hid (1 Samuel 23:19), and here they told him again (26:1).",
+  hebron: "David sang the Song of the Bow for Saul and Jonathan, “How the mighty have fallen!” (2 Samuel 1:17-27).",
+  jerusalem: "David wrote Psalm 18 on the day the LORD delivered him from all his enemies, and from Saul (2 Samuel 22:1).",
+};
+const SONG_TITLE = REGION.song ? REGION.song.title : "My Heart Is Steadfast", SONG_REF = REGION.song ? REGION.song.ref : "Psalm 57";
 // the Journal page: Glen's song (SONG_PSALM57.md, Verse 1 for Gibeah, his words exactly). David writes two lines after
 // each of the story's moments (STORY_STEPS); all of it once he's through the gate
 const JOURNAL_VERSE = REGION.verse || ["Be merciful to me, O God", "Be merciful to me", "My soul takes refuge in You", "My shelter, Lord, are Your wings",
@@ -2708,8 +2723,8 @@ function jsSpreadLayout(J, P) {   // one of the pages he writes as he goes (REGI
     const items = []; let y;
     if (P.final) {   // (the last page: Glen's song, all of it)
       y = 70 * k;
-      items.push({ text: "My Heart Is Steadfast", x: RW_ / 2, y: 40 * k, px: 40 * k, center: true, color: JSCENE.TITLE_INK, isNew: true, last: true });
-      items.push({ text: "Psalm 57", x: RW_ / 2, y: 64 * k, px: 21 * k, center: true, color: JSCENE.INK_REF, isNew: true, last: true });
+      items.push({ text: SONG_TITLE, x: RW_ / 2, y: 40 * k, px: 40 * k, center: true, color: JSCENE.TITLE_INK, isNew: true, last: true });
+      items.push({ text: SONG_REF, x: RW_ / 2, y: 64 * k, px: 21 * k, center: true, color: JSCENE.INK_REF, isNew: true, last: true });
       for (let i = 0; i < JOURNAL_VERSE.length; i++) {
         const ind = i % 2 ? 16 : 0;
         wrap(JOURNAL_VERSE[i], 27 * k, RW_ - 24 - ind).forEach((l, j) => { y += 29 * k; items.push({ text: l, x: 8 + ind + (j ? 18 : 0), y, px: 27 * k, isNew: true, last: true }); });
@@ -2774,8 +2789,8 @@ function jsOwnLayout(J) {   // the region's own page (as it always was)
     const titled = J.final || REGION.key !== "gibeah", newTitle = J.final && !J.wasFinal && REGION.key === "gibeah";   // (after Gibeah the song has its title: written there, at the end)
     const items = []; let y = titled ? 70 * k : 4 * k;
     if (titled) {
-      items.push({ text: "My Heart Is Steadfast", x: RW_ / 2, y: 40 * k, px: 40 * k, center: true, color: JSCENE.TITLE_INK, isNew: newTitle, last: true, title: newTitle });
-      items.push({ text: "Psalm 57", x: RW_ / 2, y: 64 * k, px: 21 * k, center: true, color: JSCENE.INK_REF, isNew: newTitle, last: true });
+      items.push({ text: SONG_TITLE, x: RW_ / 2, y: 40 * k, px: 40 * k, center: true, color: JSCENE.TITLE_INK, isNew: newTitle, last: true, title: newTitle });
+      items.push({ text: SONG_REF, x: RW_ / 2, y: 64 * k, px: 21 * k, center: true, color: JSCENE.INK_REF, isNew: newTitle, last: true });
     }
     for (let i = 0; i < lines; i++) {
       const ind = i % 2 ? 16 : 0;
@@ -2928,16 +2943,21 @@ function drawCardSpread() {
   // -- the right page: the Journal, Glen's song
   const rx = R.x + 50, done = regionHas("taken", "g_exit_open");
   const n = done ? JOURNAL_VERSE.length : Math.min(JOURNAL_VERSE.length, STORY_STEPS.filter(id => regionHas("taken", id)).length * 2);
-  ctx.textAlign = "center"; ctx.fillStyle = INK; ctx.font = handFont(46); ctx.fillText("My Heart Is Steadfast", R.x + R.w / 2, R.y + 58);
-  ctx.font = "italic 17px Georgia, serif"; ctx.fillStyle = "#5c4630"; ctx.fillText(`${REGION.name}  ·  from Psalm 57`, R.x + R.w / 2, R.y + 86);
+  ctx.textAlign = "center"; ctx.fillStyle = INK; ctx.font = handFont(46); ctx.fillText(SONG_TITLE, R.x + R.w / 2, R.y + 58);
+  ctx.font = "italic 17px Georgia, serif"; ctx.fillStyle = "#5c4630"; ctx.fillText(`${REGION.name}  ·  from ${SONG_REF}`, R.x + R.w / 2, R.y + 86);
   ctx.textAlign = "left";
   let jy = R.y + 150;
   if (!n) { ctx.fillStyle = FAINT; ctx.font = "italic 18px Georgia, serif"; for (const l of wrapLines("The page is still empty. David will write here as the story goes on.", R.w - 100)) { ctx.fillText(l, rx, jy); jy += 26; } }
   ctx.fillStyle = "rgba(40,24,12,0.92)"; ctx.font = handFont(38);
-  for (let i = 0; i < n; i++) { ctx.fillText(JOURNAL_VERSE[i], rx + (i % 2 ? 30 : 0), jy); jy += i === 3 ? 66 : 44; }
+  for (let i = 0; i < n; i++) {   // (a long line: smaller, to fit the page)
+    const lx2 = rx + (i % 2 ? 30 : 0), room = R.x + R.w - 30 - lx2; let fs = 38; ctx.font = handFont(fs);
+    while (ctx.measureText(JOURNAL_VERSE[i]).width > room && fs > 26) ctx.font = handFont(--fs);
+    ctx.fillText(JOURNAL_VERSE[i], lx2, jy); jy += i === 3 ? 66 : 44; }
   if (n && n < JOURNAL_VERSE.length) { ctx.fillStyle = FAINT; ctx.font = "italic 16px Georgia, serif"; ctx.fillText("(more as the story goes on)", rx, jy + 6); }
   // the song: A (only once it's played: SONG_ON)
   const playing = CARD_SONG && !CARD_SONG.paused, sy = R.y + R.h - 64;
+  const wrote = WROTE_BY_KEY[REGION.key];
+  if (wrote && n) { ctx.fillStyle = "#5c4630"; ctx.font = "italic 15px Georgia, serif"; const wl = wrapLines(wrote, R.w - 100); let wy = sy - 30 - (wl.length - 1) * 19; for (const l of wl) { ctx.fillText(l, rx, wy); wy += 19; } }
   if (SONG_ON) {
   ctx.fillStyle = INK; ctx.font = "18px Georgia, serif";
   ctx.fillText(playing ? "A: stop the song" : "A: play the song", rx, sy);
