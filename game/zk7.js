@@ -111,7 +111,7 @@ function zkBuild(R) {
     P(rm, "gath_guard_idle", X(30), 1); P(rm, "gath_elite_idle", X(32.5), 1);
     zk.achish = P(rm, "achish_idle", X(40), -1, null, 1);
     zk.lords = [P(rm, "gath_elite_idle", X(43), -1), P(rm, "gath_elite_idle", X(45.5), -1)];
-    rTalker(zk.achish, () => [["Achish", zkHas("z7_sent") ? "Rise up early in the morning and depart, as soon as you have light." : "Come, David."]]);
+    rTalker(zk.achish, () => [["Achish", !zkHas("z7_sent") ? "Come, David." : !zkHas("z7_burned") ? "Go in peace, David. Home to Ziklag: three days south (right)." : "I sent you home, David. Go in peace: your road is south (right)."]]);   // (what comes after, he doesn't know: the nudge says)
   }
 
   // -- The Road Home (29:11; 30:1): three days south; the wild things of the road
@@ -187,6 +187,12 @@ function zkBuild(R) {
                   [78, "villager_woman_stand", "boy_sit"], [98, "villager_woman_stand", "girl_sit_talk"], [112, "abigail_idle", "villager_woman_stand", true]];
     for (const [k, a, b, wives] of fams) zk.captives.push({ room: rm, x: X(k), a, b, wives: !!wives, free: won, t: 0, gone: won });
   }
+  // (Glen 12-07: "No one here says anything" ... "We need people here to say go back to xyz if there is nothing else left
+  //  to do") everyone who's standing about tells you where to go next (zkNext), Up by them
+  for (const m of zk.men) rTalker(m, () => [[m.room === "besor" ? "One of the two hundred" : "One of David's men",
+    m.room === "ziklag" && !zkHas("z7_pursue") ? "Our wives... our sons and our daughters... all taken." : zkNext(true)]]);
+  if (zk.abiathar) rTalker(zk.abiathar, () => [["Abiathar", zkNext(true)]]);
+  if (zk.egy) { zk.egy.show = () => zk.egy.st === "lead"; rTalker(zk.egy, () => [["The Egyptian", zkHas("z7_won") ? "You kept your oath to me. Go back to your men at the brook Besor (left)." : "Their camp is just past this field, over there (right). I'll take you down to them."]]); }
   // (Glen 11-24) the pits' edges: Glen's repainted p_left / p_right (Gibeah's cave kit, now in this soil), as built here
   //  (Hachilah's build renames its own pits to h7_pit_* before these rooms are added, so Ziklag's keep Glen's new ones)
 }
@@ -206,6 +212,10 @@ function zkRaider(room, c) {   // an Amalekite (region.js's skirmisher, with Gle
 // ---------------------------------------------------------------------------------------------------------------------
 function zkEnter(r) {
   for (const f of zk.fires) if (f.room === r.id) f.t = Math.random() * 0.3;   // (each fire catches as he comes in)
+  // (12-07) back in a place with nothing left to do: say so, and where to go
+  const done = { aphek: "z7_sent", road: "z7_burned", ziklag: "z7_pursue", negev: "z7_besor", camp: "z7_won" }[r.id];
+  if (done && zkHas(done) && !(r.id === "ziklag" && zk.fires.some(f => f.room === "ziklag" && !f.out)) && !zkHas("z7_end"))
+    rPlay([{ wait: 1.2 }, { fn() { if (region.room && region.room.id === r.id) toast("Nothing more to do here. " + zkNext()); } }]);
   if (r.id === "road" && !zk.told.road) zkTell("road", "Three days south to Ziklag.");
   if (r.id === "ziklag" && !zkHas("z7_burned")) {
     regionAdd("taken", "z7_burned");
@@ -230,6 +240,22 @@ function zkEnter(r) {
   }
 }
 
+// where to go next, and which way from here: [the room, the words]. said: as someone says it
+function zkNext(said = false) {
+  const has = zkHas, r = region.room ? region.room.id : "";
+  const need = [!has("z7_bread") && "bread (on a rock in the Negev)", !has("z7_fig_cake") && "a piece of a fig cake", !has("z7_raisins") && "raisins (up on the rocks in the field)", !zk.jar && "water: fill Saul's jar at the brook (Up)"].filter(Boolean);
+  const [room, words] = !has("z7_sent") ? ["aphek", "Wait for Achish."]
+    : !has("z7_burned") ? ["ziklag", "Home to Ziklag, three days south."]
+    : !has("z7_pursue") ? ["ziklag", "Into the city."]
+    : r === "ziklag" && zk.fires.some(f => f.room === "ziklag" && !f.out) ? ["ziklag", "The fires block the street. Fill Saul's jar at the well (Up), and pour it on them (Up)."]
+    : !has("z7_besor") ? ["besor", "After the raiders! South through the Negev to the brook Besor."]
+    : !has("z7_egypt") ? ["field", "Out in the field past the brook, a man was lying near dead. " + (need.length ? "He'll need " + need.join(", ") + "." : "Take him what you have.")]
+    : !has("z7_won") ? ["camp", "The Egyptian is taking us to the raiders' camp: past the end of the field. Free every family!"]
+    : !has("z7_end") ? ["besor", "Everyone's free! Back to the brook Besor, where the two hundred wait."]
+    : [r, "It's all done here."];
+  const a = ZK_ROOMS.indexOf(r), b = ZK_ROOMS.indexOf(room), way = a < 0 || b < 0 || a === b ? "" : b > a ? " (right)" : " (left)";
+  return words + way;
+}
 function zkUpdate(dt, r) {
   const d = david, free = zkFree();
   for (const f of zk.fires) { f.t += dt; if (f.steam > 0) f.steam -= dt; }
