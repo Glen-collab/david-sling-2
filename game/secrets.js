@@ -47,6 +47,11 @@ const SX = {
     short: { TIME: 1.3, NEED: 12, GOLD: 0.6, DMG: [50, 100] },   // (seconds of mashing; presses to fill it; the gold line; a swing's damage of 100)
   },
 };
+// (Glen 12-07: "The sling should be able to get the sheep out. Put the sheep behind the bush so we can barely see it so it
+//  is just peeking out" ... "I tried cutting it out and slinging and it didn't work. I had to do the harp") the sheep in
+//  the thicket: hidden behind a big thorn bush, only its head out past the edge; a stone (HITS of them: a charged one or
+//  the sword's stroke counts two) shakes it loose, as the harp still can
+const SX_THICKET = { BUSH: 0.66, PEEK: 64, SHEEP_Y: 2, HITS: 2, SHAKE: 0.3 };   // PEEK: px from the bush's middle to the sheep's (its head out past the edge)
 const sx = { quivers: [], loose: [], cuts: [], pillars: [], hangs: [], coils: [], lambs: [], smash: null, told: {}, ate: {}, chips: [], harpT: 0, restT: 0, stillT: 0 };
 function sxReset() { for (const k of ["quivers", "loose", "cuts", "pillars", "hangs", "coils", "lambs", "chips"]) sx[k].length = 0; sx.smash = null; }
 const sxNob = () => REGION.key === "nobgath";   // (Nob runs its own ropes, ladders and swings: nobgath.js; anywhere else, they run from here)
@@ -136,17 +141,24 @@ function sxHarpUpdate(dt, r) {
     else if ((sx.restT += dt) > H_.EVERY) { sx.restT = 0; d.hearts = Math.min(d.maxHearts, d.hearts + HPU * H_.HEAL); sfx("heal", undefined, 0.3); }
   }
   // call the lost
-  for (const o of sx.lambs) if (o.room === r.id && o.state === "lost" && Math.abs(o.x - d.x) < H_.CALL_R && Math.abs(o.y - d.y) < 640) {
-    o.state = "come"; o.t = 0; o.fx = o.x; o.fy = o.y; o.tx = d.x + (o.x > d.x ? 80 : -80); o.facing = o.x > d.x ? -1 : 1;
-    toast(o.kind === "ledge" ? "The lamb hears the harp... and leaps down to you!" : "The sheep hears the harp and stops struggling... it works free of the thorns and comes to you!");
-  }
+  for (const o of sx.lambs) if (o.room === r.id && o.state === "lost" && Math.abs(o.x - d.x) < H_.CALL_R && Math.abs(o.y - d.y) < 640)
+    sxLambFree(o, o.kind === "ledge" ? "The lamb hears the harp... and leaps down to you!" : "The sheep hears the harp and stops struggling... it works free of the thorns and comes to you!");
 }
+function sxLambFree(o, words) {   // it comes to David: the harp's call, or (a thicket's) the thorns shaken loose
+  const d = david; o.state = "come"; o.t = 0;
+  if (o.kind === "thicket") { o.x = o.x0 + o.f0 * SX_THICKET.PEEK; o.y = GR * T; }   // (out from where it was hidden)
+  o.fx = o.x; o.fy = o.y; o.tx = d.x + (o.x > d.x ? 80 : -80); o.facing = o.x > d.x ? -1 : 1;
+  if (words) toast(words);
+}
+const sxBushBox = o => { const img = ITEM.thorn_bush, w = (img && img.naturalWidth ? img.naturalWidth : 181) * SX_THICKET.BUSH, h = (img && img.naturalHeight ? img.naturalHeight : 170) * SX_THICKET.BUSH;
+  return { x0: o.x0 - w / 2, x1: o.x0 + w / 2, y0: GR * T - h, y1: GR * T + 10 }; };
 function sxLambUpdate(dt, r) {
   const d = david, H_ = SX.HARP;
   for (const o of sx.lambs) {
-    if (o.room !== r.id) continue; o.t += dt;
+    if (o.room !== r.id) continue; o.t += dt; o.shake = Math.max(0, (o.shake || 0) - dt); o.cool = Math.max(0, (o.cool || 0) - dt);
     if (o.state === "lost") {
-      if (Math.abs(o.x - d.x) < 300 && Math.abs(o.y - d.y) < 400) sxTell("lamb_" + o.kind, o.kind === "ledge" ? "A lost lamb, stranded up on the rock, bleating. It can't get down, and you can't get up to it." : "A sheep caught in a thicket, struggling in the thorns. It's too frightened to come to you.");
+      if (Math.abs(o.x - d.x) < 300 && Math.abs(o.y - d.y) < 400) sxTell("lamb_" + o.kind, o.kind === "ledge" ? "A lost lamb, stranded up on the rock, bleating. It can't get down, and you can't get up to it."
+        : "Something in the thorn bush... a sheep, caught fast in the thicket! Shake the thorns with your sling or your sword, or calm it with the harp.");
       continue; }
     if (o.state !== "come") continue;
     if (o.kind === "ledge") {   // one leap down to beside him
@@ -169,11 +181,11 @@ function sxLambDraw(camX) {
     if (o.room !== r.id || o.state === "gone") continue;
     const x = o.x - camX; if (x < -200 || x > W + 200) continue;
     if (o.kind === "thicket") {   // (Glen 12-01: "the same ... sheep from David one") Part One's: his sheep tangled in the thorns, his bush behind and a little one in front (main.js drawSheepOne)
-      const bx = o.x0 - camX, f = o.f0;
-      drawItem("thorn_bush", bx + f * THORN_BUSH_X, GR * T + 8, THORN_BUSH_SIZE);
-      if (o.state === "lost" && SPR.sheep_thorns) drawSprite("sheep_thorns", frameOf("sheep_thorns", o.t), bx, GR * T, f);
-      else { const n = o.state === "come" ? "sheep_walk" : "sheep_graze"; if (SPR[n]) drawSprite(n, frameOf(n, o.t), x, o.y, o.facing); }
-      if (THORN_FRONT) drawItem("thorn_bush", bx - f * THORN_FRONT_X, GR * T + 10, THORN_FRONT_SIZE);
+      // (12-07) the sheep behind, only its head out past the edge; the bush in front of it, shaking when it's hit
+      const bx = o.x0 - camX, f = o.f0, K = SX_THICKET, sh = o.shake > 0 ? Math.sin(o.t * 70) * 6 * (o.shake / K.SHAKE) : 0;
+      if (o.state === "lost") { if (SPR.sheep_thorns) drawSprite("sheep_thorns", frameOf("sheep_thorns", o.t), bx + f * K.PEEK, GR * T + K.SHEEP_Y, f); }
+      drawItem("thorn_bush", bx + sh, GR * T + 10, K.BUSH);
+      if (o.state !== "lost") { const n = o.state === "come" ? "sheep_walk" : "sheep_graze"; if (SPR[n]) drawSprite(n, frameOf(n, o.t), x, o.y, o.facing); }
       continue;
     }
     const n = o.state === "lost" ? "lamb_stand" : o.state === "come" ? "lamb_leap" : "lamb_graze";
@@ -275,6 +287,17 @@ function sxStoneHits(s) {
     for (const o of sx.coils) if (o.room === r.id && !o.down && sxSegDist(s, ...sxCoilAt(o)) < SX.COIL.HIT) { s.life = 0; sxUncoil(o); return true; }
   }
   if (!sxNob() && typeof r3PropsHit === "function" && r3PropsHit(s)) return true;   // (a rope ladder's knot)
+  for (const o of sx.lambs) {   // the thicket: the thorns shaken, then the sheep loose
+    if (o.kind !== "thicket" || o.room !== r.id || o.state !== "lost") continue;
+    const B = sxBushBox(o); if (s.x < B.x0 || s.x > B.x1 || s.y < B.y0 || s.y > B.y1) continue;
+    s.life = 0; if (s.sword && o.cool > 0) return true;   // (one sword stroke, one hit; every stone counts)
+    if (s.sword) o.cool = 0.3; o.hits = (o.hits || 0) + (s.charged || s.sword ? 2 : 1); o.shake = SX_THICKET.SHAKE;
+    sfx("stone_hit", o.x0, 0.35, 1.4);
+    for (let i = 0; i < 10; i++) sx.chips.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 260, vy: -80 - Math.random() * 200, t: 0, life: 0.7, r: 2 + Math.random() * 4, col: i % 3 ? "#5d7a3a" : "#8a6a3c" });
+    if (o.hits >= SX_THICKET.HITS) sxLambFree(o, s.sword ? "You cut the thorns away... the sheep breaks free and comes to you!" : "The stones shake the thorns loose... the sheep breaks free and comes to you!");
+    else sxTell("thicket_hit", "The thorns shake! The sheep bleats. Again!");
+    return true;
+  }
   for (const o of sx.loose) {
     if (o.broken || o.room !== r.id || s.x < o.x0 - 6 || s.x > o.x1 + 6 || s.y < o.y0 - 6 || s.y > o.y1 + 6) continue;
     if (o.cool > 0) return true;   // (one sword stroke, one hit)
