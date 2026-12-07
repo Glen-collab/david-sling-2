@@ -2487,6 +2487,64 @@ const CARD = [
   { name: "A steadfast heart", verse: "My heart is steadfast, God. My heart is steadfast.", ref: "Psalm 57:7",
     from: [["g_tower_key", "The long climb to the top of the watchtower"], ["g_exit_open", "Gibeah, all the way through"]] },
 ];
+// (12-07, Glen: "I'm the type of player who if I don't get all my stars filled in ... I will go back and find it") each
+//  place's own list: its story moments (the way through) and its hidden finds (Truths, lost lambs: secrets.js ids,
+//  sx<key>_truth_<room><column>), so filling the card means looking everywhere. CARD_MAP.md maps them all; the test
+//  tools/tests/card_all.js checks every one is in the place to be found. Gibeah's is CARD's own (above). Words: drafts
+const CARD_BY_KEY = {
+  ramah: {
+    "Trust": [["r2_window", "Down the rope from Michal's window"], ["r2_truth_naioth", "A Truth at Naioth"]],
+    "Wisdom": [["r2_truth_house", "A Truth in Michal's house"], ["r2_truth_roof", "A Truth on the rooftops"], ["r2_truth_shaft", "A Truth down the well at Secu"]],
+    "Self-control": [["r2_arrows", "Going when Jonathan's arrows said go"]],
+    "A steadfast heart": [["r2_samuel", "All the way to Samuel at Ramah"], ["g_exit_open", "The Window, all the way through"]] },
+  nobgath: {
+    "Trust": [["r3_bread", "The holy bread at Nob"], ["r3_truth_tribes", "A Truth among the tribes' stones"]],
+    "Wisdom": [["r3_mad", "Getting out of Gath alive"], ["r3_truth_streets", "A Truth in the streets of Gath"], ["r3_truth_court", "A Truth in the king's court"]],
+    "Self-control": [["r3_truth_crack", "A Truth behind the cracked wall"], ["r3_truth_goliath", "A Truth in Goliath's old yard"]],
+    "A steadfast heart": [["r3_sword", "Goliath's sword, wrapped behind the ephod"], ["r3_truth_tree", "A Truth up the tree"], ["g_exit_open", "Nob and Gath, all the way through"]] },
+  adullam: {
+    "Trust": [["r4_lamp", "The lamp: a light for his path"], ["r4_truth_flooded", "A Truth in the flooded cave"]],
+    "Wisdom": [["r4_truth_nook", "A Truth in a hidden nook"], ["r4_stone_fallen", "The stone of remembrance"]],
+    "Self-control": [],
+    "A steadfast heart": [["r4_truth_wellhigh", "The climb up the well, to the cave at its top"], ["r4_truth_climbhigh", "The Long Climb, to the cave at its top"],
+      ["r4_truth_roosthigh", "The climb up the Roost, to the cave at its top"], ["g_exit_open", "The cave of Adullam, all the way through"]] },
+  keilah: {
+    "Trust": [["k4_ask1", "Asking the LORD before saving Keilah"], ["k4_asked", "Asking again when his men were afraid"]],
+    "Wisdom": [["k4_truth_floors", "A Truth on the threshing floors"], ["k4_ephod", "Asking with the ephod: will Saul come?"]],
+    "Self-control": [["k4_escaped", "Leaving Keilah rather than fight Saul there"]],
+    "A steadfast heart": [["k4_floors", "The threshing floors saved"], ["g_exit_open", "Keilah, all the way through"]] },
+  ziph: {
+    "Trust": [["z5_jonathan", "Jonathan in the wood: strengthened in God"], ["z5_rescued", "Saved when Saul turned back"]],
+    "Wisdom": [["z5_truth_horesh", "A Truth in the wood of Horesh"], ["z5_truth_maon", "A Truth in the wilderness of Maon"], ["z5_truth_wadi", "A Truth in the wadi"]],
+    "Self-control": [["z5_truth_thicket", "A Truth in the thicket"]],
+    "A steadfast heart": [["sxziph_truth_hills118", "Calling down the lost lamb with the harp"], ["g_exit_open", "Ziph, all the way through"]] },
+  engedi: {
+    "Trust": [["g5_called", "Calling after Saul: the LORD judge between us"], ["sxengedi_truth_pens13", "The lost lamb in the thicket"]],
+    "Wisdom": [["g5_truth_falls", "A Truth by the falls"]],
+    "Self-control": [["g5_cut", "Only the corner of Saul's robe"], ["sxengedi_truth_camp45", "A Truth under the loose stones in the camp"]],
+    "A steadfast heart": [["g_exit_open", "En-Gedi, all the way through"]] },
+  carmel: {
+    "Trust": [["c6_end", "Leaving it to the LORD: Nabal's end"]],
+    "Wisdom": [["sxcarmel_truth_camp10", "A Truth in the camp"]],
+    "Self-control": [["c6_meeting", "Listening to Abigail, and turning back"], ["sxcarmel_truth_valley53", "A Truth past the thorns in the valley"]],
+    "A steadfast heart": [["c6_night", "A wall to Nabal's shepherds, night and day"], ["g_exit_open", "Carmel, all the way through"]] },
+  w7: {
+    "Trust": [["z7_stones", "Strengthened in the LORD, when they spoke of stoning him"], ["sxw7_truth_ziklag67", "A Truth under the loose stones of Ziklag"]],
+    "Wisdom": [["z7_pursue", "Asking the LORD: pursue?"], ["z7_egypt", "Kindness to the Egyptian in the field"]],
+    "Self-control": [["h7_taken", "Only the spear and the jar, not the king"], ["sxw7_truth_fire20", "A Truth by the fire"]],
+    "A steadfast heart": [["sxw7_truth_besor56", "The lost lamb by the brook Besor"], ["sxw7_truth_camp113", "A Truth in the camp: share alike"], ["z7_won", "All of it brought back"]] },
+  hebron: {
+    "Trust": [["hb_ask", "Asking the LORD: shall I go up?"], ["sxhebron_truth_hebron81", "A Truth under the loose stones of Hebron"]],
+    "Wisdom": [["sxhebron_truth_feast100", "A Truth at the feast"]],
+    "Self-control": [["hb_lament", "Mourning Saul and Jonathan"], ["hb_grave", "Weeping at Abner's grave"]],
+    "A steadfast heart": [["hb_judah", "Anointed king over Judah"], ["g_exit_open", "Hebron, all the way through"]] },
+  jerusalem: {
+    "Trust": [["jr_leap", "Stepping out onto a bridge he couldn't see"], ["jr_ask1", "Asking the LORD before he went up"], ["sxjerusalem_truth_gorge71", "A Truth under the loose stones of the gorge"]],
+    "Wisdom": [["jr_course", "Finding another way in: the watercourse"], ["jr_ask2", "Asking again, though going up had worked before"]],
+    "Self-control": [["jr_marched", "Waiting under the mulberry trees till the LORD went first"], ["sxjerusalem_truth_grove7", "A Truth among the mulberry trees"]],
+    "A steadfast heart": [["jr_end", "Up the watercourse and through the stronghold's gate"], ["jr_rephaim", "The last battle, fought the LORD's way"], ["sxjerusalem_truth_citadel5", "A Truth at the stronghold's gate"]] },
+};
+if (!REGION.card && CARD_BY_KEY[REGION.key]) REGION.card = CARD_BY_KEY[REGION.key];
 // the Journal page: Glen's song (SONG_PSALM57.md, Verse 1 for Gibeah, his words exactly). David writes two lines after
 // each of the story's moments (STORY_STEPS); all of it once he's through the gate
 const JOURNAL_VERSE = REGION.verse || ["Be merciful to me, O God", "Be merciful to me", "My soul takes refuge in You", "My shelter, Lord, are Your wings",
@@ -2862,6 +2920,7 @@ function drawCardSpread() {
     for (const l of vl) { ctx.fillText(l, lx, y); y += 18; }
     ctx.font = "15px Georgia, serif";
     for (const [, what] of got.length ? from.filter(([id]) => everHas(id)) : []) { ctx.fillStyle = INK; ctx.fillText("✓ " + what, lx + 10, y); y += 18; }
+    if (!from.length) { ctx.fillStyle = FAINT; ctx.fillText(`Nothing grows it in ${REGION.name}.`, lx + 10, y); y += 18; }   // (a place without it: nothing to miss)
     if (left) { ctx.fillStyle = FAINT; ctx.fillText(got.length ? `…and ${left} more to find in ${REGION.name}` : `Not yet. ${left === 1 ? "Something" : left + " things"} in ${REGION.name} will grow it.`, lx + 10, y); y += 18; }
     y += 18;
   }

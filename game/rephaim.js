@@ -31,8 +31,8 @@ const RPH = {
   // (Glen 12-07: "boom, abrupt start, same spot. Maybe add some trees like David is hiding and can go behind them") trees
   //  and bushes in front of him, out of the fighting: he comes out of the trees into the valley, and waits among them in
   //  the grove [room, column, item, size]
-  FRONT: [["rephaim", 0.5, "oak", 0.46], ["rephaim", 6.5, "bush", 0.36], ["rephaim", 9.5, "oak", 0.4], ["rephaim", 21.5, "bush", 0.3],
-    ["grove", 1, "bush", 0.34], ["grove", 7.5, "oak", 0.46], ["grove", 15.5, "oak", 0.42], ["grove", 19.5, "bush", 0.32], ["grove", 22.5, "oak", 0.44]],
+  FRONT: [["rephaim", 0.5, "oak", 0.46], ["rephaim", 6.5, "bush", 0.36], ["rephaim", 9.5, "oak", 0.4], ["rephaim", 24, "bush", 0.3],
+    ["grove", 1, "bush", 0.34], ["grove", 12, "oak", 0.44], ["grove", 23, "bush", 0.32], ["grove", 30, "oak", 0.46]],   // (clear of the finds: secrets.js)
   MID_P: 0.45, MID_Y: 388,
   FLOOR: { K: 1.2, LINE: 96, UP: 18 },   // (his grass strip as the floor: its scale, the row of it that's the ground; UP: the solid grass starts this far over the ground line)
 };
@@ -48,15 +48,6 @@ JER.rooms.push(
 JER.spreads.splice(1, 0, { id: "js_rephaim", when: "jx_rephaim", title: "The Valley of Rephaim",
   entry: ["Twice the Philistines came up, and twice I asked the LORD. The first time He said, go up. The second time He said, wait. Winning once did not mean I knew the way. We stood still under the trees until we heard Him go out before us.", "2 Samuel 5:17-25"],
   psalm: { ref: "Psalm 27", text: "Wait for the LORD. Be strong, and let your heart take courage. Yes, wait for the LORD. (27:14)" } });
-
-// (12-07, Glen: "David's card doesn't say anything") what grows David's card in Jerusalem, all of it from the story, never
-//  the fighting (DESIGN.md "Growth"); the words are drafts
-JER.card = {
-  "Trust": [["jr_leap", "Stepping out onto a bridge he couldn't see"], ["jr_ask1", "Asking the LORD before he went up"]],
-  "Wisdom": [["jr_course", "Finding another way in: the watercourse"], ["jr_ask2", "Asking again, though going up had worked before"]],
-  "Self-control": [["jr_marched", "Waiting under the mulberry trees till the LORD went first"]],
-  "A steadfast heart": [["jr_end", "Up the watercourse and through the stronghold's gate"], ["jr_rephaim", "The last battle, fought the LORD's way"]],
-};
 
 // Jerusalem's hooks, with these rooms' own after them
 { const J = { build: JER.build, enter: JER.enter, update: JER.update, draw: JER.draw, drawFront: JER.drawFront, drawOver: JER.drawOver, afterMid: JER.afterMid,

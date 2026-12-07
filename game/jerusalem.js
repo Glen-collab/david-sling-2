@@ -91,7 +91,8 @@ const JR_ROOMS = ["jvalley", "jcourse", "gorge", "shaft", "zion", "citadel"];
 const JER = {
   key: "jerusalem", name: "Jerusalem", start: "jvalley", strCap: HEB.strCap,
   carry: [...HEB.carry, "hebron"],   // (what he earned before, Hebron's too)
-  steps: [], entries: [], ownPage: false, verse: HEB.verse,
+  steps: [], entries: [], ownPage: false,
+  verse: ["Your mercy reaches to the heavens", "Your truth reaches to the skies", "Be exalted, O God, above the heavens", "Let Your glory fill the earth"],   // (12-07: the song's Outro, kept for Jerusalem: SONG_PSALM57.md)
   rooms: [
   // (Glen 11-27: "fortress_wall" with the door, its floor painted in for David to run on) the room his wall's width
   { id: "jvalley", name: "Below Jerusalem", w: 64, bg: "w4_1", mx: 0, my: 4, mw: 2,

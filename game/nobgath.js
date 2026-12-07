@@ -691,7 +691,9 @@ function r3Build(R) {
     });
     const top = walks.filter(u => u.k === walks[walks.length - 1].k);
     if (top[0]) rRelic("r3_pom_crack", "pomegranate", mid(top[0]), onTop(top[0].y));
-    if (top[1]) rRelic("r3_truth_crack", "truth", mid(top[1]), onTop(top[1].y),
+    // (12-07: the top row has room for one walkway, so this Truth was never there: card_all.js) on the top one, by the pomegranate
+    const tw = top[1] || top[0];
+    if (tw) rRelic("r3_truth_crack", "truth", mid(tw) + (top[1] ? 0 : 3), onTop(tw.y),
       "Be merciful to me, God, for man wants to swallow me up. All day long he attacks and oppresses me. (Psalm 56:1)");
   }
 
