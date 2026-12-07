@@ -4787,6 +4787,11 @@ function updateMusic(dt) {
   const grave = typeof sb !== "undefined" && sb && sb.beaten;
   const darkOn = !musicFight && !grave && !(david.state === "harp") ? TUNE.DARK_MUSIC_VOLUME * (finish.active ? (["land", "open", "close"].includes(finish.phase) || LEVEL_STAGE === "8-4" ? 0.5 : 0) : 1) * musicDuck : 0;   // (Glen) at the gate it sinks to half; under the stage-clear jingle it goes out altogether
   if (stageTheme) stageThemeVol = fadeLoop(stageTheme, stageThemeVol, !cave.room ? darkOn / TUNE.DARK_MUSIC_VOLUME * TUNE.THEME_MUSIC_VOLUME : 0, dt, 0.4);
+  if (typeof REGION_ON !== "undefined" && REGION_ON && typeof music2Update === "function") {   // Part Two: each world's and room's own (music2.js)
+    music2Update(dt, darkOn / TUNE.DARK_MUSIC_VOLUME);
+    dayVol = fadeLoop(dayMusic, dayVol, 0, dt, 0.4); caveVol = fadeLoop(caveMusic, caveVol, 0, dt, 0.4); nightVol = fadeLoop(nightMusic, nightVol, 0, dt, 0.4);
+    return;
+  }
   dayVol = fadeLoop(dayMusic, dayVol, !stageTheme && !cave.room && !STAGE_INFO.night && !STAGE_INFO.quiet && !DARK_STAGES.includes(LEVEL_STAGE) ? darkOn / TUNE.DARK_MUSIC_VOLUME * TUNE.DAY_MUSIC_VOLUME : 0, dt, 0.4);
   caveVol = fadeLoop(caveMusic, caveVol, cave.room ? darkOn : 0, dt, 0.4);
   nightVol = fadeLoop(nightMusic, nightVol, !stageTheme && !cave.room && (STAGE_INFO.night || DARK_STAGES.includes(LEVEL_STAGE)) ? darkOn : 0, dt, 0.4);
@@ -4801,7 +4806,7 @@ function updateSound(dt) {
   if (!fight && typeof bear !== "undefined" && bear.on && bear.state === "pen") bossIntroPlayed = false;
   bossVol = fadeLoop(bossMusic, bossVol, fight ? TUNE.BOSS_MUSIC_VOLUME : 0, dt, fight ? 0.5 : 0.4);
   const calm = !fight && !(david.state === "harp") && !finish.active;
-  ambVol = fadeLoop(ambience, ambVol, (typeof regionHushed === "function" && (regionHushed() || (typeof REGION !== "undefined" && REGION.quiet && REGION.quiet()))) || STAGE_INFO.night || DARK_STAGES.includes(LEVEL_STAGE) || cave.room ? 0 : calm ? TUNE.AMBIENCE_VOLUME : (finish.active ? TUNE.AMBIENCE_VOLUME * 0.5 : 0), dt, 0.3);
+  ambVol = fadeLoop(ambience, ambVol, (typeof regionHushed === "function" && (regionHushed() || (typeof REGION !== "undefined" && REGION.quiet && REGION.quiet()))) || (typeof REGION_ON !== "undefined" && REGION_ON && typeof music2Quiet === "function" && music2Quiet()) || STAGE_INFO.night || DARK_STAGES.includes(LEVEL_STAGE) || cave.room ? 0 : calm ? TUNE.AMBIENCE_VOLUME : (finish.active ? TUNE.AMBIENCE_VOLUME * 0.5 : 0), dt, 0.3);
   musicFight = fight;
   rainVol = fadeLoop(rainLoop, rainVol, STAGE_INFO.storm && !cave.room ? TUNE.RAIN_VOLUME : 0, dt, 0.4);
   const d = david;

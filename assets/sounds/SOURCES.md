@@ -91,3 +91,7 @@ Silence trimmed off both ends and leveled to -17 LUFS (the harps' loudness). Whi
 | music_w6_shout | "The Giant's Shout" (take 2); gapless loop, cut at 160 s | 6-1 to 6-3 (was theme_search) | Glen's (Suno) |
 | music_w6_opening | "The Giant's Shout" (take 1), as it is | the World 6 film and opening | Glen's (Suno) |
 | music_8_stone | "The One Stone"; gapless loop, cut at 160 s | 8-2, the fight (was goliath_theme, which stays in 7-4) | Glen's (Suno) |
+
+| crawl_harp | a copy of Rhythmic Harp (1).mp3 (12-07) | Part Two: under every world's crawl (game/music2.js) | Glen's |
+
+Part Two's music, world by world and room by room: game/music2.js (12-07).

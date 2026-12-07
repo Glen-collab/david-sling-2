@@ -2399,13 +2399,14 @@ function regionCrawlFrame(dt) {   // regionMapFrame: true while the crawl has th
   // (Glen 11-24: "if readers can't read that fast, let me control it by pausing or going back up with the d pad")
   //  Up: back up the page; Down: faster; Left or Right: pause, and go on again. A still skips the rest
   C.age = (C.age || 0) + dt;
+  if (typeof music2Crawl === "function") music2Crawl(true);   // (Glen 12-07) a steady harp under it (music2.js)
   if (pressed("left") || pressed("right")) C.paused = !C.paused;
   const up = !!input.now.up, down = !!input.now.down;
   const rate = up ? -CRAWL.BACK : down ? CRAWL.FAST : C.paused ? 0 : 1;
   if (up || down) C.paused = false;
   C.t = Math.max(0, C.t + dt * rate);
   const end = L.length * CRAWL.SPACE / CRAWL.SPEED + CRAWL.TAIL;
-  if ((C.t > end && rate > 0) || (C.age > 1.5 && (pressed("a") || pressed("start")))) { region.crawl = null; regionAdd("taken", C.flag || "crawl"); regionAfterCrawl(C.key || REGION.key); return; }
+  if ((C.t > end && rate > 0) || (C.age > 1.5 && (pressed("a") || pressed("start")))) { region.crawl = null; if (typeof music2Crawl === "function") music2Crawl(false); regionAdd("taken", C.flag || "crawl"); regionAfterCrawl(C.key || REGION.key); return; }
   ctx.fillStyle = `rgba(8,5,2,${Math.min(0.94, 0.75 + C.age * 0.2)})`; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.textAlign = "center";
   const top = H * 0.1;
@@ -2665,7 +2666,7 @@ function jsceneOpen(final, sp = null, browse = false) {
   else if (typeof journalMusic !== "undefined") { journalMusic.currentTime = 0; journalMusic.volume = typeof JTUNE !== "undefined" ? JTUNE.MUSIC_VOLUME : 0.5; journalMusic.play().catch(() => {}); }
   jsceneLayout(J);
 }
-const regionHushed = () => REGION_ON && (!!region.jscene || region.mapOpen || (typeof CARD_SONG !== "undefined" && CARD_SONG && !CARD_SONG.paused));   // main.js updateMusic: the stage's music stays out   // (Glen 11-09: and the map and card pages are silent too, birds and all)
+const regionHushed = () => REGION_ON && (!!region.crawl || !!region.jscene || region.mapOpen || (typeof CARD_SONG !== "undefined" && CARD_SONG && !CARD_SONG.paused));   // main.js updateMusic: the stage's music stays out   // (Glen 11-09: and the map and card pages are silent too, birds and all)
 function hushStage() {   // the stage's music stops (updateMusic brings it back afterward)
   if (typeof hushLoops === "function") hushLoops();
   for (const a of [typeof dayMusic !== "undefined" && dayMusic, typeof nightMusic !== "undefined" && nightMusic, typeof caveMusic !== "undefined" && caveMusic,
