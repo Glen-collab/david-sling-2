@@ -2364,6 +2364,7 @@ const CRAWLS = {
 // (Glen 11-23) a second stop on the same stage (Ziklag, on Hachilah's): REGION.crawlKey() names its crawl, seen once too
 // (Glen 12-06) a world's film plays after its crawl, before play (TO_PAINT/FILM_REELS.md): [src, words as preFilm's]
 const REGION_FILMS = {
+  gibeah: ["../assets/video/film_opening.mp4", [[0.8, 4.4, "Gibeah"], [4.8, 9.2, "", "“Saul has slain his thousands, and David his ten thousands.” (1 Samuel 18:7)"], [11.0, 17.6, "", "“Saul watched David from that day and forward.” (1 Samuel 18:9)"]]],   // (12-06: opens the game: the song, then the harp)
   ramah: ["../assets/video/film_gibeah.mp4", [[1.0, 5.0, "Gibeah, by night"], [7.0, 13.6, "Through the window", "“So Michal let David down through the window. He went away, fled, and escaped.” (1 Samuel 19:12)"]]],   // (World 2, The Window, opens on it)
   nobgath: ["../assets/video/film_nobgath.mp4", [[0.8, 4.6, "Nob, the city of the priests"], [5.0, 9.2, "Goliath's sword", "“The sword of Goliath the Philistine, whom you killed in the valley of Elah, behold, it is here wrapped in a cloth.” (1 Samuel 21:9)"],
     [10.4, 14.4, "Gath"], [14.6, 19.0, "The giant's city", "“David arose, and fled that day for fear of Saul, and went to Achish the king of Gath.” (1 Samuel 21:10)"]]],
