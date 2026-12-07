@@ -56,7 +56,20 @@ const P2_FILMS = [
   ["jerusalem", "jr_ask2", "Wait for the LORD", "Rephaim", "film_rephaim_ask"],
   ["jerusalem", "jr_ark", "The Ark Comes Home", "Jerusalem", "ark_enter"],
   ["jerusalem", "jr_ark", "David Danced", "Jerusalem", "ark_dance"],
-].map(([key, flag, label, world, file]) => ({ label, world, src: `../assets/video/${file}.mp4`, file, seen: () => p2FilmSeen(key, flag, file) }));
+].map(([key, flag, label, world, file]) => ({ label, world, src: `../assets/video/${file}.mp4`, file, seen: () => p2FilmSeen(key, flag, file),
+  get words() { return P2_WORDS[file] || (typeof REGION_FILMS !== "undefined" && REGION_FILMS[key === "w7" && flag === "crawl_ziklag" ? "ziklag" : key] || [])[1] || []; } }));
+// (Glen 12-07: "add the words") the words each film has in the game (an opening's are region.js REGION_FILMS'), and for
+//  the ones with few or none there, the verse said right after them. [from s, to s, big, small]
+const P2_WORDS = {
+  film_ramah: [[0.8, 4.4, "Ramah"], [5.0, 9.4, "", "“David fled, and escaped, and came to Samuel to Ramah.” (1 Samuel 19:18)"]],
+  film_hebron: [[1.0, 6.0, "King over Judah", "2 Samuel 2:4"]],
+  leap_film: [[0.8, 4.4, "The Leap of Faith"], [5.0, 9.4, "", "“For we walk by faith, not by sight.” (2 Corinthians 5:7)"]],
+  leap_end: [[1.0, 6.0, "", "“You have enlarged my steps under me, my feet have not slipped.” (Psalm 18:36)"]],
+  film_rephaim_valley: [[0.8, 4.4, "The Valley of Rephaim"], [4.8, 9.6, "", "“The Philistines had come and spread themselves in the valley of Rephaim.” (2 Samuel 5:18)"]],
+  film_rephaim_ask: [[0.8, 5.4, "", "“Wait for the LORD. Be strong, and let your heart take courage.” (Psalm 27:14)"]],
+  ark_enter: [[0.6, 5.4, "The ark comes to Jerusalem", "“…with shouting and with the sound of the trumpet.” (2 Samuel 6:15)"]],
+  ark_dance: [[1.0, 6.0, "“David danced before the LORD with all his might.”", "2 Samuel 6:14"]],
+};
 function p2FilmSeen(key, flag, file) {
   let seen = [], taken = [];
   try { seen = JSON.parse(localStorage.getItem(slotKey("david2FilmsSeen")) || "[]"); } catch (e) {}
@@ -361,6 +374,13 @@ const Menu = {
     if (this.playing) {
       const v = this.clip;
       if (v.videoWidth && v.readyState >= 2) { const s = Math.min(W / v.videoWidth, H / v.videoHeight); ctx.drawImage(v, (W - v.videoWidth * s) / 2, (H - v.videoHeight * s) / 2, v.videoWidth * s, v.videoHeight * s); }
+      const w = this.playing.words;
+      if (w && w.length && typeof drawFilmWords === "function") {   // (12-07) its words, as in the game; the hint up out of their way
+        drawFilmWords(w, v.currentTime);
+        const a = Math.max(0, 1 - Math.max(0, this.playT - 2.5));
+        if (a > 0) { ctx.globalAlpha = a; ctx.textAlign = "right"; ctx.font = "15px sans-serif"; ctx.fillStyle = "#fff4d6"; ctx.fillText(keyText("A: stop"), W - 16, 26); ctx.globalAlpha = 1; }
+        ctx.restore(); return;
+      }
       const a = Math.max(0, 1 - Math.max(0, this.playT - 2.5));   // the name and the hint, then out of the way
       if (a > 0) { ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.font = "italic 24px Georgia, serif"; ctx.fillStyle = "#fff4d6"; ctx.fillText(this.playing.label, W / 2, H - 40); ctx.font = "15px sans-serif"; ctx.fillText(keyText("A: stop"), W / 2, H - 16); ctx.globalAlpha = 1; }
       ctx.restore(); return;

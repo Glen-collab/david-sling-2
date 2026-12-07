@@ -4757,8 +4757,16 @@ const preFilm = {
     const c = this.clip;
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     if (c.videoWidth && c.readyState >= 2) { const k = Math.max(W / c.videoWidth, H / c.videoHeight); ctx.drawImage(c, (W - c.videoWidth * k) / 2, (H - c.videoHeight * k) / 2, c.videoWidth * k, c.videoHeight * k); }
-    for (const [a0, a1, big, small] of this.opts.words || []) {   // the place, low on the screen, like a film
-      const ct = c.currentTime, a = Math.max(0, Math.min(1, (ct - a0) / 0.8, (a1 - ct) / 0.8)); if (a <= 0) continue;
+    drawFilmWords(this.opts.words, c.currentTime);
+    if (this.t > 1.5) caption("A: skip", 0.6, true);
+    const f = Math.min(1, this.t / 0.6, 1 - this.out / 0.5);
+    if (f < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - f})`; ctx.fillRect(0, 0, W, H); }
+  },
+};
+// a film's words, low on the screen, at their times in the clip: [[from s, to s, big, small], ...] (also menu.js Scenes)
+function drawFilmWords(words, ct) {
+    for (const [a0, a1, big, small] of words || []) {   // the place, low on the screen, like a film
+      const a = Math.max(0, Math.min(1, (ct - a0) / 0.8, (a1 - ct) / 0.8)); if (a <= 0) continue;
       ctx.save(); ctx.globalAlpha = a;
       const band = ctx.createLinearGradient(0, H - 190, 0, H); band.addColorStop(0, "rgba(0,0,0,0)"); band.addColorStop(1, "rgba(0,0,0,0.55)");   // a soft dark band, so the words read over anything
       ctx.fillStyle = band; ctx.fillRect(0, H - 190, W, 190);
@@ -4767,11 +4775,7 @@ const preFilm = {
       if (small) { let fs = 24; do ctx.font = `italic ${fs--}px Georgia, serif`; while (ctx.measureText(small).width > W - 80 && fs > 14); ctx.fillText(small, W / 2, H - 82); }   // (a verse: made to fit)
       ctx.restore();
     }
-    if (this.t > 1.5) caption("A: skip", 0.6, true);
-    const f = Math.min(1, this.t / 0.6, 1 - this.out / 0.5);
-    if (f < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - f})`; ctx.fillRect(0, 0, W, H); }
-  },
-};
+}
 function updateMusic(dt) {
   if (!audioUnlocked) return;
   // (Glen) words up in play: the music sinks low under them and comes back after, instead of cutting out
