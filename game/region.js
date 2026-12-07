@@ -404,7 +404,8 @@ const PHIL_SK = { wait: "phil_run", charge: "phil_charge", run: "phil_run", drop
 const PHIL = { HP: 3, PACE: 1.5, PACE_SPEED: 70, NEAR: 9, SPEED: 210, BACK: 0.9, BACK_SPEED: 230, REST: 0.5, FLEE_SPEED: 320, FADE: 2.5, DROP_MS: 150,
   // (Glen 11-06) walls, rocks and the tower stop him: up to HOP tiles high he jumps up onto it (and drops off the far side);
   // taller (the watchtower) he holds there, pacing behind it with his shield up, until there's a way to David again
-  HOP: 4, GRAV: 2200, HOLD_PACE: 1.2 };   // (Glen 11-16: 3 got him only to the block under a terrace's stones; its stones are 131 px up)
+  HOP: 4, GRAV: 2200, HOLD_PACE: 1.2,
+  GEAR_K: 1.25 };   // (his dropped shield and spear: Glen's picture's size)   // (Glen 11-16: 3 got him only to the block under a terrace's stones; its stones are 131 px up)
 const BIRD = {
   crow:  { fly: "raven_fly2", perch: "raven_peck", size: 1.7, speed: 230, near: 320, chase: 6 },
   raven: { fly: "raven_fly",  perch: "raven_peck", size: 2.2, speed: 260, near: 360, chase: 7 },
@@ -1738,8 +1739,9 @@ function drawPhil(b, x) {
   const now = performance.now() / 1000, fl = b.flash > 0 ? "brightness(2)" : "", near = Math.abs(david.x - b.x) < 5 * T;
   if ((b.state === "flee" || b.state === "drop") && b.dropX !== undefined && !(b.sk && b.sk.noGear)) {   // his shield and spear, left lying where he dropped them
     const gx = b.dropX - (b.x - x), gy = b.dropY ?? b.hy; ctx.save(); ctx.globalAlpha = b.state === "flee" ? b.alpha : 1;
-    ctx.strokeStyle = "#5a3e20"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gx - 50, gy - 3); ctx.lineTo(gx + 40, gy - 4); ctx.stroke();
-    ctx.fillStyle = "#9a7440"; ctx.strokeStyle = "#5a3e20"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(gx - 22, gy - 5, 26, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    if (ITEM.phil_gear_drop && ITEM.phil_gear_drop.naturalWidth) { ctx.restore(); drawItem("phil_gear_drop", gx - 5, gy + 3, PHIL.GEAR_K * SCALE, b.state === "flee" ? b.alpha : 1); }   // (Glen 12-07: his shield and spear, philistine_weapon_drop)
+    else { ctx.strokeStyle = "#5a3e20"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gx - 50, gy - 3); ctx.lineTo(gx + 40, gy - 4); ctx.stroke();
+    ctx.fillStyle = "#9a7440"; ctx.strokeStyle = "#5a3e20"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(gx - 22, gy - 5, 26, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
   }
   // (b.sk: another man's sheets, the same ways: zk7.js's Amalekite raiders, 11-23. wait / far: pacing, and further off;
   //  dropFace: which way his drop sheet faces)
