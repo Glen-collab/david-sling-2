@@ -881,7 +881,7 @@ function updateRegion(dt) {
     region.room = r;
     if (!regionHas("explored", r.id)) { regionAdd("explored", r.id); toast(r.name); }
     for (const b of region.breaks) if (b.room === r.id) { b.broken = false; b.t = 0; }   // come back in: they're whole again
-    for (const b of region.beasts) if (b.room === r.id) Object.assign(b, { x: b.hx, y: b.hy, state: b.kind === "spider" || b.kind === "bat2" ? "hang" : BIRD[b.kind] ? "perch" : b.kind === "phil" ? "wait" : WILD[b.kind] ? "idle" : "walk", t: Math.random() * 3, dead: false, cool: BIRD[b.kind] ? RTUNE.BIRD_WAKE : 0, hp: WILD[b.kind] ? WILD[b.kind].hp || 1 : PHIL.HP, alpha: 1, dropX: undefined, strTaken: false, air: false, vy: 0, gone: false, flash: 0, down: false });   // (wildlife.js: the road animals)
+    for (const b of region.beasts) if (b.room === r.id) Object.assign(b, b.ly != null ? { hy: b.ly } : {}, { x: b.hx, y: b.ly != null ? b.ly : b.hy, state: b.kind === "spider" || b.kind === "bat2" ? "hang" : BIRD[b.kind] ? "perch" : b.kind === "phil" ? "wait" : WILD[b.kind] ? "idle" : "walk", t: Math.random() * 3, dead: false, cool: BIRD[b.kind] ? RTUNE.BIRD_WAKE : 0, hp: WILD[b.kind] ? WILD[b.kind].hp || 1 : PHIL.HP, alpha: 1, dropX: undefined, strTaken: false, air: false, vy: 0, gone: false, flash: 0, down: false });   // (wildlife.js: the road animals)
     for (const k of region.crumbles) if (k.room === r.id && k.state !== "whole") { k.state = "whole"; k.t = 0; platAt(k.c, GR * T, k.w); }
     region.drops.length = 0; for (const q of sx.quivers) if (q.room === r.id) q.got = false;   // (secrets.js: the arrow bundles come back too)
     if (REGION.enter) REGION.enter(r);
@@ -1696,7 +1696,11 @@ function updatePhil(b, dt) {
     else { if (!step(b.pdir * P.PACE_SPEED)) b.pdir = -b.pdir;   // (a wall at his post: turn)
       if (Math.abs(b.x - b.hx) > P.PACE * T && Math.sign(b.x - b.hx) === b.pdir) b.pdir = -b.pdir; }
     b.facing = b.pdir;
-    if (Math.abs(d.x - b.x) < P.NEAR * T && Math.abs(d.y - b.y) < 140 && d.deadT <= 0) {
+    // (Glen 12-07: "philistines attacking from different ledges and heights") one on a ledge (ly: rephaim.js) leaps down at
+    //  David as he comes under it: his floor is the ground from then on
+    const leap = b.ly != null && b.hy === b.ly && d.y > b.y + 40;
+    if (leap ? Math.abs(d.x - b.x) < (b.leapNear || 6) * T && d.deadT <= 0 : Math.abs(d.x - b.x) < P.NEAR * T && Math.abs(d.y - b.y) < 140 && d.deadT <= 0) {
+      if (leap) { b.hy = GR * T; b.air = true; b.vy = -560; }
       b.state = "run"; b.t = 0; if (!b.sk) sfxOne(["phil_hedad", "phil_hedad_2"], b.x, 0.75);   // "Hedad!", his battle cry
       if (!b.sk && !region.philTold) { region.philTold = true; toast("Philistines! Three stones (or one charged) and he'll drop his shield and run."); }
       if (b.sk && b.sk.tell && !region.philTold2) { region.philTold2 = true; toast(b.sk.tell); }

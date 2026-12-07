@@ -6720,6 +6720,66 @@ window.SPRITE_DATA = {
   "ay": 80,
   "align": "feet"
  },
+ "phcap_lunge": {
+  "src": "../assets/sprites/phcap_lunge.png",
+  "frames": 12,
+  "w": 364,
+  "h": 247,
+  "ms": 170,
+  "loop": false,
+  "pingpong": false,
+  "ax": 146,
+  "ay": 244,
+  "align": "feet"
+ },
+ "phcap_run": {
+  "src": "../assets/sprites/phcap_run.png",
+  "frames": 12,
+  "w": 260,
+  "h": 245,
+  "ms": 56,
+  "loop": true,
+  "pingpong": false,
+  "ax": 123,
+  "ay": 243,
+  "align": "feet"
+ },
+ "phcap_srun": {
+  "src": "../assets/sprites/phcap_srun.png",
+  "frames": 12,
+  "w": 184,
+  "h": 245,
+  "ms": 56,
+  "loop": true,
+  "pingpong": false,
+  "ax": 126,
+  "ay": 243,
+  "align": "feet"
+ },
+ "phcap_swalk": {
+  "src": "../assets/sprites/phcap_swalk.png",
+  "frames": 12,
+  "w": 148,
+  "h": 239,
+  "ms": 111,
+  "loop": true,
+  "pingpong": false,
+  "ax": 93,
+  "ay": 237,
+  "align": "feet"
+ },
+ "phcap_walk": {
+  "src": "../assets/sprites/phcap_walk.png",
+  "frames": 12,
+  "w": 244,
+  "h": 245,
+  "ms": 115,
+  "loop": true,
+  "pingpong": false,
+  "ax": 111,
+  "ay": 242,
+  "align": "feet"
+ },
  "phil_bow": {
   "src": "../assets/sprites/phil_bow.png",
   "frames": 12,

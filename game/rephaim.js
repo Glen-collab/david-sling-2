@@ -13,14 +13,19 @@
 const RPH = {
   ABI: 13,                         // (the valley: Abiathar's column; David kneels KNEEL px to his left)
   KNEEL: 130, ASK_NEAR: 120,
-  FIRST: [[26, 4], [33, 4], [44, 5], [50, 4], [62, 5], [68, 4]],   // (the first battle: the Philistines' columns and posts)
+  FIRST: [[26, 4], [44, 5], [62, 5]],   // (the first battle: the Philistines on the ground: columns and posts)
+  // (Glen 12-07: "they were just in a line ... pretty easy. Philistines attacking from different ledges and heights")
+  //  rock ledges across the valley [column, top px, tiles wide], and a man up on each, who leaps down at David as he comes
+  //  near [column, top px, tiles near]; one on the high ledge waits till he's right under it
+  LEDGES: [[30, 470, 4], [38, 390, 4], [47, 470, 4], [55, 310, 4], [63, 430, 4], [70, 350, 4]],
+  HIGH: [[32, 470, 6], [40, 390, 7], [57, 310, 3], [65, 430, 6], [72, 350, 8]],
   WALL: [28, 30.4, 32.8, 35.2, 37.6], WALL_STOP: 22,               // (the second: their line of shields, and how near he gets)
   LINE: 24,                       // (the trees: past this column before the marching, they hear him)
   REAR: [36, 40, 45, 50, 55, 60],   // (their rear guard, pacing: past LINE they'd see him)
   WIND: [[5, 2.6], [12, 3]], MARCH_AT: 18,   // (s of waiting: each wind [when, how long]; the marching)
   EARLY_BACK: 5,                  // (s the wait goes back when he's gone early)
   STEP: 0.42,                     // (s between the marching's footfalls)
-  CAP: { AT: 86, WAKE: 72, X: [66, 106], HP: 14, K: 1.12, WALK: 70, GUARD: [1.5, 2.3], WIND: 0.6, LUNGE: 520, LUNGE_T: 0.62, OPEN: 1.25, TAKES: 3,   // (TAKES: hits an opening, then his shield's up again)
+  CAP: { AT: 86, WAKE: 72, X: [66, 106], HP: 14, K: 1.12, WALK: 70, RUN: 300, RUN_FAR: 7, GUARD: [1.5, 2.3], WIND: 0.6, LUNGE: 520, LUNGE_T: 0.62, OPEN: 1.25, TAKES: 3,   // (TAKES: hits an opening, then his shield's up again)
    
     MARCH: [7, 3], HELP: [71, 102] },   // (MARCH: s between, and how long, the marching over the trees; HELP: two men who run in at half)
   MID_P: 0.45, MID_Y: 388,
@@ -73,6 +78,7 @@ function rphBuild(R) {
     campfire(c + 4, GR - 1);   // an olive press (the save point)
     rph.abi = P(rm, SPR.abiathar_stand ? "abiathar_stand" : "abiathar_talk", X(RPH.ABI), -1, null, 1);
     P(rm, "abishai_idle", X(16.5), 1, null, 1); P(rm, "benaiah_idle", X(18.5), 1, null, 0.85);
+    for (const [k, y, w] of RPH.LEDGES) rLedge(rm, c + k, y, w);
   }
   c = R("grove");
   { const rm = "grove", X = k => (c + k) * T;
@@ -85,18 +91,22 @@ function rphBuild(R) {
 function rphMen() {   // the Philistines (not the ones already driven off)
   region.beasts = region.beasts.filter(b => b.room !== "rephaim" && b.room !== "grove");
   const man = (rm, k, range, o) => { rPhil(rm, roomById(rm).c0 + k, GR * T, range); Object.assign(region.beasts[region.beasts.length - 1], o); };
-  if (!jrHas("jr_perazim")) for (const [k, range] of RPH.FIRST) man("rephaim", k, range, { need: "jr_ask1" });
+  if (!jrHas("jr_perazim")) {
+    for (const [k, range] of RPH.FIRST) man("rephaim", k, range, { need: "jr_ask1" });
+    for (const [k, y, near] of RPH.HIGH) { rPhil("rephaim", roomById("rephaim").c0 + k, y, 1); Object.assign(region.beasts[region.beasts.length - 1], { need: "jr_ask1", ly: y, leapNear: near }); }
+  }
   if (jrHas("jr_rephaim")) return;
   for (const k of RPH.REAR) man("grove", k, 10, { rout: true });
   for (const k of RPH.CAP.HELP) man("grove", k, 10, { rout: true, need: "jr_half" });
 }
 function rphGo() {   // (from the stronghold's gate: jerusalem.js)
-  // (Glen 12-06) his film first, once: the valley, the Philistine camp; David asks the LORD at the edge of the trees
-  if (!rph.filmed && (!/simgame/.test(location.pathname) || window.RPH_FILMS)) { rph.filmed = true; david.vx = 0;
-    preFilm.start({ src: "../assets/video/film_rephaim.mp4", words: [[0.8, 4.4, "The Valley of Rephaim"], [4.8, 9.4, "", "“The Philistines had come and spread themselves in the valley of Rephaim.” (2 Samuel 5:18)"],
-      [10.8, 18.8, "", "David inquired of the LORD, saying, “Shall I go up against the Philistines? Will you deliver them into my hand?” (2 Samuel 5:19)"]] }, rphGo); return; }
   regionGo(hbRoomX("rephaim", 3), 1);
 }
+const rphFilms = () => !/simgame/.test(location.pathname) || window.RPH_FILMS;
+// (Glen 12-07: "I didn't see any of our cut scenes") his two shots, each at its own time, so the test launcher (straight to
+//  the valley) has them too: the valley and the Philistine camp as David first comes into it; David kneeling by the
+//  mulberry trees, looking up at their tops, as he asks the second time ("wait")
+function rphFilm(src, words) { return { fn() { if (!rphFilms()) return; region.wait = 99; david.vx = 0; preFilm.start({ src, words }, () => { region.wait = 0; }); } }; }
 function rphTell(k, text) { if (!rph.told[k]) { rph.told[k] = true; toast(text); } }
 
 function rphEnter(r) {
@@ -104,7 +114,8 @@ function rphEnter(r) {
 }
 function rphCame() {
   rPlay([
-    hbCine("The Valley of Rephaim", "The Philistines come up against the new king"), { wait: 2 },
+    rphFilm("../assets/video/film_rephaim_valley.mp4", [[0.8, 4.4, "The Valley of Rephaim"], [4.8, 9.6, "", "“The Philistines had come and spread themselves in the valley of Rephaim.” (2 Samuel 5:18)"]]),
+    ...(rphFilms() ? [] : [hbCine("The Valley of Rephaim", "The Philistines come up against the new king"), { wait: 2 }]),
     HB_SAY("", "When the Philistines heard that they had anointed David king over Israel, all the Philistines went up to seek David… (2 Samuel 5:17)"),
     { fn() { regionAdd("taken", "jr_came"); hb.cine = null; toast("Ask the LORD first: Up by Abiathar, who has the ephod."); } },
   ]);
@@ -155,6 +166,7 @@ function rphAsk() {   // David kneels; Abiathar holds out the ephod, then prays 
       HB_SAY("", "The LORD said to David, “Go up; for I will certainly deliver the Philistines into your hand.” (2 Samuel 5:19)"),
       end("jr_ask1"), { fn() { sfx("war_horn", undefined, 0.6); toast("Go up! (right)"); } }]
     : [
+      rphFilm("../assets/video/film_rephaim_ask.mp4", [[0.8, 5.4, "", "“Wait for the LORD. Be strong, and let your heart take courage.” (Psalm 27:14)"]]),
       HB_SAY("", "David inquired of the LORD again. He said, “You shall not go up. Circle around behind them, and attack them in front of the mulberry trees.” (2 Samuel 5:23)"),
       HB_SAY("", "“When you hear the sound of marching in the tops of the mulberry trees, then stir yourself up; for then the LORD has gone out before you to strike the army of the Philistines.” (2 Samuel 5:24)"),
       end("jr_ask2"), { fn() { toast("Circle around behind them (left)."); } }]),
@@ -206,13 +218,15 @@ function rphCapUpdate(dt, r, d, free) {
   const c = rph.cap; c.t += dt; c.flash = Math.max(0, c.flash - dt); c.cool = Math.max(0, c.cool - dt);
   if (c.st === "flee") { c.x += c.dir * 340 * dt; return; }
   if (!free) return;
-  const half = c.hp <= C.HP / 2, go = (st, dur = 0) => { c.st = st; c.t = 0; c.dur = dur; c.took = 0; };
+  const half = c.hp <= C.HP / 2, go = (st, dur = 0) => { c.was = c.st; c.st = st; c.t = 0; c.dur = dur; c.took = 0; };
   if (half && !rph.capHelp) { rph.capHelp = true; regionAdd("taken", "jr_half"); sfx("phil_shout_3", c.x, 0.8); toast("He calls the last of his men!"); }
   // the marching over the treetops, now and then: he looks up, and his shield comes down
   if ((c.next -= dt) <= 0 && c.st !== "lunge") { c.next = C.MARCH[0] + C.MARCH[1]; rph.march = C.MARCH[1]; rph.stepT = 0; go("open", C.MARCH[1]); rphTell("look", "The marching again! He's looking up. Strike!"); }
   if (c.st === "guard") {
     if (Math.abs(d.x - c.x) > 20) c.dir = Math.sign(d.x - c.x);
-    if (Math.abs(d.x - c.x) > 150) c.x += c.dir * C.WALK * (half ? 1.5 : 1) * dt;
+    // (Glen 12-07: "make the captain run") far off, he runs at David (his run sheet); near, he steps in behind his shield
+    const far = Math.abs(d.x - c.x); c.running = far > C.RUN_FAR * T; c.moving = far > 150;
+    if (far > 150) c.x += c.dir * (c.running ? C.RUN : C.WALK) * (half ? 1.5 : 1) * dt;
     if (c.t > c.dur && Math.abs(d.x - c.x) < 11 * T) go("wind", C.WIND * (half ? 0.8 : 1));
   } else if (c.st === "wind") { if (c.t > c.dur) { go("lunge", C.LUNGE_T); c.hit = false; sfx("phil_hedad", c.x, 0.8); } }
   else if (c.st === "lunge") {
@@ -248,7 +262,7 @@ function rphWon(c) {
   regionAdd("taken", "jr_rephaim"); regionAdd("taken", "jx_rephaim");
   rPlay([{ wait: 3 },
     HB_SAY("", "David did so, as the LORD commanded him, and struck the Philistines all the way from Geba to Gezer. (2 Samuel 5:25)"),
-    { fn() { jsceneOpen(false, "js_rephaim"); } }, { wait: 0.6 }, { fn() { jrArk(); } }]);
+    { fn() { jrArk(); } }]);   // (Glen 12-07: no journal here, then one line, then the journal again: on to the ark; one journal at its end)
 }
 
 // ---- sounds: made here (no recording of an army in the treetops) -------------------------------------------------------
@@ -313,9 +327,18 @@ function rphDraw(camX) {
     return;
   }
   const c = rph.cap; if (!c) return;
-  const S = { guard: "gath_elite_block_hold", wind: "gath_elite_thrust", lunge: "gath_elite_lunge", open: "gath_elite_idle", flee: "gath_elite_run" };
-  const nm = S[c.st], a = c.st === "flee" ? Math.max(0, 1 - c.t / 2.6) : 1; if (a <= 0) return;
-  const f = c.st === "wind" ? Math.min(4, Math.floor(c.t / c.dur * 5)) : frameOf(nm, c.t);
+  // (Glen 12-07: his captain clip, tools/vid2sprite.py: phcap_walk, phcap_run, and phcap_lunge: crouch 0-2, the thrust 3-8,
+  //  back up 9-11) standing his ground, his shield up; walking or running at David; the lunge, wound up, thrust, recovered
+  const L = SPR.phcap_lunge, by = (t, a, b) => a + Math.min(b - a, Math.floor(Math.max(0, t) * (b - a + 1)));
+  let nm, f;
+  if (c.st === "guard") nm = c.running && SPR.phcap_srun ? "phcap_srun" : c.moving && SPR.phcap_swalk ? "phcap_swalk" : "gath_elite_block_hold";   // (Glen 12-07, his second clip: shield up as he comes)
+  else if (c.st === "flee") nm = SPR.phcap_run ? "phcap_run" : "gath_elite_run";
+  else if (L && c.st === "wind") { nm = "phcap_lunge"; f = by(c.t / c.dur, 0, 2); }
+  else if (L && c.st === "lunge") { nm = "phcap_lunge"; f = by(c.t / c.dur, 3, 8); }
+  else if (L && c.st === "open" && c.was === "lunge" && c.t < 0.45) { nm = "phcap_lunge"; f = by(c.t / 0.45, 9, 11); }
+  else nm = { wind: "gath_elite_thrust", lunge: "gath_elite_lunge", open: "gath_elite_idle" }[c.st];
+  if (f == null) f = nm === "gath_elite_thrust" ? Math.min(4, Math.floor(c.t / c.dur * 5)) : frameOf(nm, c.t);
+  const a = c.st === "flee" ? Math.max(0, 1 - c.t / 2.6) : 1; if (a <= 0) return;
   drawSprite(nm, f, c.x - camX, FOOT, c.dir, RPH.CAP.K, a, c.flash > 0 ? "brightness(2)" : "");
 }
 function rphDrawFront(camX) {   // leaves coming down

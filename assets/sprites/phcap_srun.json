@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 184,
+  "frame_h": 245,
+  "ms_per_frame": 56,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 126,
+  "anchor_y": 243,
+  "source": "captain_shield.mp4 (Glen 12-07)",
+  "video_frames": [
+    174,
+    175,
+    177,
+    178,
+    179,
+    181,
+    182,
+    183,
+    185,
+    186,
+    187,
+    189
+  ]
+}
