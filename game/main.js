@@ -263,6 +263,16 @@ const KEYMAP = {
 // each controller's buttons are remembered separately (an NES and a SNES controller can both be set up)
 let padMaps = {};
 try { padMaps = JSON.parse(localStorage.getItem("david2-padmaps")) || {}; } catch (e) {}
+// (12-07) shared through the local server (tools/serve.py /padmaps): each launcher has its own Chrome profile, so without
+//  this every one of them asked for the controller again. What's here and not there goes up; what's there and not here comes down
+const padShare = () => { try { fetch("/padmaps", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(padMaps) }).catch(() => {}); } catch (e) {} };
+if (location.protocol.startsWith("http") && !/simgame/.test(location.pathname)) fetch("/padmaps").then(r => r.ok ? r.json() : {}).then(m => {
+  const up = Object.keys(padMaps).some(k => !m[k]);
+  for (const k in m) if (!padMaps[k]) padMaps[k] = m[k];
+  try { localStorage.setItem("david2-padmaps", JSON.stringify(padMaps)); } catch (e) {}
+  if (setup.active && padMaps[(navigator.getGamepads()[setup.index] || {}).id]) setup.active = false;   // (asked before it came: no need)
+  if (up) padShare();
+}).catch(() => {});
 let padMap = null;
 try { localStorage.removeItem("david2-padmap"); } catch (e) {}   // the old single setup: each controller is set up again
 function mapFor(p) { return p ? padMaps[p.id] || null : null; }
@@ -375,12 +385,13 @@ function updateSetup(dt) {
     if (setup.step >= BUTTONS.length) {
       padMaps[p.id] = padMap = setup.map; setup.active = false;
       try { localStorage.setItem("david2-padmaps", JSON.stringify(padMaps)); } catch (e) {}
+      padShare();
       toast(setup.map.x ? "Controller saved. X rolls, Y plays the harp." : "Controller saved.");
     }
   }
 }
 // Start the setup by itself the first time a controller shows up with no saved buttons.
-addEventListener("gamepadconnected", e => { if (!padMaps[e.gamepad.id] && !setup.active) setTimeout(() => startSetup(e.gamepad.index), 300); });
+addEventListener("gamepadconnected", e => { if (!padMaps[e.gamepad.id] && !setup.active) setTimeout(() => { if (!padMaps[e.gamepad.id] && !setup.active) startSetup(e.gamepad.index); }, 600); });   // (600: time for the shared setups to come)
 // Holding Select + Start on the controller (default layout) for 2 seconds also starts it.
 const comboT = {};   // per controller (the lamb's can be set up the same way)
 // (Glen 2026-11-11) the words on screen follow what the player last pressed: a key -> the keys' names, player 1's

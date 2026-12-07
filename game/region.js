@@ -2846,11 +2846,14 @@ function drawCardSpread() {
   ctx.strokeStyle = "rgba(46,36,24,0.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx + lw, y); ctx.stroke();
   // the four traits
   y += 34;
+  // (12-07: every world grew the card from Gibeah's list, so in Jerusalem it never filled) REGION.card: this world's own
+  //  [save id, what it was] for each trait; a world without one keeps Gibeah's
   for (const tr of CARD) {
-    const got = tr.from.filter(([id]) => everHas(id)), left = tr.from.length - got.length;
+    const from = REGION.card ? REGION.card[tr.name] || [] : tr.from;
+    const got = from.filter(([id]) => everHas(id)), left = from.length - got.length;
     ctx.fillStyle = INK; ctx.font = "bold 22px Georgia, serif"; ctx.fillText(tr.name, lx, y);
-    for (let i = 0; i < tr.from.length; i++) {   // a mark for each, filled once it's grown
-      const px = lx + lw - (tr.from.length - 1 - i) * 22 - 8;
+    for (let i = 0; i < from.length; i++) {   // a mark for each, filled once it's grown
+      const px = lx + lw - (from.length - 1 - i) * 22 - 8;
       ctx.beginPath(); ctx.arc(px, y - 7, 7, 0, Math.PI * 2);
       if (i < got.length) { ctx.fillStyle = GOLD; ctx.fill(); } ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
     }
@@ -2858,7 +2861,7 @@ function drawCardSpread() {
     const vl = wrapLines(`“${tr.verse}” (${tr.ref})`, lw);
     for (const l of vl) { ctx.fillText(l, lx, y); y += 18; }
     ctx.font = "15px Georgia, serif";
-    for (const [, what] of got.length ? tr.from.filter(([id]) => everHas(id)) : []) { ctx.fillStyle = INK; ctx.fillText("✓ " + what, lx + 10, y); y += 18; }
+    for (const [, what] of got.length ? from.filter(([id]) => everHas(id)) : []) { ctx.fillStyle = INK; ctx.fillText("✓ " + what, lx + 10, y); y += 18; }
     if (left) { ctx.fillStyle = FAINT; ctx.fillText(got.length ? `…and ${left} more to find in ${REGION.name}` : `Not yet. ${left === 1 ? "Something" : left + " things"} in ${REGION.name} will grow it.`, lx + 10, y); y += 18; }
     y += 18;
   }

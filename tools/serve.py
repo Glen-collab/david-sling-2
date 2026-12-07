@@ -5,7 +5,7 @@ dozen scripts at once (Glen 2026-11-02: the loading stuck 1 or 2 short). This on
 connections, answers every request on its own thread, and tells the browser not to keep stale copies.
 Serves the folder it's started from (the .bat files cd to the repo root first).
 """
-import sys
+import os, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 
@@ -18,6 +18,28 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, *a):   # quiet: ~900 lines a load is noise
         pass
+
+    # (12-07, Glen: "when I played the test it had me do the controller again") the controller setups, kept here as well
+    #  as in each Chrome profile, so every launcher (each has its own profile) knows the controller once it's set up once
+    PADS = os.path.join(os.getcwd(), "padmaps.local.json")
+
+    def do_GET(self):
+        if self.path.split("?")[0] == "/padmaps":
+            body = open(self.PADS, "rb").read() if os.path.exists(self.PADS) else b"{}"
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
+        super().do_GET()
+
+    def do_POST(self):
+        if self.path.split("?")[0] != "/padmaps":
+            self.send_error(404); return
+        n = int(self.headers.get("Content-Length") or 0); body = self.rfile.read(min(n, 65536))
+        try:
+            import json; json.loads(body)
+            open(self.PADS, "wb").write(body); self.send_response(204)
+        except Exception:
+            self.send_response(400)
+        self.send_header("Content-Length", "0"); self.end_headers()
 
 
 class Server(ThreadingHTTPServer):

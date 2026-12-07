@@ -49,6 +49,15 @@ JER.spreads.splice(1, 0, { id: "js_rephaim", when: "jx_rephaim", title: "The Val
   entry: ["Twice the Philistines came up, and twice I asked the LORD. The first time He said, go up. The second time He said, wait. Winning once did not mean I knew the way. We stood still under the trees until we heard Him go out before us.", "2 Samuel 5:17-25"],
   psalm: { ref: "Psalm 27", text: "Wait for the LORD. Be strong, and let your heart take courage. Yes, wait for the LORD. (27:14)" } });
 
+// (12-07, Glen: "David's card doesn't say anything") what grows David's card in Jerusalem, all of it from the story, never
+//  the fighting (DESIGN.md "Growth"); the words are drafts
+JER.card = {
+  "Trust": [["jr_leap", "Stepping out onto a bridge he couldn't see"], ["jr_ask1", "Asking the LORD before he went up"]],
+  "Wisdom": [["jr_course", "Finding another way in: the watercourse"], ["jr_ask2", "Asking again, though going up had worked before"]],
+  "Self-control": [["jr_marched", "Waiting under the mulberry trees till the LORD went first"]],
+  "A steadfast heart": [["jr_end", "Up the watercourse and through the stronghold's gate"], ["jr_rephaim", "The last battle, fought the LORD's way"]],
+};
+
 // Jerusalem's hooks, with these rooms' own after them
 { const J = { build: JER.build, enter: JER.enter, update: JER.update, draw: JER.draw, drawFront: JER.drawFront, drawOver: JER.drawOver, afterMid: JER.afterMid,
     stoneHits: JER.stoneHits, floor: JER.floor, drawDavid: JER.drawDavid };
@@ -69,7 +78,7 @@ JER.spreads.splice(1, 0, { id: "js_rephaim", when: "jx_rephaim", title: "The Val
 // (testing: "?rephaim", the launcher "Play the Last Battle, Rephaim (test)", in its own Chrome profile) straight to the valley
 function rphTest() {
   if (!new URLSearchParams(location.search).has("rephaim")) return;
-  const S = region.save; S.taken = (S.taken || []).filter(k => !/^j[rx]_/.test(k)).concat(["jr_taunt", "jr_course", "jr_leap", "jr_street", "jr_end", "jx_zion", "crawl"]);
+  const S = region.save; S.taken = (S.taken || []).filter(k => !/^j[rx]_/.test(k)).concat(["jr_taunt", "jr_course", "jr_leap", "jr_street", "jr_end", "jx_zion", "g_exit_open", "crawl"]);   // (g_exit_open: through the stronghold, as jrZion sets it: the song page full)
   S.atRoom = "rephaim"; S.atOff = 3; S.at = 0; regionWrite();
 }
 function rphBuild(R) {
