@@ -4727,6 +4727,8 @@ const preFilm = {
   active: false,
   start(opts, then) {
     const clip = Object.assign(document.createElement("video"), { src: opts.src + "?v=" + (window.BUILD || 0), muted: true, playsInline: true, preload: "auto" });
+    try { const k = slotKey("david2FilmsSeen"), L = JSON.parse(localStorage.getItem(k) || "[]"), f = opts.src.split("/").pop().replace(/\.mp4$/, "");   // (12-07) for Scenes (menu.js P2_FILMS)
+      if (!L.includes(f)) { L.push(f); localStorage.setItem(k, JSON.stringify(L)); } } catch (e) {}
     Object.assign(this, { active: true, opts, then, clip, t: 0, out: 0, playing: false, cue: 0, snd: opts.loop ? loopAudio(opts.loop[0], false) : null, gateDone: false, gateT: 0 });
     clip.onerror = () => this.end();
     hushLoops(); dialog.t = 0;   // (it starts playing on the first frame drawn: the sprites may still be loading)

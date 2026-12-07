@@ -32,9 +32,44 @@ const FILM_CLIPS = [
   { label: "Into the Valley", world: "World 8", intro: "w8intro", stage: "8-1", seen: p => !!p.w8intro },
   { label: "The Giant Falls", world: "World 8", src: "../assets/video/giant_fall.mp4", seen: p => !!(p["8-2"] || {}).cleared, fall: true },   // fall: its sounds and music, as in the game (world8.js W8.FALL_CUES)
 ];
+// (Glen 12-07: "on the pause screen can we have where we pick the movie scene if we have opened it? Like in David 1")
+//  Part Two's own films, in story order: each world's opening (seen once its crawl is: region.js REGION_FILMS) and the
+//  ones in play, each open once its moment is passed in that place's save, or once it has played at all (preFilm.start
+//  keeps a list: david2FilmsSeen). [place's save, flag, title, place, file]
+const P2_FILMS = [
+  ["gibeah", "crawl", "The Song and the Spear", "Gibeah", "film_opening"],
+  ["ramah", "crawl", "Through the Window", "The Window", "film_gibeah"],
+  ["ramah", "r2_samuel", "To Samuel at Ramah", "The Window", "film_ramah"],
+  ["nobgath", "crawl", "Nob, then Gath", "Nob and Gath", "film_nobgath"],
+  ["adullam", "crawl", "Four Hundred Men", "Adullam", "film_adullam"],
+  ["keilah", "crawl", "Save Keilah", "Keilah", "film_keilah"],
+  ["ziph", "crawl", "Hunted", "Ziph", "film_ziph"],
+  ["engedi", "crawl", "The Strongholds", "En-Gedi", "film_engedi"],
+  ["carmel", "crawl", "Shearing Time", "Carmel", "film_carmel"],
+  ["w7", "crawl", "Saul's Camp by Night", "Hachilah", "film_w7"],
+  ["w7", "crawl_ziklag", "Ziklag Burned", "Ziklag", "film_ziklag"],
+  ["hebron", "hb_judah", "King over Judah", "Hebron", "film_hebron"],
+  ["jerusalem", "crawl", "The Stronghold", "Jerusalem", "film_jerusalem"],
+  ["jerusalem", "jr_leap", "The Leap of Faith", "Jerusalem", "leap_film"],
+  ["jerusalem", "jr_leap", "The Hidden Bridge", "Jerusalem", "leap_end"],
+  ["jerusalem", "jr_came", "The Valley of Rephaim", "Rephaim", "film_rephaim_valley"],
+  ["jerusalem", "jr_ask2", "Wait for the LORD", "Rephaim", "film_rephaim_ask"],
+  ["jerusalem", "jr_ark", "The Ark Comes Home", "Jerusalem", "ark_enter"],
+  ["jerusalem", "jr_ark", "David Danced", "Jerusalem", "ark_dance"],
+].map(([key, flag, label, world, file]) => ({ label, world, src: `../assets/video/${file}.mp4`, file, seen: () => p2FilmSeen(key, flag, file) }));
+function p2FilmSeen(key, flag, file) {
+  let seen = [], taken = [];
+  try { seen = JSON.parse(localStorage.getItem(slotKey("david2FilmsSeen")) || "[]"); } catch (e) {}
+  try { taken = (JSON.parse(localStorage.getItem(slotKey("david2Region") + "_" + key) || "{}").taken) || []; } catch (e) {}
+  if (typeof REGION_ON !== "undefined" && REGION_ON && REGION.key === key && typeof region !== "undefined" && region.save) taken = region.save.taken || taken;   // (this place: what's in hand now)
+  return seen.includes(file) || taken.includes(flag);
+}
+// the list this game's Scenes shows: Part Two's films (Part One's openings are Part One's: FILM_CLIPS, above)
+const sceneList = () => P2_FILMS;
 // (Glen, 2026-10-22) every scene open while he added and checked them; off again 2026-10-26 for his level-by-level
 // play-through, so each one unlocks when it's reached. true also opens the Shepherd's Trial (every boss) and Gera's range.
 const SCENES_ALL_OPEN = false;
+const MENU_ROWS = 12;   // (a longer list scrolls: Part Two's Scenes)
 // the Shepherd's Trial (trial.js): once the game is beaten; each boss once its stage is cleared
 const trialOpen = p => SCENES_ALL_OPEN || !!(p["8-2"] || {}).cleared;
 const trialBossOpen = (b, p) => SCENES_ALL_OPEN || !!(p[b.stage] || {}).cleared;
@@ -108,7 +143,7 @@ const Menu = {
     if (this.screen === "title") return [
       { label: hasSave() ? `Continue: ${slotName(SLOT)}` : "Continue", off: !hasSave(), act: () => this.pickFile(SLOT) },
       { label: [1, 2, 3].some(slotTaken) ? "Choose a game" : "New game", act: () => this.go("files") },
-      { label: "Scenes", off: !FILM_CLIPS.some(c => sceneOpen(c, loadProgress())), act: () => this.go("scenes") },
+      { label: "Scenes", off: !sceneList().some(c => sceneOpen(c, loadProgress())), act: () => this.go("scenes") },
       ...(trialOpen(loadProgress()) ? [{ label: "Shepherd's Trial", act: () => this.go("trial") }] : []),
       { label: "Settings", act: () => this.go("settings") },
     ];
@@ -135,14 +170,14 @@ const Menu = {
     }
     if (this.screen === "scenes") {
       const p = loadProgress();
-      return [...FILM_CLIPS.map(c => !sceneOpen(c, p) ? { label: "Not reached yet", value: c.world, off: true }
+      return [...sceneList().map(c => !sceneOpen(c, p) ? { label: "Not reached yet", value: c.world, off: true }
                                  : { label: c.label, value: c.world, act: () => this.playScene(c) }),
               { label: "Back", act: () => this.go(this.home) }];   // (to the title, or back to Paused)
     }
     if (this.screen === "pause") return [
       { label: "Resume", act: () => this.close() },
       { label: "Settings", act: () => this.go("settings") },
-      ...(FILM_CLIPS.some(c => sceneOpen(c, loadProgress())) ? [{ label: "Scenes", act: () => this.go("scenes") }] : []),   // (Glen) watch a scene again without leaving the stage
+      ...(sceneList().some(c => sceneOpen(c, loadProgress())) ? [{ label: "Scenes", act: () => this.go("scenes") }] : []),   // (Glen) watch a scene again without leaving the stage
       ...(this.under === "stage" && REGION_ON ? [{ label: "Back to your last olive press", act: () => startStage(LEVEL_NAME) },
                                                  { label: `Start ${REGION.name} over`, act: () => this.go("fresh") }]   // (Glen 11-06) a clean run, nothing found
         : this.under === "stage" ? [{ label: "Start the stage again", act: () => startStage(LEVEL_NAME) }] : []),   // stuck somewhere? start over (sheep and olives from this try are lost)
@@ -373,9 +408,15 @@ const Menu = {
     // the list
     const sc = ["scenes", "trial", "files", "erase", "newdiff"].includes(this.screen), it = this.items(), rowH = this.screen === "trial" ? 40 : this.screen === "scenes" ? 35 : sc ? 44 : 54, top = this.screen === "confirm" || this.screen === "fresh" ? 380 : title ? 330 : this.screen === "trial" ? 234 : ["files", "erase", "newdiff"].includes(this.screen) ? 250 : this.screen === "scenes" ? 206 : sc ? 200 : 220;
     const bw = this.screen === "files" || this.screen === "erase" ? 820 : this.screen === "settings" || sc ? 620 : 420;
-    ctx.fillStyle = "rgba(25,14,6,0.72)"; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, top - 40, bw, it.length * rowH + 30, 16); ctx.fill();
+    ctx.fillStyle = "rgba(25,14,6,0.72)"; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, top - 40, bw, (sc && it.length > MENU_ROWS ? MENU_ROWS : it.length) * rowH + 30, 16); ctx.fill();
+    const rows = sc && it.length > MENU_ROWS ? MENU_ROWS : it.length, off = rows < it.length ? Math.max(0, Math.min(it.length - rows, this.sel - Math.floor(rows / 2))) : 0;   // (12-07: Part Two's long list scrolls)
+    ctx.fillStyle = "#e9dcc4"; ctx.font = "18px sans-serif"; ctx.textAlign = "left";   // (beside the list: more above, more below)
+    if (off > 0) ctx.fillText("▲ more", W / 2 + bw / 2 + 14, top);
+    if (off + rows < it.length) ctx.fillText("▼ more", W / 2 + bw / 2 + 14, top + (rows - 1) * rowH);
+    ctx.textAlign = "center";
     it.forEach((m, i) => {
-      const y = top + i * rowH, on = i === this.sel;
+      if (i < off || i >= off + rows) return;
+      const y = top + (i - off) * rowH, on = i === this.sel;
       if (on) { ctx.fillStyle = "rgba(255,210,110,0.18)"; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2 + 12, y - (sc ? 28 : 30), bw - 24, sc ? 38 : 44, 10); ctx.fill(); }
       ctx.fillStyle = m.off ? "rgba(255,255,255,0.3)" : on ? "#ffe08a" : "#f3ead8";
       ctx.font = `${on ? "bold " : ""}${sc ? 23 : 26}px sans-serif`;
@@ -394,7 +435,7 @@ const Menu = {
     });
     // under the list
     ctx.font = "17px sans-serif"; ctx.fillStyle = "#e9dcc4";
-    let y = top + it.length * rowH + 30;
+    let y = top + (sc && it.length > MENU_ROWS ? MENU_ROWS : it.length) * rowH + 30;
     if (this.screen === "settings") {
       const p = readPad();
       ctx.fillText(p ? `A controller is plugged in${mapFor(p) ? " and set up ✓" : ": choose \"Set up a controller\""}` : "No controller seen yet (press a button on it so the browser sees it).", W / 2, y); y += 26;
