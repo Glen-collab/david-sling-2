@@ -28,6 +28,11 @@ const RPH = {
   CAP: { AT: 86, WAKE: 72, X: [66, 106], HP: 14, K: 1.12, WALK: 70, RUN: 300, RUN_FAR: 7, GUARD: [1.5, 2.3], WIND: 0.6, LUNGE: 520, LUNGE_T: 0.62, OPEN: 1.25, TAKES: 3,   // (TAKES: hits an opening, then his shield's up again)
    
     MARCH: [7, 3], HELP: [71, 102] },   // (MARCH: s between, and how long, the marching over the trees; HELP: two men who run in at half)
+  // (Glen 12-07: "boom, abrupt start, same spot. Maybe add some trees like David is hiding and can go behind them") trees
+  //  and bushes in front of him, out of the fighting: he comes out of the trees into the valley, and waits among them in
+  //  the grove [room, column, item, size]
+  FRONT: [["rephaim", 0.5, "oak", 0.46], ["rephaim", 6.5, "bush", 0.36], ["rephaim", 9.5, "oak", 0.4], ["rephaim", 21.5, "bush", 0.3],
+    ["grove", 1, "bush", 0.34], ["grove", 7.5, "oak", 0.46], ["grove", 15.5, "oak", 0.42], ["grove", 19.5, "bush", 0.32], ["grove", 22.5, "oak", 0.44]],
   MID_P: 0.45, MID_Y: 388,
   FLOOR: { K: 1.2, LINE: 96, UP: 18 },   // (his grass strip as the floor: its scale, the row of it that's the ground; UP: the solid grass starts this far over the ground line)
 };
@@ -341,8 +346,15 @@ function rphDraw(camX) {
   const a = c.st === "flee" ? Math.max(0, 1 - c.t / 2.6) : 1; if (a <= 0) return;
   drawSprite(nm, f, c.x - camX, FOOT, c.dir, RPH.CAP.K, a, c.flash > 0 ? "brightness(2)" : "");
 }
-function rphDrawFront(camX) {   // leaves coming down
-  const r = region.room; if (!r || !r.grass || (rph.wind <= 0 && rph.march <= 0)) return;
+function rphDrawFront(camX) {   // the trees he goes behind; leaves coming down
+  const r = region.room; if (!r || !r.grass) return;
+  const sway = Math.max(rph.wind, rph.march > 0 ? 1.4 : 0);
+  for (const [rm, k, n, size] of RPH.FRONT) if (rm === r.id) {
+    const x = (r.c0 + k) * T - camX; if (x < -300 || x > W + 300) continue;
+    if (!sway) { drawItem(n, x, FOOT + 14, size); continue; }
+    ctx.save(); ctx.translate(x, FOOT + 14); ctx.rotate(Math.sin(rph.t * 3 + k) * 0.012 * sway); drawItem(n, 0, 0, size); ctx.restore();   // (in the wind, or the marching, they move too)
+  }
+  if (rph.wind <= 0 && rph.march <= 0) return;
   const n = rph.march > 0 ? 46 : 18; ctx.save();
   for (let i = 0; i < n; i++) {
     const sp = 120 + (i * 37) % 90, x = ((i * 173 + rph.t * sp * 1.6 - camX * 0.9) % (W + 60) + W + 60) % (W + 60) - 30, y = (i * 97 + rph.t * sp) % (GR * T);
