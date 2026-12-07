@@ -5056,6 +5056,9 @@ function frame(now) {
   if (typeof anointing !== "undefined" && anointing.active) {   // the Anointing scene (world3.js) has the screen
     pollInput(); anointing.update(real); anointing.draw(); drawToastAndSetup(); requestAnimationFrame(frame); return;
   }
+  if (typeof ending2 !== "undefined" && ending2.active) {   // the end of Part Two: epilogue, credits, your journey (ending.js)
+    pollInput(); ending2.update(real); ending2.draw(); drawToastAndSetup(); requestAnimationFrame(frame); return;
+  }
   if (typeof credits8 !== "undefined" && credits8.active) {   // the credits (world8.js)
     pollInput(); credits8.update(real); credits8.draw(); drawToastAndSetup(); requestAnimationFrame(frame); return;
   }

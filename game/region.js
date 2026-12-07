@@ -899,6 +899,7 @@ function updateRegion(dt) {
     if (tr.hole && !tr.moved) { d.vy = 0; d.y = Math.min(d.y, GR * T + 90); }   // (down the hole: held there while it fades)
     if (tr.leave) {   // out of Gibeah: for now, back to the game's map (the travel map of the land comes later)
       region.fade = Math.min(1, tr.t / (RTUNE.FADE * 2));
+      if (tr.t > RTUNE.FADE * 2 + 0.2 && !tr.gone && REGION.key === "jerusalem" && regionHas("taken", "jx_ark")) { tr.gone = true; region.trans = null; region.fade = 0; ending2.start(); return; }   // (12-07: the end of the game: ending.js)
       if (tr.t > RTUNE.FADE * 2 + 0.2 && !tr.gone) { tr.gone = true; try { sessionStorage.setItem("david2TitleSeen", "1"); } catch (e) {} location.href = "index.html"; }   // (Glen 11-06: the land map, the next stop revealed)
       return;
     }
