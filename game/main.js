@@ -4782,7 +4782,8 @@ function updateMusic(dt) {
   if (openingMusic) openingVol = fadeLoop(openingMusic, openingVol, opening ? OPENING_MUSIC[WORLD][1] : 0, dt, opening ? 0.6 : 0.7);
   const words = dialog.t > 0, want = preFilm.active || opening || (typeof w1intro !== "undefined" && w1intro.active) || (typeof w2intro !== "undefined" && w2intro.active) || (typeof w3intro !== "undefined" && w3intro.active) ? 0 : cutScene ? TUNE.MUSIC_SCENE : words ? TUNE.MUSIC_DUCK : 1;
   musicDuck += (want - musicDuck) * Math.min(1, dt * (want < musicDuck ? 3 : 1.2));
-  if (typeof regionHushed === "function" && (regionHushed() || regionStageQuiet())) { musicDuck = 0; dayVol = nightVol = caveVol = stageThemeVol = 0; }   // (Glen 11-06) region.js: the Journal (or his song) alone, no stage music under it
+  if (typeof regionHushed === "function" && (regionHushed() || regionStageQuiet())) { musicDuck = 0; dayVol = nightVol = caveVol = stageThemeVol = 0;
+    if (regionHushed()) { if (!ambience.paused) ambience.pause(); ambVol = 0; } }   // (12-07: the birds too: updateSound doesn't run under the map and card)   // (Glen 11-06) region.js: the Journal (or his song) alone, no stage music under it
   // (Glen) 7-4, once the shield-bearer is beaten: Goliath walks in and speaks. No harp themes from here to the end, only his music
   const grave = typeof sb !== "undefined" && sb && sb.beaten;
   const darkOn = !musicFight && !grave && !(david.state === "harp") ? TUNE.DARK_MUSIC_VOLUME * (finish.active ? (["land", "open", "close"].includes(finish.phase) || LEVEL_STAGE === "8-4" ? 0.5 : 0) : 1) * musicDuck : 0;   // (Glen) at the gate it sinks to half; under the stage-clear jingle it goes out altogether
@@ -4829,6 +4830,16 @@ function hushGiant() {   // (world7.js) held, not stopped: updateMusic starts th
   if (typeof G8_MUSIC !== "undefined" && !G8_MUSIC.paused) { G8_MUSIC.pause(); G8_MUSIC.held = true; }   // (world8.js, the duel)
   if (typeof giantDrone !== "undefined" && giantDrone.nodes && !giantDrone.held) { giantDrone.held = true; const k = giantDrone.k; giantDrone.to(0.001, 0.15); giantDrone.k = k; }
 }
+// (Glen 12-07: "see if the music goes silent during pausing as well as background noises") the pause stops every sound
+//  that's playing, whatever made it (Part Two's music2.js, the wildlife, a region's own loops: not only the lists here),
+//  and Resume (menu.js close) starts again just those
+let pausedMedia = [];
+function pauseAllMedia() {
+  const keep = typeof themeMusic !== "undefined" ? themeMusic : null;
+  pausedMedia = [...volumed].filter(a => a !== keep && !a.paused && !a.ended && !(a instanceof HTMLVideoElement));
+  for (const a of pausedMedia) a.pause();
+}
+function resumeMedia() { const L = pausedMedia; pausedMedia = []; if (audioUnlocked) for (const a of L) if (a.paused && !a.ended) a.play().catch(() => {}); }
 function hushLoops(keepRain = false) {
   for (const a of [stepsRun, ambience, bossMusic, harpMusic]) if (!a.paused) a.pause();   // (the stage music isn't stopped here: updateMusic lowers it)
   if (typeof battleLoop !== "undefined" && !battleLoop.paused) { battleLoop.pause(); W6.battleVol = 0; }   // World 6's distant sword fight (world6.js)
@@ -5137,7 +5148,7 @@ function frame(now) {
   pollInput();
   if (regionMapFrame(real)) { requestAnimationFrame(frame); return; }   // region.js: the map screen (Select)
   // Start in a stage: pause (resume, settings, back to the map)
-  if (pressed("start") && !setup.active && !oneMoment.active && !(typeof passScene !== "undefined" && passScene.active) && !finish.active && !codeEntry.active && david.deadT <= 0) { hushLoops(); for (const a of [...sfxAll, dayMusic, nightMusic, caveMusic, stageTheme, bossMusic].filter(Boolean)) if (!a.paused) a.pause(); Menu.open("pause", true); requestAnimationFrame(frame); return; }   // paused: everything stops at once (one-shot sounds too)
+  if (pressed("start") && !setup.active && !oneMoment.active && !(typeof passScene !== "undefined" && passScene.active) && !finish.active && !codeEntry.active && david.deadT <= 0) { hushLoops(); for (const a of [...sfxAll, dayMusic, nightMusic, caveMusic, stageTheme, bossMusic].filter(Boolean)) if (!a.paused) a.pause(); pauseAllMedia(); Menu.open("pause", true); requestAnimationFrame(frame); return; }   // paused: everything stops at once (one-shot sounds too)
   if (oneMoment.active) { hushLoops(); updateOneMoment(real); }
   else if (typeof passScene !== "undefined" && passScene.active) { if (!stepsRun.paused) { stepsRun.pause(); runVol = 0; } updatePassScene(real); }   // world3.js: back in town, before Samuel (no footsteps under it)
   else if (typeof w7Hold === "function" && w7Hold(real)) { hushLoops(true); }   // 7-3: looking at a stone (world7.js)

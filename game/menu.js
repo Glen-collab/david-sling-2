@@ -97,6 +97,7 @@ const Menu = {
   },
   close() {
     this.active = false;
+    if (this.under === "stage" && typeof resumeMedia === "function") resumeMedia();   // (12-07) what the pause stopped (main.js pauseAllMedia)
     if (this.under === "map") WorldMap.active = true;
     if (this.under === "courtyard") Courtyard.active = true;
     this.under = null;

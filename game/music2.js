@@ -11,6 +11,9 @@ const MUSIC2 = {
   DEEP: 0.6,               // a cave room this dark (room.dark) or darker takes the world's deep track
   CAVE_AMB: 0.25,          // the cave's dripping under the music, in cave rooms (the hills' birds go quiet there)
   GAIN: { theme_arete: 1.6, theme_capital: 1.35, "audio/harp_saul": 1.15 },   // (the quieter files, up to the others)
+  // rooms with a roof over them (no birds), and rooms underground that aren't marked caves (no birds, the cave's dripping)
+  INDOORS: { gibeah: ["halls", "harp"], nobgath: ["tribes", "court"] },
+  UNDER: { jerusalem: ["jcourse", "shaft"] },
   worlds: {
     gibeah:   { day: "music_w4_gold", cave: "music_cave", deep: "theme_dream", rooms: { tower: "theme_wishes", deep: "theme_dream" } },                 // "The Shadow in the Gold": Saul's court
     ramah:    { day: "music_w1_hills", night: "theme_wishes", cave: "music_cave",                                                   // Samuel's Ramah: "Morning on the Hills"
@@ -37,6 +40,8 @@ function m2Audio(name) {
   return m2.tracks[name];
 }
 const m2Room = () => (typeof region !== "undefined" && region.room) || {};
+const m2In = (L, r) => (L[REGION.key] || []).includes(r.id);
+const m2Cave = r => !!r.cave || m2In(MUSIC2.UNDER, r);
 function music2Pick() {
   const w = MUSIC2.worlds[REGION.key] || {}, r = m2Room(), dark = typeof r.dark === "number" ? r.dark : r.dark ? 1 : 0;
   if (w.rooms && w.rooms[r.id]) return w.rooms[r.id];
@@ -45,11 +50,11 @@ function music2Pick() {
   if (r.night) return w.night || "music_night";
   return w.day || "music_day_a";
 }
-const music2Quiet = () => { const r = m2Room(); return !!(r.cave || r.night || r.dark); };   // main.js: no birds in here
+const music2Quiet = () => { const r = m2Room(); return !!(m2Cave(r) || r.night || r.dark || m2In(MUSIC2.INDOORS, r)); };   // main.js: no birds in here
 function music2Update(dt, level) {   // main.js updateMusic: level 0..1 (0 in a fight, under the Journal, in a film)
   const want = level > 0 ? music2Pick() : null; if (want) m2Audio(want);
   for (const n in m2.tracks) m2.vols[n] = fadeLoop(m2.tracks[n], m2.vols[n], n === want ? level * TUNE.THEME_MUSIC_VOLUME * (MUSIC2.GAIN[n] || 1) : 0, dt, 0.4);
-  const cave = m2Room().cave && level > 0;
+  const cave = m2Cave(m2Room()) && level > 0;
   if (cave && !m2.amb) m2.amb = Object.assign(new Audio(`../assets/sounds/ambience_cave.mp3?v=${window.BUILD || 0}`), { loop: true, volume: 0 });
   if (m2.amb) m2.ambVol = fadeLoop(m2.amb, m2.ambVol, cave ? MUSIC2.CAVE_AMB : 0, dt, 0.3);
 }
