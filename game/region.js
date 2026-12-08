@@ -2013,7 +2013,8 @@ function pathNear(r) {
 // (Glen's trail, 11-17: "a path we can use and fill with vegetation to create the illusion") behind David, where it goes
 //  off into the picture; a pale track if the picture isn't there
 const TRAIL = { SINK: 34,   // (each picture's size; SINK: px its foot goes into the ground)
-  w4_trail: { w: 440, h: 188 }, w4_trail_rocks: { w: 460, h: 280 }, w4_trail_dry: { w: 440, h: 167 } };
+  w4_trail: { w: 440, h: 188 }, w4_trail_rocks: { w: 460, h: 280 }, w4_trail_dry: { w: 440, h: 167 },
+  w4_trail_goat: { w: 420, h: 315 } };   // (Glen 12-07: "a better path that matches the surround", the goat path up the hill)
 function drawPathTrails(camX) {
   const r = region.room; if (!r) return;
   for (const p of region.paths) {
