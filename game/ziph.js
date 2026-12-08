@@ -49,7 +49,7 @@ const ZIPH = {
     // (Glen 11-17: "go down 'paths' that lead us different forest ways ... they can all lead back or out to the same
     //  place. We can do the up and down in the map") side paths: Up at a trail and he walks off into the picture; each
     //  comes back out further along its room (outR) or where he went in (outL). Stand-in pictures till Glen's
-    { id: "goatpath", name: "A Goat Path", w: 100, bg: "w4_1", mx: 1, my: 2, mw: 3, outL: ["hills", 66], outR: ["hills", 103],
+    { id: "goatpath", name: "A Goat Path", w: 100, bg: "w4_1", mx: 1, my: 2, mw: 3, outL: ["hills", 50], outR: ["hills", 103],
       far: "keilah/road/far", mid: "keilah/road/mid.png", midY: 0, near: "keilah/road/near.png" },
     { id: "thicket", name: "The Thicket", w: 90, bg: "w4_1", mx: 4, my: 2, mw: 3, outL: ["horesh", 20], outR: ["horesh", 30],
       far: "keilah/hereth/far", mid: "keilah/hereth/mid.png", midY: 0, near: "keilah/hereth/near.png" },
@@ -247,7 +247,8 @@ function z5Build(R) {
     rRelic("z5_pom_goatpath", "pomegranate", c + 30, onTop(290)); rRelic("z5_stone_goatpath", "stone", c + 72, onTop(260));
     rHyraxFamily(rm, c + 16, 2); rWild("partridge", rm, c + 48, { range: 2 }); rWild("caracal", rm, c + 64, { range: 3 }); rWild("viper", rm, c + 88);
     rBreak("jar", rm, c + 94, 16);
-    rPath("hills", z5PathAt("hills", 66), "goatpath", 3, "A goat path winds up into the hills. Up to follow it.", "w4_trail_rocks");
+    // (Glen 12-07: "this goat path is in a pit and too close to the rock to hide behind") was 66: the pit on its left, the rock on it
+    rPath("hills", z5PathAt("hills", 50), "goatpath", 3, "A goat path winds up into the hills. Up to follow it.", "w4_trail_rocks");
   }
   c = R("thicket");
   { const rm = "thicket", X = k => (c + k) * T;
