@@ -3708,6 +3708,54 @@ window.SPRITE_DATA = {
   "ay": 242,
   "align": "feet"
  },
+ "elder_bald_idle": {
+  "src": "../assets/sprites/elder_bald_idle.png",
+  "frames": 12,
+  "w": 85,
+  "h": 244,
+  "ms": 110,
+  "loop": true,
+  "pingpong": false,
+  "ax": 44,
+  "ay": 243,
+  "align": "feet"
+ },
+ "elder_blue_idle": {
+  "src": "../assets/sprites/elder_blue_idle.png",
+  "frames": 12,
+  "w": 102,
+  "h": 244,
+  "ms": 174,
+  "loop": true,
+  "pingpong": false,
+  "ax": 52,
+  "ay": 243,
+  "align": "feet"
+ },
+ "elder_rust_idle": {
+  "src": "../assets/sprites/elder_rust_idle.png",
+  "frames": 10,
+  "w": 75,
+  "h": 244,
+  "ms": 110,
+  "loop": true,
+  "pingpong": false,
+  "ax": 37,
+  "ay": 243,
+  "align": "feet"
+ },
+ "elder_rust_vow": {
+  "src": "../assets/sprites/elder_rust_vow.png",
+  "frames": 48,
+  "w": 127,
+  "h": 244,
+  "ms": 106,
+  "loop": false,
+  "pingpong": false,
+  "ax": 44,
+  "ay": 243,
+  "align": "feet"
+ },
  "elder_scroll_stand": {
   "src": "../assets/sprites/elder_scroll_stand.png",
   "frames": 1,
@@ -3730,6 +3778,30 @@ window.SPRITE_DATA = {
   "pingpong": false,
   "ax": 47,
   "ay": 244,
+  "align": "feet"
+ },
+ "elder_stooped_bow": {
+  "src": "../assets/sprites/elder_stooped_bow.png",
+  "frames": 48,
+  "w": 99,
+  "h": 244,
+  "ms": 101,
+  "loop": false,
+  "pingpong": false,
+  "ax": 62,
+  "ay": 242,
+  "align": "feet"
+ },
+ "elder_stooped_idle": {
+  "src": "../assets/sprites/elder_stooped_idle.png",
+  "frames": 12,
+  "w": 77,
+  "h": 244,
+  "ms": 110,
+  "loop": true,
+  "pingpong": false,
+  "ax": 42,
+  "ay": 243,
   "align": "feet"
  },
  "eliab_angry": {
@@ -5470,6 +5542,102 @@ window.SPRITE_DATA = {
   "pingpong": false,
   "ax": 91,
   "ay": 275,
+  "align": "feet"
+ },
+ "judah_builder_clap": {
+  "src": "../assets/sprites/judah_builder_clap.png",
+  "frames": 48,
+  "w": 167,
+  "h": 244,
+  "ms": 111,
+  "loop": false,
+  "pingpong": false,
+  "ax": 98,
+  "ay": 243,
+  "align": "feet"
+ },
+ "judah_builder_idle": {
+  "src": "../assets/sprites/judah_builder_idle.png",
+  "frames": 10,
+  "w": 66,
+  "h": 244,
+  "ms": 110,
+  "loop": true,
+  "pingpong": false,
+  "ax": 27,
+  "ay": 243,
+  "align": "feet"
+ },
+ "judah_cloak_idle": {
+  "src": "../assets/sprites/judah_cloak_idle.png",
+  "frames": 12,
+  "w": 76,
+  "h": 244,
+  "ms": 110,
+  "loop": true,
+  "pingpong": false,
+  "ax": 36,
+  "ay": 242,
+  "align": "feet"
+ },
+ "judah_cloak_praise": {
+  "src": "../assets/sprites/judah_cloak_praise.png",
+  "frames": 48,
+  "w": 111,
+  "h": 252,
+  "ms": 95,
+  "loop": false,
+  "pingpong": false,
+  "ax": 43,
+  "ay": 250,
+  "align": "feet"
+ },
+ "judah_farmer_cheer": {
+  "src": "../assets/sprites/judah_farmer_cheer.png",
+  "frames": 48,
+  "w": 120,
+  "h": 244,
+  "ms": 101,
+  "loop": false,
+  "pingpong": false,
+  "ax": 43,
+  "ay": 243,
+  "align": "feet"
+ },
+ "judah_farmer_idle": {
+  "src": "../assets/sprites/judah_farmer_idle.png",
+  "frames": 12,
+  "w": 61,
+  "h": 244,
+  "ms": 110,
+  "loop": true,
+  "pingpong": false,
+  "ax": 31,
+  "ay": 243,
+  "align": "feet"
+ },
+ "judah_pack_idle": {
+  "src": "../assets/sprites/judah_pack_idle.png",
+  "frames": 12,
+  "w": 114,
+  "h": 242,
+  "ms": 110,
+  "loop": true,
+  "pingpong": false,
+  "ax": 83,
+  "ay": 241,
+  "align": "feet"
+ },
+ "judah_red_idle": {
+  "src": "../assets/sprites/judah_red_idle.png",
+  "frames": 12,
+  "w": 78,
+  "h": 244,
+  "ms": 111,
+  "loop": true,
+  "pingpong": false,
+  "ax": 38,
+  "ay": 243,
   "align": "feet"
  },
  "lamb_bound": {

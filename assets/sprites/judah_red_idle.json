@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 78,
+  "frame_h": 244,
+  "ms_per_frame": 111,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 38,
+  "anchor_y": 243,
+  "source": "judah_redrobe.mp4",
+  "video_frames": [
+    60,
+    63,
+    65,
+    68,
+    71,
+    73,
+    76,
+    79,
+    81,
+    84,
+    87,
+    89
+  ]
+}

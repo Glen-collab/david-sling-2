@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 61,
+  "frame_h": 244,
+  "ms_per_frame": 110,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 31,
+  "anchor_y": 243,
+  "source": "judah_farmer.mp4",
+  "video_frames": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ]
+}

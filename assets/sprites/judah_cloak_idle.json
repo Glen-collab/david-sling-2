@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 76,
+  "frame_h": 244,
+  "ms_per_frame": 110,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 36,
+  "anchor_y": 242,
+  "source": "judah_cloak.mp4",
+  "video_frames": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16
+  ]
+}

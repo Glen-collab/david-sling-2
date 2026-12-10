@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 114,
+  "frame_h": 242,
+  "ms_per_frame": 110,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 83,
+  "anchor_y": 241,
+  "source": "judah_pack.mp4",
+  "video_frames": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82
+  ]
+}

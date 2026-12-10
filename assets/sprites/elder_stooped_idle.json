@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 77,
+  "frame_h": 244,
+  "ms_per_frame": 110,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 42,
+  "anchor_y": 243,
+  "source": "elder_stooped.mp4",
+  "video_frames": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+  ]
+}

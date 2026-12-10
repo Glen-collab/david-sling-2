@@ -1,0 +1,23 @@
+{
+  "frames": 10,
+  "frame_w": 66,
+  "frame_h": 244,
+  "ms_per_frame": 110,
+  "loop": true,
+  "align": "feet",
+  "anchor_x": 27,
+  "anchor_y": 243,
+  "source": "judah_builder.mp4",
+  "video_frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ]
+}

@@ -11,7 +11,8 @@
 
 const HB = {
   NPC_K: 0.9,
-  ELDERS: [[32, "elder_staff_idle", 1.08], [36, "prophet_old", 1.25], [40, "elder_scroll_stand", 1.08], [44, "hanan_idle", 1.1], [48, "trader_idle", 1.05]],   // (each once; Glen's anointing elder pours the oil)
+  ELDERS: [[32, "elder_staff_idle", 1.08], [36, "elder_bald_idle", 1.08], [40, "elder_scroll_stand", 1.08], [44, "elder_rust_idle", 1.08, "elder_rust_vow"], [48, "elder_stooped_idle", 1.08, "elder_stooped_bow"], [52, "elder_blue_idle", 1.08]],   // (each once; Glen's anointing elder pours the oil)   // (Glen 12-10: his new elders in place of the prophet, Hanan and the trader; the 4th is what he does once David is anointed)
+  JUDAH: [[43, "judah_farmer_idle", 1.05, "judah_farmer_cheer", true], [50, "judah_builder_idle", 1.0, "judah_builder_clap"], [57, "judah_cloak_idle", 1.05, "judah_cloak_praise"], [60, "judah_red_idle", 1.05], [66, "judah_pack_idle", 1.05]],   // (Glen 12-10: the men of Judah (column, sprite, size, what he does when David is anointed, back to standing after))
   ANOINT: { K: 1.08, AT: 46, WAIT: 3.0 },   // (his size; px from David to stand so the oil falls on his head; the kneel, s)   // (Glen's two elders, 11-24: the staff, the scroll)
   STAFFMAN_K: 1.1,
   TRIBE_K: 1.1, TRIBE_PAIR: 70,   // (Glen's tribe leaders: their size; px between Reuben's man and Gad's)
@@ -156,7 +157,8 @@ function hbBuild(R) {
     ground(c, c + 89);
     // (Glen 11-24: "We are still using Samuel as anointing David ... two of the same people here": no one twice on a
     //  screen till his new men come; an elder anoints, not Samuel)
-    hb.judah = [P(rm, "villager_man_stand", X(44), -1), P(rm, "elder_scroll_stand", X(48), -1, null, 1.08), P(rm, "staffman_idle", X(58), -1, null, HB.STAFFMAN_K)];
+    hb.judah = [...HB.JUDAH.map(([k, spr, sz, cheer, back]) => hbMan(P(rm, spr, X(k), -1, null, sz), cheer, back, "hb_judah")),
+      P(rm, "elder_scroll_stand", X(47), -1, null, 1.08), P(rm, "staffman_idle", X(63), -1, null, HB.STAFFMAN_K)];
     // (Glen's anointing elder, 11-24: holding the horn of oil; he pours it over David as he kneels: hbAnointNow)
     hb.elder = P(rm, "elder_anoint_idle", X(53), -1, () => !hbHas("hb_chase"), HB.ANOINT.K);
     hb.grave = { room: rm, x: X(70) }; roomImg("w8/hebron/grave.png");   // (Glen's mound, loaded ahead)
@@ -196,7 +198,7 @@ function hbBuild(R) {
   { const rm = "gate", X = k => (c + k) * T;
     ground(c, c + 59);
     // (Glen 11-24: not the open-mouthed staff man; the little one was prophet_old at NPC_K, Ramah draws him at 1.2)
-    for (const [k, spr, sz] of HB.ELDERS) P(rm, spr, X(k), -1, null, sz);
+    hb.elders = HB.ELDERS.map(([k, spr, sz, cheer]) => hbMan(P(rm, spr, X(k), -1, null, sz), cheer, false, "hb_end"));
     hb.gateElder = P(rm, "elder_anoint_idle", X(27), -1, null, HB.ANOINT.K);
   }
 }
@@ -237,6 +239,15 @@ function hbUpdate(dt, r) {
   if (r.id === "gate" && hbHas("hb_feasted") && !hbHas("hb_end") && free && d.x > hbRoomX("gate", 20)) hbAnoint();
 }
 // the elder steps up beside David as he kneels and pours the horn of oil once, then stands holding it
+// a man who does something once David is anointed (cheers, claps, bows), then stands that way (or back to standing);
+//  done already (coming back, a loaded save): he's already that way
+function hbMan(p, cheer, back, done) {
+  if (!cheer) return p;
+  p.cheer = cheer; p.idle = p.spr; p.back = back;
+  if (hbHas(done) && !back) { p.spr = cheer; p.once = "hold"; p.t = 999; }
+  return p;
+}
+function hbCheer(list) { for (const p of list || []) if (p.cheer) { p.spr = p.cheer; p.t = -Math.random() * 0.4; p.once = p.back ? p.idle : "hold"; } }
 function hbAnointNow(p) { p.x = david.x + HB.ANOINT.AT; p.spr = "elder_anoint"; p.t = 0; p.once = "elder_anoint_idle"; }
 function hbHold(d) {
   if (hb.auto) { d.vx = d.vy = 0; return true; }   // (moved in hbChase, on game time)
@@ -419,7 +430,7 @@ function hbJudah() {
     ...(!/simgame/.test(location.pathname) || window.HB_FILMS
       ? [{ fn() { hb.elder.x = d.x + HB.ANOINT.AT; preFilm.start({ src: "../assets/video/film_hebron.mp4", words: [[1.0, 6.0, "King over Judah", "2 Samuel 2:4"]] }, () => { hb.elder.spr = "elder_anoint_idle"; }); } }, { wait: 0.4 }]
       : [{ fn() { hb.kneel = true; hbAnointNow(hb.elder); } }, { wait: HB.ANOINT.WAIT }]),
-    { fn() { hb.kneel = false; regionAdd("taken", "hb_judah"); } },
+    { fn() { hb.kneel = false; regionAdd("taken", "hb_judah"); hbCheer(hb.judah); } },
     HB_SAY("", "They told David, “The men of Jabesh Gilead were those who buried Saul.” David sent messengers to the men of Jabesh Gilead, and said to them, “Blessed are you by the LORD, that you have shown this kindness to your lord, even to Saul, and have buried him. Now may the LORD show loving kindness and truth to you.” (2 Samuel 2:4-6)"),
     HB_SAY("", "Now Abner the son of Ner, captain of Saul’s army, had taken Ishbosheth the son of Saul and brought him over to Mahanaim, and he made him king over all Israel. But the house of Judah followed David. (2 Samuel 2:8-10)"),
     { fn() { jsceneOpen(false, "hs_judah"); } },
@@ -604,6 +615,7 @@ function hbAnoint() {
     HB_SAY("The elders of Israel", "“Behold, we are your bone and your flesh. In times past, when Saul was king over us, it was you who led Israel out and in. The LORD said to you, ‘You will be shepherd of my people Israel, and you will be prince over Israel.’” (2 Samuel 5:1-2)"),
     HB_SAY("", "So all the elders of Israel came to the king to Hebron, and King David made a covenant with them in Hebron before the LORD; (2 Samuel 5:3)"),
     { fn() { hb.kneel = true; hbAnointNow(hb.gateElder); } }, { wait: HB.ANOINT.WAIT },
+    { fn() { hbCheer(hb.elders); } },
     HB_SAY("", "and they anointed David king over Israel. (2 Samuel 5:3)"),
     { fn() { hb.kneel = false; } },
     HB_SAY("", "David was thirty years old when he began to reign, and he reigned forty years. In Hebron he reigned over Judah seven years and six months, and in Jerusalem he reigned thirty-three years over all Israel and Judah. (2 Samuel 5:4-5)"),
@@ -646,8 +658,8 @@ function hbDraw(camX) {
   const now = performance.now() / 1000;
   for (const p of hb.people) if (p.room === r.id && (!p.show || p.show())) {
     if (p.still) { drawManStill(p.img, p.x - camX, FOOT, p.dir); continue; }
-    if (p.once && SPR[p.spr] && p.t * 1000 >= SPR[p.spr].ms * SPR[p.spr].frames) { p.spr = p.once; p.once = null; }   // (played once: back to standing)
-    if (SPR[p.spr]) drawSprite(p.spr, p.once ? Math.min(SPR[p.spr].frames - 1, Math.floor(p.t * 1000 / SPR[p.spr].ms)) : frameOf(p.spr, p.t), p.x - camX, p.y, p.dir, p.k);
+    if (p.once && p.once !== "hold" && SPR[p.spr] && p.t * 1000 >= SPR[p.spr].ms * SPR[p.spr].frames) { p.spr = p.once; p.once = null; }   // (played once: back to standing)
+    if (SPR[p.spr]) drawSprite(p.spr, p.once ? Math.max(0, Math.min(SPR[p.spr].frames - 1, Math.floor(p.t * 1000 / SPR[p.spr].ms))) : frameOf(p.spr, p.t), p.x - camX, p.y, p.dir, p.k);
   }
   // Abner's grave (after the chase)
   if (r.id === "hebron" && hbHas("hb_chase") && hb.grave) { const x = hb.grave.x - camX, im = roomImg("w8/hebron/grave.png");   // (Glen's, 11-25: tools/cut_grave.py)
