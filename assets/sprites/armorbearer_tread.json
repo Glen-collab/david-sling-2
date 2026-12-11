@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 191,
+  "frame_h": 246,
+  "ms_per_frame": 111,
+  "loop": true,
+  "align": "center",
+  "anchor_x": 95,
+  "anchor_y": 124,
+  "source": "armorbearer_tread.mp4",
+  "video_frames": [
+    52,
+    55,
+    57,
+    60,
+    63,
+    65,
+    68,
+    71,
+    73,
+    76,
+    79,
+    81
+  ]
+}

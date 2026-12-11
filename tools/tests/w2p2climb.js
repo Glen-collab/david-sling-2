@@ -1,4 +1,5 @@
 // (Glen 11-08) Abishai (or ?who=benaiah) as Player 2: his rope climb (frames picked by hand), ladder climb (back view), jump and hit
+STAGE_INFO.p2 = ["armorbearer", "jonathan", "abishai", "benaiah", "asahel"];   // (12-11: test anyone here; in play the Window is the armor-bearer only)
 startSetup = () => {}; setup.active = false; R2.SIGHT = R2.SIGHT_LOW = 0; roomById("palace").night = false;
 const skipR = () => { if (dialog.t > 0) { dialog.hold = false; dialog.t = 0; } david.hearts = david.maxHearts; };
 const log = m => TEST_ERRORS.push("INFO " + m);

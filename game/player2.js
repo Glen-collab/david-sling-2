@@ -32,6 +32,7 @@ const P2_CHARS = {
     idle: "armorbearer_idle", walkA: "armorbearer_walk", runA: "armorbearer_run", jumpA: "armorbearer_jump", hit: "armorbearer_hit",
     climbA: "armorbearer_climb", ropeA: "armorbearer_rope",   // (Glen 11-07, from his videos: back view on ladders, side-on on ropes)
     crawlA: "armorbearer_crawl", talk: "armorbearer_talk",
+    wallA: "armorbearer_wallclimb", swimA: "armorbearer_swim", treadA: "armorbearer_tread", ledgeA: "armorbearer_ledge",   // (Glen 12-11, his four videos)
     act: { sheet: "armorbearer_pickup", time: 0.75, kind: "gather" },
   },
   jonathan: {
@@ -70,6 +71,19 @@ P2_CHARS.benaiah.act2 = P2_CHARS.benaiah.actUp;
 P2_CHARS.jonathan.actDown = P2_CHARS.jonathan.act2;
 Object.assign(TUNE.SPRITE_SIZE, Object.fromEntries(Object.keys(SPR).filter(n => n.startsWith("jonathan_")).map(n => [n, 1.08])));      // a little taller than David
 Object.assign(TUNE.SPRITE_SIZE, Object.fromEntries(Object.keys(SPR).filter(n => n.startsWith("armorbearer_")).map(n => [n, 0.7])));   // a young boy
+
+// (Glen 12-11) Player 2 swims (Adullam, En-Gedi) and climbs rock faces (Gibeah's tower, the Nob road, En-Gedi, Jerusalem)
+//  as David does. Where his sheets put him (sheet px, measured on his sheets 12-11):
+//  WALL: hands this far right of the climb sheet's anchor, feet this far below it; TREAD: the waterline row and the feet
+//  row in the treading sheet; SWIM: the swim sheet's anchor this far above his "feet" (p2.y); LEDGE: the pull-over:
+//  hands on the edge this far right of the anchor and this far up from the feet in its first frame; on top by frame ON;
+//  ends this far in from the edge; ms a frame. Someone without the sheets climbs on his ladder frames, swims on his jump.
+const P2M = {
+  armorbearer: { WALL: { HANDS: 50, FEET: 108 }, TREAD: { WL: 75, FEET: 242 }, SWIM: { UP: 100 }, LEDGE: { HANDS: 75, LIFT: 141, ON: 3, IN: 115 } },
+  any: { WALL: { HANDS: 0, FEET: 0 }, TREAD: null, SWIM: { UP: 0 }, LEDGE: null },
+};
+const p2M = () => P2M[p2.who] || P2M.any;
+const p2Sc = n => SCALE * (TUNE.SPRITE_SIZE[n] || 1);
 
 // who can be Player 2 in each stage (first = who joins); the stage can say in STAGE_INFO.p2
 const P2_ROSTER = {
@@ -127,7 +141,7 @@ function moveRock(k, dir) {
 // joining, leaving, changing who
 // ---------------------------------------------------------------------------
 function p2Place(x, y) {   // beside David, on his ground
-  Object.assign(p2, { x, y, vx: 0, vy: 0, onGround: false, act: null, ladder: null, hitT: 0, low: false, slideT: 0, skidT: 0, farT: 0, fell: false });
+  Object.assign(p2, { x, y, vx: 0, vy: 0, onGround: false, act: null, ladder: null, swim: null, wall: null, leapT: 0, hitT: 0, low: false, slideT: 0, skidT: 0, farT: 0, fell: false });
   for (let k = 0; k < 14; k++) bits.push({ x, y: y - 40, vx: (Math.random() - 0.5) * 360, vy: -Math.random() * 380, life: 0.6, color: "#fff7c2" });
 }
 function p2BesideDavid() { p2Place(david.x - david.facing * 60, david.y); p2.inv = P2.INV_T; }
@@ -175,6 +189,7 @@ function updateP2(dt) {
   if (Math.abs(p2.x - david.x) > W * P2.FAR || Math.abs(p2.y - david.y) > H * 0.8) { p2.farT += dt; if (p2.farT > P2.FAR_T) { p2BesideDavid(); return; } } else p2.farT = 0;
 
   const dir = (held2("right") ? 1 : 0) - (held2("left") ? 1 : 0);
+  if (p2Water(C, dir, dt) || p2Wall(C, dir, dt)) return;
   if (p2Climb(C, dir, dt)) return;
   if (p2.hitT > 0) {   // knocked back
     p2.hitT -= dt; p2.vx *= 0.92;
@@ -201,7 +216,7 @@ function updateP2(dt) {
       p2.vy = -C.jump; p2.onGround = false; sfx("jump", p2.x, 0.35, 1.15);
       if (C.longJump && Math.abs(p2.vx) > C.run * 0.8) p2.vx *= C.longJump;
     }
-    if (!held2("a") && p2.vy < -C.jump * 0.45) p2.vy = -C.jump * 0.45;
+    if (!held2("a") && p2.vy < -C.jump * 0.45 && !(p2.leapT > 0)) p2.vy = -C.jump * 0.45;   // (the leap out of the water is always a full one, as David's)
     p2Moves(C, dt);
   }
   p2.vy = Math.min(TUNE.MAX_FALL, p2.vy + TUNE.GRAVITY * dt);
@@ -230,6 +245,124 @@ function p2Climb(C, dir, dt) {
   else if (v > 0 && isSolid(Math.floor(p2.x / T), Math.floor(p2.y / T))) { p2.y = Math.floor(p2.y / T) * T; stop(); }
   else if (pressed2("a")) { if (dir) p2.facing = dir; p2.ladder = null; p2.vy = -C.jump * 0.7; p2.vx = dir * C.walk; sfx("jump", p2.x, 0.35, 1.15); }
   return true;
+}
+// ---- (Glen 12-11) the water: as David's (adullam.js r4Hold, engedi_w5.js g5Swim), but no breath (it never costs a heart)
+function p2SwimRules() { return LEVEL_NAME === "9-11" && typeof G5 !== "undefined" ? G5.SWIM : typeof R4 !== "undefined" ? R4.SWIM : null; }
+function p2Surface(C, r) {   // where his feet are, treading water at the top
+  const M = p2M().TREAD, S = p2SwimRules();
+  return r.water + (M && C.treadA && SPR[C.treadA] ? (M.FEET - M.WL) * p2Sc(C.treadA) : S.FLOAT * (TUNE.SPRITE_SIZE[C.idle] || 1));
+}
+function p2Water(C, dir, dt) {
+  if (typeof REGION_ON === "undefined" || !REGION_ON || !region.room) return false;
+  const r = roomAt(p2.x), S = p2SwimRules();
+  if (!S || !r || !r.water || r !== region.room || region.trans) { p2.swim = null; return false; }
+  const top0 = p2Surface(C, r), lid = LEVEL_NAME === "9-8" && typeof r4LidAt === "function" ? r4LidAt(r, p2.x) : null;
+  const top = lid ? Math.max(top0, lid.y + R4.LID.UNDER) : top0;
+  if (p2.leapT > 0 && p2.vy >= 0) p2.leapT = 0;
+  if (p2.leapT > 0) { p2.leapT -= dt; return false; }   // (leaping out: not back in on the way up)
+  if (!p2.swim) {
+    if (p2.y < r.water + 40 || (p2.onGround && p2.y < top0)) return false;
+    p2.swim = { t: 0 }; p2.vy = Math.min(p2.vy, 120); p2.ladder = null; p2.wall = null; p2.low = false; p2.act = null; p2.slideT = 0;
+  }
+  const sw = p2.swim, still = !(dir || held2("up") || held2("down") || pressed2("a"));
+  sw.t += dt * (still ? S.TREAD : 1); sw.tt = (sw.tt || 0) + dt;
+  p2.vx = dir * S.X; if (dir) p2.facing = dir;
+  p2.vy += S.SINK * dt;
+  if (pressed2("a")) {
+    if (!lid && p2.y <= top + S.LEAP_NEAR) { p2.swim = null; p2.leapT = 0.5; p2.vy = -S.LEAP; p2.onGround = false; sfx("jump", p2.x, 0.35, 1.15); return false; }   // up out onto the bank
+    p2.vy = -S.STROKE;
+  }
+  if (held2("up")) p2.vy -= S.PUSH * dt; if (held2("down")) p2.vy += S.PUSH * dt;
+  p2.vy = Math.max(-S.MAXV, Math.min(S.MAXV, p2.vy));
+  let nx = Math.max(r.c0 * T + 20, Math.min((r.c0 + r.w) * T - 20, p2.x + p2.vx * dt));
+  if (LEVEL_NAME === "9-8" && typeof r4LidAt === "function") { const nl = r4LidAt(r, nx); if (nl && nl !== lid && p2.y < nl.y + R4.LID.UNDER - 2) nx = p2.x; }   // (rock down into the water: dive under it)
+  p2.x = nx; p2.y += p2.vy * dt;
+  if (p2.y < top) { p2.y = top; if (p2.vy < 0) p2.vy = 0; }
+  if (p2.y > GR * T) { p2.y = GR * T; p2.vy = 0; }
+  if (!held2("down") && p2.vy >= 0 && !lid && p2.y < top + S.FLOAT_NEAR) { p2.vy = 0; p2.y += (top - p2.y) * Math.min(1, dt * 4); }   // (near the top he floats: Down to dive)
+  sw.tread = !lid && p2.y <= top + 8 && !dir;
+  p2.onGround = false; p2.farT = 0;
+  return true;
+}
+
+// ---- (Glen 12-11) rock faces (region.walls, as regionClimbStart / Grab / Down): Up at a face, or pushing into it in the
+//  air; Up and Down climb; at the top his pull-over (his ledge clip); Down at a top edge climbs back down; A pushes off
+function p2WallFace(w, x, reach, slack) {
+  return Math.abs(x - w.x0) < reach && x < w.x0 + slack ? { x: w.x0, f: 1 } : Math.abs(x - w.x1) < reach && x > w.x1 - slack ? { x: w.x1, f: -1 } : null;
+}
+function p2LedgeTime(C) { return SPR[C.ledgeA].frames * SPR[C.ledgeA].ms / 1000; }
+function p2Over(C) {   // the pull-over's frame, and where it's drawn: frame 0 his hands on the edge; on top by frame ON, then in
+  const c = p2.wall, L = p2M().LEDGE, n = SPR[C.ledgeA].frames, k = p2Sc(C.ledgeA);
+  const u = Math.min(1, c.t / p2LedgeTime(C)), fi = Math.min(n - 1, Math.floor((c.over > 0 ? u : 1 - u) * n)), on = Math.min(1, fi / L.ON);
+  const x = c.fx + c.f * (-L.HANDS + (L.HANDS + L.IN) * (fi <= L.ON ? on * 0.9 : 0.9 + 0.1 * (fi - L.ON) / Math.max(1, n - 1 - L.ON))) * k;
+  return { fi, x, y: c.w.top + L.LIFT * k * (1 - on) };
+}
+function p2Wall(C, dir, dt) {
+  if (typeof REGION_ON === "undefined" || !REGION_ON || !region.walls || !region.walls.length) return false;
+  const M = p2M();
+  if (!p2.wall) {
+    if (p2.act || p2.hitT > 0 || p2.swim || p2.ladder || region.trans) return false;
+    const r = roomAt(p2.x); if (!r) return false;
+    for (const w of region.walls) {
+      if (w.room !== r.id || (w.need && !hasSkill(w.need))) continue;
+      if (p2.onGround && pressed2("down") && Math.abs(p2.y - w.top) < 8) {   // on top, at its edge: back down over it
+        const f = p2.x >= w.x0 - 4 && p2.x - w.x0 < RTUNE.FACE_REACH ? { x: w.x0, f: 1 } : p2.x <= w.x1 + 4 && w.x1 - p2.x < RTUNE.FACE_REACH ? { x: w.x1, f: -1 } : null;
+        if (!f) continue;
+        p2.wall = { w, fx: f.x, f: f.f, dist: 0, over: C.ledgeA && SPR[C.ledgeA] && M.LEDGE ? -1 : 0, t: 0 }; p2.facing = f.f;
+        if (!p2.wall.over) p2.y = w.top + RTUNE.TOP_OUT + 6;
+        break;
+      }
+      if (p2.y <= w.top + 10 || p2.y >= GR * T + 2 || (w.from !== undefined && p2.y > w.from + 8)) continue;
+      const f = p2.onGround ? (held2("up") ? p2WallFace(w, p2.x, RTUNE.FACE_REACH, 4) : null)
+              : p2WallFace(w, p2.x, RTUNE.FACE_REACH + 14, 10);
+      if (!f || !(held2("up") || dir === f.f)) continue;
+      if (p2.onGround && p2.y < w.top + 10) continue;
+      p2.wall = { w, fx: f.x, f: f.f, dist: 0, over: 0, t: 0 }; p2.facing = f.f;
+      break;
+    }
+    if (!p2.wall) return false;
+    p2.low = false; p2.slideT = 0;
+  }
+  const c = p2.wall, w = c.w; p2.vx = 0; p2.vy = 0; p2.onGround = false; p2.farT = 0;
+  const off = M.WALL.HANDS ? M.WALL.HANDS * p2Sc(C.wallA) : C.w / 2 + 4;
+  if (c.over) {   // the pull-over: up (1), or back down (-1), on his ledge clip
+    const L = M.LEDGE, k = p2Sc(C.ledgeA), dur = p2LedgeTime(C);
+    c.t += dt; const u = Math.min(1, c.t / dur);
+    if (u >= 1) {
+      if (c.over > 0) { p2.wall = null; p2.y = w.top; p2.x = c.fx + c.f * L.IN * k; p2.onGround = true; return true; }
+      c.over = 0; c.t = 0; p2.y = w.top + L.LIFT * k + 4;
+    } else { const o = p2Over(C); p2.x = o.x; p2.y = o.y; return true; }   // (so the "2" and the camera go with him)
+  }
+  const v = (held2("down") ? 1 : 0) - (held2("up") ? 1 : 0);
+  p2.x = c.fx - c.f * off; p2.y += v * RTUNE.WALL_SPEED * dt; c.dist += Math.abs(v) * RTUNE.WALL_SPEED * dt;
+  if (v > 0 && (p2.y >= GR * T || isSolid(Math.floor((c.fx - c.f * (C.w / 2 + 6)) / T), Math.floor(p2.y / T)))) {   // down on the ground
+    p2.y = Math.min(p2.y, GR * T); if (p2.y < GR * T) p2.y = Math.floor(p2.y / T) * T;
+    p2.wall = null; p2.onGround = true; p2.x = c.fx - c.f * (C.w / 2 + 6); return true;
+  }
+  const lift = C.ledgeA && SPR[C.ledgeA] && M.LEDGE ? M.LEDGE.LIFT * p2Sc(C.ledgeA) : RTUNE.TOP_OUT;
+  if (p2.y <= w.top + lift) {
+    if (C.ledgeA && SPR[C.ledgeA] && M.LEDGE) { c.over = 1; c.t = 0; p2.y = w.top + lift; return true; }
+    p2.wall = null; p2.y = w.top; p2.x = c.fx + c.f * (C.w / 2 + 10); p2.onGround = true; return true;   // over the top
+  }
+  if (pressed2("a")) {   // push off
+    p2.wall = null; p2.vx = -c.f * C.walk; p2.vy = -C.jump * 0.7; p2.facing = -c.f; sfx("jump", p2.x, 0.35, 1.15);
+  }
+  return true;
+}
+// his swimming and climbing pictures (their own anchors): true if drawn
+function p2DrawMove(C, x, alpha) {
+  const M = p2M();
+  if (p2.swim) {
+    if (p2.swim.tread && C.treadA && SPR[C.treadA]) { const s = SPR[C.treadA]; drawSprite(C.treadA, frameOf(C.treadA, p2.swim.tt), x, p2.y - (M.TREAD.FEET - s.ay) * p2Sc(C.treadA), p2.facing, 1, alpha); return true; }
+    if (C.swimA && SPR[C.swimA]) { drawSprite(C.swimA, frameOf(C.swimA, p2.swim.t), x, p2.y - M.SWIM.UP * p2Sc(C.swimA), p2.facing, 1, alpha); return true; }
+    const [n, i] = C.jumpA ? [C.jumpA, Math.floor(SPR[C.jumpA].frames / 2)] : C.airFrame; drawSprite(n, i, x, p2.y, p2.facing, 1, alpha); return true;
+  }
+  const c = p2.wall; if (!c) return false;
+  if (c.over) {   // the pull-over: frame 0 his hands on the edge; on top by frame ON, then in from the edge
+    const o = p2Over(C); drawSprite(C.ledgeA, o.fi, x, o.y, c.f, 1, alpha); return true;
+  }
+  if (C.wallA && SPR[C.wallA]) { const s = SPR[C.wallA]; drawSprite(C.wallA, Math.floor(c.dist / RTUNE.WALL_STRIDE) % s.frames, x, p2.y - M.WALL.FEET * p2Sc(C.wallA), c.f, 1, alpha); return true; }
+  const a = C.climbA && SPR[C.climbA] ? C.climbA : C.walkA; drawSprite(a, Math.floor(c.dist / 14) % SPR[a].frames, x, p2.y, c.f, 1, alpha); return true;
 }
 function p2Headroom(h) {
   const C = P2C(), c0 = Math.floor((p2.x - C.w / 2 + 2) / T), c1 = Math.floor((p2.x + C.w / 2 - 2) / T);
@@ -348,7 +481,7 @@ function drawP2(camX) {
   if (!p2.on || WORLD !== 9 || p2.hide) return;
   const [nm, i] = p2Sheet(); if (!SPR[nm]) return;
   const blink = p2.inv > 0 && Math.floor(performance.now() / 80) % 2;
-  drawSprite(nm, i, p2.x - camX, p2.y, p2.facing, 1, blink ? 0.45 : 1);
+  if (!p2DrawMove(P2C(), p2.x - camX, blink ? 0.45 : 1)) drawSprite(nm, i, p2.x - camX, p2.y, p2.facing, 1, blink ? 0.45 : 1);
   // a little "2" over his head, so a young player can find himself
   const C = P2C(), hx = p2.x - camX, hy = p2.y - (p2.low ? C.lowH : C.h) - 30;
   ctx.save(); ctx.fillStyle = "rgba(255,215,90,0.92)"; ctx.beginPath(); ctx.moveTo(hx - 9, hy); ctx.lineTo(hx + 9, hy); ctx.lineTo(hx, hy + 10); ctx.closePath(); ctx.fill();

@@ -624,6 +624,18 @@ window.SPRITE_DATA = {
   "ay": 244,
   "align": "feet"
  },
+ "armorbearer_ledge": {
+  "src": "../assets/sprites/armorbearer_ledge.png",
+  "frames": 16,
+  "w": 208,
+  "h": 248,
+  "ms": 100,
+  "loop": false,
+  "pingpong": false,
+  "ax": 127,
+  "ay": 245,
+  "align": "feet"
+ },
  "armorbearer_pickup": {
   "src": "../assets/sprites/armorbearer_pickup.png",
   "frames": 14,
@@ -660,6 +672,18 @@ window.SPRITE_DATA = {
   "ay": 242,
   "align": "feet"
  },
+ "armorbearer_swim": {
+  "src": "../assets/sprites/armorbearer_swim.png",
+  "frames": 12,
+  "w": 446,
+  "h": 255,
+  "ms": 184,
+  "loop": true,
+  "pingpong": false,
+  "ax": 223,
+  "ay": 129,
+  "align": "center"
+ },
  "armorbearer_talk": {
   "src": "../assets/sprites/armorbearer_talk.png",
   "frames": 12,
@@ -672,6 +696,18 @@ window.SPRITE_DATA = {
   "ay": 244,
   "align": "feet"
  },
+ "armorbearer_tread": {
+  "src": "../assets/sprites/armorbearer_tread.png",
+  "frames": 12,
+  "w": 191,
+  "h": 246,
+  "ms": 111,
+  "loop": true,
+  "pingpong": false,
+  "ax": 95,
+  "ay": 124,
+  "align": "center"
+ },
  "armorbearer_walk": {
   "src": "../assets/sprites/armorbearer_walk.png",
   "frames": 12,
@@ -683,6 +719,18 @@ window.SPRITE_DATA = {
   "ax": 63,
   "ay": 244,
   "align": "feet"
+ },
+ "armorbearer_wallclimb": {
+  "src": "../assets/sprites/armorbearer_wallclimb.png",
+  "frames": 12,
+  "w": 118,
+  "h": 236,
+  "ms": 142,
+  "loop": true,
+  "pingpong": false,
+  "ax": 59,
+  "ay": 119,
+  "align": "center"
  },
  "asahel_climb": {
   "src": "../assets/sprites/asahel_climb.png",

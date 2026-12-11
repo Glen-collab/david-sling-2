@@ -55,7 +55,13 @@ Last updated 2026-11-03. Read START_HERE.md and DESIGN.md first.
   (12-11) From Adullam (9-8) to Jerusalem (9-15), `p2Men()`: the armor-bearer, Abishai, Benaiah, Asahel. Asahel is gone
   after Hebron's chase (hb_chase, 2 Sam 2:23; a toast, and Player 2 moves to the armor-bearer); not Player 2 while Player 1 plays him,
   nor Abishai while he goes to Saul's camp (h7.abi.on). A man standing in a scene steps out while he's played (`npcShow`, region.js).
-  Test: tools/tests/p2men.js. Still to come: swim/tread/rock-face/ledge for Player 2 (Glen's clips in david-sling-2-art/p2_moves). Never costs David a heart:
+  Test: tools/tests/p2men.js.
+  (12-11) Player 2 swims and climbs rock faces as David does (player2.js p2Water, p2Wall): any room with `water` (Adullam's
+  river/flooded/deep, En-Gedi's pool/backway; no breath), any `region.walls` face (Gibeah's tower, the Nob road, En-Gedi,
+  Jerusalem): Up at a face, Up/Down, his pull-over at the top, Down at a top edge goes back down, A pushes off. The
+  armor-bearer's sheets from Glen's 12-11 videos (david-sling-2-art/p2_moves; cut by vid2sprite): armorbearer_wallclimb,
+  _swim, _tread, _ledge; where they sit is P2M (measured on the sheets). Anyone without them climbs on his ladder frames,
+  swims on his jump frame, and pops over the top. Tests: tools/tests/p2swim.js (?room=river|pool), p2wall.js (?wall=i). Never costs David a heart:
   a fall, a cave door or getting far behind brings him back beside David; animals knock him back.
   - armor-bearer (0.7 size): crawls (Down) under rock one tile high, gathers olives (B bends down and reaches), lamp
     lights caves (`p2CaveLights`, caves.js)

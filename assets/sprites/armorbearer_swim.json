@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 446,
+  "frame_h": 255,
+  "ms_per_frame": 184,
+  "loop": true,
+  "align": "center",
+  "anchor_x": 223,
+  "anchor_y": 129,
+  "source": "armorbearer_swim_under.mp4",
+  "video_frames": [
+    72,
+    76,
+    81,
+    85,
+    90,
+    94,
+    98,
+    103,
+    107,
+    112,
+    116,
+    121
+  ]
+}

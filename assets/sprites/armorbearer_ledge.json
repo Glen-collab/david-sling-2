@@ -1,0 +1,29 @@
+{
+  "frames": 16,
+  "frame_w": 208,
+  "frame_h": 248,
+  "ms_per_frame": 100,
+  "loop": false,
+  "align": "feet",
+  "anchor_x": 127,
+  "anchor_y": 245,
+  "source": "armorbearer_ledge_climb.mp4",
+  "video_frames": [
+    1,
+    11,
+    20,
+    30,
+    39,
+    49,
+    59,
+    68,
+    78,
+    87,
+    97,
+    107,
+    116,
+    126,
+    135,
+    145
+  ]
+}

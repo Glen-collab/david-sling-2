@@ -1,4 +1,5 @@
 // (Glen 11-07) Jonathan (Player 2) on a rope down the palace wall: side-on, hand over hand, his hands on the rope
+STAGE_INFO.p2 = ["armorbearer", "jonathan", "abishai", "benaiah", "asahel"];   // (12-11: test anyone here; in play the Window is the armor-bearer only)
 startSetup = () => {}; setup.active = false; R2.SIGHT = R2.SIGHT_LOW = 0; roomById("palace").night = false;   // (lit, to see him)
 const skipR = () => { if (dialog.t > 0) { dialog.hold = false; dialog.t = 0; } david.hearts = david.maxHearts; };
 let L; const WHO = new URLSearchParams(location.search).get("who") || "jonathan";
