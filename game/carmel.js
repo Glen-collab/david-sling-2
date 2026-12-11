@@ -87,7 +87,7 @@ const CARMEL = {
 const c6 = { told: {}, people: [], folds: {}, strays: [], hunters: [], carry: null, night: null, pose: null };
 const c6Has = id => typeof region !== "undefined" && region.save && region.save.taken.includes(id);
 function c6Tell(k, text) { if (!c6.told[k]) { c6.told[k] = true; toast(text); } }
-function c6Person(room, spr, x, dir = 1, show = null, k = C6.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show, k, t: Math.random() * 3 }; c6.people.push(p); return p; }
+function c6Person(room, spr, x, dir = 1, show = null, k = C6.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show: npcShow(spr, show), k, t: Math.random() * 3 }; c6.people.push(p); return p; }
 const c6Room = rm => roomById(rm);
 const c6X = (rm, k) => (c6Room(rm).c0 + k) * T;
 // a stray lamb at column k of the room (its foot at y; thorns: a sheep caught in a thornbush, cut it free)

@@ -143,7 +143,7 @@ const ENGEDI = {
 const g5 = { told: {}, people: [], guards: [], hides: [], food: [], pack: [], drops: [], caughtT: 0, entry: {}, saul: null, pose: null, lastHearts: null };
 const g5Has = id => typeof region !== "undefined" && region.save && region.save.taken.includes(id);
 function g5Tell(k, text) { if (!g5.told[k]) { g5.told[k] = true; toast(text); } }
-function g5Person(room, spr, x, dir = 1, show = null, k = G5.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show, k, t: Math.random() * 3 }; g5.people.push(p); return p; }
+function g5Person(room, spr, x, dir = 1, show = null, k = G5.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show: npcShow(spr, show), k, t: Math.random() * 3 }; g5.people.push(p); return p; }
 function g5Hide(room, n, x, foot = FOOT) {   // a rock to crouch behind (in front of David), as ziph.js's
   const k = KIT[n]; region.props.push({ room, n, x: x - k.w / 2, y: foot - k.h + (k.top || 0) * 0.3 + (n === "w4_rubble_sand" ? 46 : 0), front: true });
   g5.hides.push({ room, x, x0: x - k.w / 2, x1: x + k.w / 2, y: foot - 4 });

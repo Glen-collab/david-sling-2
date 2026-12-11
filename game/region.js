@@ -2036,6 +2036,11 @@ function drawPaths(camX) {
 //  [who, line], or a function giving one (null: nothing to say right now). Up is the world's first (its rocks, doors,
 //  scenes): this only answers when nothing else did
 const TALK = { NEAR: 95, HIGH: 90 };
+// (Glen 12-11) a mighty man standing in a scene steps out while Player 2 is playing him (not seen, not talked to)
+function npcShow(spr, show) {
+  if (typeof spr !== "string" || !/^(abishai|benaiah|asahel)_/.test(spr)) return show;
+  return () => (!show || show()) && !(typeof p2 !== "undefined" && p2.on && p2.who && spr.startsWith(p2.who + "_"));
+}
 function rTalker(p, lines) { region.talkers.push({ p, lines, i: -1 }); return p; }
 function talkerNear(r) {
   const d = david;

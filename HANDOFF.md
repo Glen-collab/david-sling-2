@@ -51,7 +51,11 @@ Last updated 2026-11-03. Read START_HERE.md and DESIGN.md first.
   Words are draft: 2 Corinthians 5:7 at the edge, Psalm 18:36 on the card (both checked on ebible.org 2026-10-29).
 - **Player 2** (2026-11-02, `game/player2.js`; Part Two stages only, WORLD 9): a second controller joins with any button
   (or the number pad: 8 4 5 6 move, 0 = A, . = B, 3 = X, + = Select; or key P hands the one controller to Player 2 and
-  the keyboard plays David). Select changes who: `P2_ROSTER` per stage (or `STAGE_INFO.p2`). Never costs David a heart:
+  the keyboard plays David). Select changes who: `P2_ROSTER` per stage (or `STAGE_INFO.p2`).
+  (12-11) From Adullam (9-8) to Jerusalem (9-15), `p2Men()`: the armor-bearer, Abishai, Benaiah, Asahel. Asahel is gone
+  after Hebron's chase (hb_chase, 2 Sam 2:23; a toast, and Player 2 moves to the armor-bearer); not Player 2 while Player 1 plays him,
+  nor Abishai while he goes to Saul's camp (h7.abi.on). A man standing in a scene steps out while he's played (`npcShow`, region.js).
+  Test: tools/tests/p2men.js. Still to come: swim/tread/rock-face/ledge for Player 2 (Glen's clips in david-sling-2-art/p2_moves). Never costs David a heart:
   a fall, a cave door or getting far behind brings him back beside David; animals knock him back.
   - armor-bearer (0.7 size): crawls (Down) under rock one tile high, gathers olives (B bends down and reaches), lamp
     lights caves (`p2CaveLights`, caves.js)

@@ -75,7 +75,7 @@ const W7 = {
 const h7 = { told: {}, people: [], sleepers: [], carts: [], beds: [], embers: [], props: [], rocks: [], abi: null, saul: null, abner: null, dawn: null, call: null, take: null, young: null, wake: null };
 const h7Has = id => typeof region !== "undefined" && region.save && region.save.taken.includes(id);
 function h7Tell(k, text) { if (!h7.told[k]) { h7.told[k] = true; toast(text); } }
-function h7Person(room, spr, x, dir = 1, show = null, k = H7.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show, k, t: Math.random() * 3 }; h7.people.push(p); return p; }
+function h7Person(room, spr, x, dir = 1, show = null, k = H7.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show: npcShow(spr, show), k, t: Math.random() * 3 }; h7.people.push(p); return p; }
 // a rock ledge of Glen's (adullam.js's kit: rock sand/red/pale/dark/moss, size s/m/l) from column k of the room, its
 //  walking surface at sy (px); crumbly: it shakes when he stands on it, falls, and comes back
 function h7Rock(room, rock, size, k, sy, crumbly = false) {

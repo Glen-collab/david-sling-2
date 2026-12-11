@@ -130,7 +130,7 @@ const hbHas = id => typeof region !== "undefined" && region.save && region.save.
 function hbTell(k, text) { if (!hb.told[k]) { hb.told[k] = true; toast(text); } }
 const HB_SAY = (who, text) => ({ say: [who, text] });
 const hbFree = () => !region.script.length && region.wait <= 0 && !region.trans && !(dialog.t > 0);
-function hbPerson(room, spr, x, dir = 1, show = null, k = HB.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show, k, t: Math.random() * 3 }; hb.people.push(p); return p; }
+function hbPerson(room, spr, x, dir = 1, show = null, k = HB.NPC_K) { const p = { room, spr, x, y: FOOT, dir, show: npcShow(spr, show), k, t: Math.random() * 3 }; hb.people.push(p); return p; }
 const hbRoomX = (id, k) => (roomById(id).c0 + k) * T;
 // you play Asahel from the pool of Gibeon to the end of the chase (2:18-23)
 const hbAsahel = () => { const r = region.room; return !!r && (r.id === "gibeon" || r.id === "chase") && !hbHas("hb_chase"); };

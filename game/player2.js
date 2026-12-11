@@ -81,7 +81,18 @@ const P2_ROSTER = {
 // (Glen 11-06) Gibeah: the armor-bearer until the covenant, then Jonathan comes with David (region.js storyAward)
 const p2Gibeah = () => LEVEL_NAME === "9-6" || LEVEL_NAME === "9-7" ? ["armorbearer"]   // (Glen 11-09: David runs from Saul alone, and Jonathan is in the story at the stone and the feast)
   : LEVEL_NAME === "9-5" && typeof regionHas === "function" ? (regionHas("taken", "g_jonathan") ? ["jonathan", "armorbearer"] : ["armorbearer"]) : null;
-const p2Roster = () => STAGE_INFO.p2 || p2Gibeah() || P2_ROSTER[LEVEL_NAME] || ["armorbearer"];
+// (Glen 12-11) from Adullam (World 4) on, the mighty men are with David: Select picks the armor-bearer, Abishai, Benaiah or
+//  Asahel. Asahel is gone once Abner kills him (Hebron's chase, 2 Samuel 2:23), and isn't Player 2 while Player 1 plays him;
+//  Abishai isn't while he goes down to Saul's camp with David (Hachilah, 1 Samuel 26).
+const P2_MEN_STAGES = ["9-8", "9-9", "9-10", "9-11", "9-12", "9-13", "9-14", "9-15"];
+const p2AsahelDead = () => LEVEL_NAME === "9-15" || (LEVEL_NAME === "9-14" && typeof hbHas === "function" && hbHas("hb_chase"));
+function p2Men() {
+  if (!P2_MEN_STAGES.includes(LEVEL_NAME)) return null;
+  return ["armorbearer", "abishai", "benaiah", "asahel"].filter(w =>
+    !(w === "asahel" && (p2AsahelDead() || (LEVEL_NAME === "9-14" && typeof hbAsahel === "function" && hbAsahel()))) &&
+    !(w === "abishai" && LEVEL_NAME === "9-13" && typeof h7 !== "undefined" && h7.abi && h7.abi.on));
+}
+const p2Roster = () => STAGE_INFO.p2 || p2Gibeah() || p2Men() || P2_ROSTER[LEVEL_NAME] || ["armorbearer"];
 
 const p2 = { on: false, who: null, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, holdT: 0, t: 0, act: null, hitT: 0, inv: 0,
   low: false, slideT: 0, skidT: 0, farT: 0, pushT: 0, fell: false, toldJoin: false };
@@ -151,6 +162,10 @@ function updateP2(dt) {
   if (!p2.on) { if (["left", "right", "up", "down", "a", "b", "x"].some(pressed2)) p2Join(); else if (!p2.rejoined && p2Saved() && david.onGround) { p2.rejoined = true; p2Join(true); } return; }
   if (p2.hide) { p2.vx = 0; return; }   // (a story scene of his own: ramah.js stands him aside)
   if (pressed2("select")) p2Switch();
+  { const r = p2Roster(); if (!r.includes(p2.who)) {   // (the story took him: Asahel at the chase, Abishai at Saul's camp)
+    const gone = p2.who === "asahel" && p2AsahelDead(); p2.who = r[0]; p2.act = null; p2.low = false; p2.slideT = 0;
+    if (gone) p2Save();
+    toast(gone ? `Asahel has fallen (2 Samuel 2:23). Player 2 is ${P2C().name} now.` : `Player 2 is ${P2C().name} for now.`); } }
   if (david.deadT > 0 || inCutscene() || (typeof drill !== "undefined" && (drill.on || mash.on))) { p2.vx = 0; return; }   // (a drill: Player 2's hands are busy)
   const C = P2C(); p2.t += dt;
   p2.inv = Math.max(0, p2.inv - dt);
