@@ -1,0 +1,27 @@
+{
+  "frames": 14,
+  "frame_w": 244,
+  "frame_h": 248,
+  "ms_per_frame": 110,
+  "loop": false,
+  "align": "feet",
+  "anchor_x": 142,
+  "anchor_y": 246,
+  "source": "asahel_ledge_climb.mp4",
+  "video_frames": [
+    44,
+    52,
+    60,
+    67,
+    75,
+    83,
+    91,
+    98,
+    106,
+    114,
+    122,
+    129,
+    137,
+    145
+  ]
+}

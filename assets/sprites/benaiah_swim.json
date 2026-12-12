@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 746,
+  "frame_h": 251,
+  "ms_per_frame": 163,
+  "loop": true,
+  "align": "center",
+  "anchor_x": 373,
+  "anchor_y": 127,
+  "source": "benaiah_swim_under.mp4",
+  "video_frames": [
+    49,
+    53,
+    57,
+    61,
+    65,
+    69,
+    73,
+    76,
+    80,
+    84,
+    88,
+    92
+  ]
+}

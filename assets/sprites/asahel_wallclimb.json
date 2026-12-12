@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 109,
+  "frame_h": 244,
+  "ms_per_frame": 177,
+  "loop": true,
+  "align": "center",
+  "anchor_x": 54,
+  "anchor_y": 123,
+  "source": "asahel_wallclimb_side.mp4",
+  "video_frames": [
+    34,
+    38,
+    42,
+    47,
+    51,
+    55,
+    60,
+    64,
+    68,
+    72,
+    76,
+    81
+  ]
+}

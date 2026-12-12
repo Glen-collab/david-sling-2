@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 149,
+  "frame_h": 248,
+  "ms_per_frame": 174,
+  "loop": true,
+  "align": "center",
+  "anchor_x": 74,
+  "anchor_y": 125,
+  "source": "benaiah_wallclimb_side.mp4",
+  "video_frames": [
+    24,
+    28,
+    32,
+    36,
+    41,
+    45,
+    49,
+    53,
+    57,
+    62,
+    66,
+    70
+  ]
+}

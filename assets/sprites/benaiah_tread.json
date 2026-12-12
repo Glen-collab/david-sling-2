@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 111,
+  "frame_h": 248,
+  "ms_per_frame": 194,
+  "loop": true,
+  "align": "center",
+  "anchor_x": 55,
+  "anchor_y": 125,
+  "source": "benaiah_tread.mp4",
+  "video_frames": [
+    70,
+    75,
+    79,
+    84,
+    89,
+    93,
+    98,
+    103,
+    107,
+    112,
+    117,
+    121
+  ]
+}

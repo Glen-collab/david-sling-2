@@ -1,0 +1,23 @@
+{
+  "frames": 10,
+  "frame_w": 164,
+  "frame_h": 250,
+  "ms_per_frame": 110,
+  "loop": false,
+  "align": "feet",
+  "anchor_x": 77,
+  "anchor_y": 248,
+  "source": "benaiah_ledge_climb.mp4",
+  "video_frames": [
+    59,
+    68,
+    78,
+    87,
+    97,
+    107,
+    116,
+    126,
+    135,
+    145
+  ]
+}

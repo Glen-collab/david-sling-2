@@ -1,0 +1,29 @@
+{
+  "frames": 16,
+  "frame_w": 164,
+  "frame_h": 233,
+  "ms_per_frame": 110,
+  "loop": false,
+  "align": "feet",
+  "anchor_x": 102,
+  "anchor_y": 231,
+  "source": "jonathan_wallclimb_side.mp4",
+  "video_frames": [
+    77,
+    82,
+    86,
+    91,
+    95,
+    100,
+    104,
+    109,
+    113,
+    118,
+    122,
+    127,
+    131,
+    136,
+    140,
+    145
+  ]
+}

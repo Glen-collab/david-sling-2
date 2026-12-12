@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_w": 779,
+  "frame_h": 258,
+  "ms_per_frame": 188,
+  "loop": true,
+  "align": "center",
+  "anchor_x": 389,
+  "anchor_y": 131,
+  "source": "asahel_swim_under.mp4",
+  "video_frames": [
+    40,
+    44,
+    49,
+    54,
+    58,
+    62,
+    67,
+    72,
+    76,
+    80,
+    85,
+    90
+  ]
+}

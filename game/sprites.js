@@ -336,6 +336,18 @@ window.SPRITE_DATA = {
   "ay": 285,
   "align": "feet"
  },
+ "abishai_ledge": {
+  "src": "../assets/sprites/abishai_ledge.png",
+  "frames": 14,
+  "w": 263,
+  "h": 224,
+  "ms": 110,
+  "loop": false,
+  "pingpong": false,
+  "ax": 144,
+  "ay": 222,
+  "align": "feet"
+ },
  "abishai_rope": {
   "src": "../assets/sprites/abishai_rope.png",
   "frames": 11,
@@ -359,6 +371,18 @@ window.SPRITE_DATA = {
   "ax": 234,
   "ay": 359,
   "align": "feet"
+ },
+ "abishai_swim": {
+  "src": "../assets/sprites/abishai_swim.png",
+  "frames": 12,
+  "w": 588,
+  "h": 253,
+  "ms": 142,
+  "loop": true,
+  "pingpong": false,
+  "ax": 293,
+  "ay": 129,
+  "align": "center"
  },
  "abishai_talk": {
   "src": "../assets/sprites/abishai_talk.png",
@@ -384,6 +408,18 @@ window.SPRITE_DATA = {
   "ay": 405,
   "align": "feet"
  },
+ "abishai_tread": {
+  "src": "../assets/sprites/abishai_tread.png",
+  "frames": 12,
+  "w": 102,
+  "h": 246,
+  "ms": 205,
+  "loop": true,
+  "pingpong": false,
+  "ax": 51,
+  "ay": 124,
+  "align": "center"
+ },
  "abishai_walk": {
   "src": "../assets/sprites/abishai_walk.png",
   "frames": 12,
@@ -395,6 +431,18 @@ window.SPRITE_DATA = {
   "ax": 91,
   "ay": 283,
   "align": "feet"
+ },
+ "abishai_wallclimb": {
+  "src": "../assets/sprites/abishai_wallclimb.png",
+  "frames": 12,
+  "w": 125,
+  "h": 244,
+  "ms": 205,
+  "loop": true,
+  "pingpong": false,
+  "ax": 63,
+  "ay": 123,
+  "align": "center"
  },
  "abner_present": {
   "src": "../assets/sprites/abner_present.png",
@@ -768,6 +816,18 @@ window.SPRITE_DATA = {
   "ay": 283,
   "align": "feet"
  },
+ "asahel_ledge": {
+  "src": "../assets/sprites/asahel_ledge.png",
+  "frames": 14,
+  "w": 244,
+  "h": 248,
+  "ms": 110,
+  "loop": false,
+  "pingpong": false,
+  "ax": 142,
+  "ay": 246,
+  "align": "feet"
+ },
  "asahel_long_jump": {
   "src": "../assets/sprites/asahel_long_jump.png",
   "frames": 16,
@@ -852,6 +912,18 @@ window.SPRITE_DATA = {
   "ay": 287,
   "align": "feet"
  },
+ "asahel_swim": {
+  "src": "../assets/sprites/asahel_swim.png",
+  "frames": 12,
+  "w": 779,
+  "h": 258,
+  "ms": 188,
+  "loop": true,
+  "pingpong": false,
+  "ax": 389,
+  "ay": 131,
+  "align": "center"
+ },
  "asahel_talk": {
   "src": "../assets/sprites/asahel_talk.png",
   "frames": 14,
@@ -888,6 +960,18 @@ window.SPRITE_DATA = {
   "ay": 382,
   "align": "feet"
  },
+ "asahel_tread": {
+  "src": "../assets/sprites/asahel_tread.png",
+  "frames": 12,
+  "w": 123,
+  "h": 248,
+  "ms": 149,
+  "loop": true,
+  "pingpong": false,
+  "ax": 61,
+  "ay": 125,
+  "align": "center"
+ },
  "asahel_walk": {
   "src": "../assets/sprites/asahel_walk.png",
   "frames": 12,
@@ -911,6 +995,18 @@ window.SPRITE_DATA = {
   "ax": 101,
   "ay": 283,
   "align": "feet"
+ },
+ "asahel_wallclimb": {
+  "src": "../assets/sprites/asahel_wallclimb.png",
+  "frames": 12,
+  "w": 109,
+  "h": 244,
+  "ms": 177,
+  "loop": true,
+  "pingpong": false,
+  "ax": 54,
+  "ay": 123,
+  "align": "center"
  },
  "baggage_keeper": {
   "src": "../assets/sprites/baggage_keeper.png",
@@ -1152,6 +1248,18 @@ window.SPRITE_DATA = {
   "ay": 282,
   "align": "feet"
  },
+ "benaiah_ledge": {
+  "src": "../assets/sprites/benaiah_ledge.png",
+  "frames": 10,
+  "w": 164,
+  "h": 250,
+  "ms": 110,
+  "loop": false,
+  "pingpong": false,
+  "ax": 77,
+  "ay": 248,
+  "align": "feet"
+ },
  "benaiah_lift": {
   "src": "../assets/sprites/benaiah_lift.png",
   "frames": 18,
@@ -1224,6 +1332,18 @@ window.SPRITE_DATA = {
   "ay": 354,
   "align": "feet"
  },
+ "benaiah_swim": {
+  "src": "../assets/sprites/benaiah_swim.png",
+  "frames": 12,
+  "w": 746,
+  "h": 251,
+  "ms": 163,
+  "loop": true,
+  "pingpong": false,
+  "ax": 373,
+  "ay": 127,
+  "align": "center"
+ },
  "benaiah_swing": {
   "src": "../assets/sprites/benaiah_swing.png",
   "frames": 20,
@@ -1248,6 +1368,18 @@ window.SPRITE_DATA = {
   "ay": 282,
   "align": "feet"
  },
+ "benaiah_tread": {
+  "src": "../assets/sprites/benaiah_tread.png",
+  "frames": 12,
+  "w": 111,
+  "h": 248,
+  "ms": 194,
+  "loop": true,
+  "pingpong": false,
+  "ax": 55,
+  "ay": 125,
+  "align": "center"
+ },
  "benaiah_walk": {
   "src": "../assets/sprites/benaiah_walk.png",
   "frames": 12,
@@ -1259,6 +1391,18 @@ window.SPRITE_DATA = {
   "ax": 108,
   "ay": 291,
   "align": "feet"
+ },
+ "benaiah_wallclimb": {
+  "src": "../assets/sprites/benaiah_wallclimb.png",
+  "frames": 12,
+  "w": 149,
+  "h": 248,
+  "ms": 174,
+  "loop": true,
+  "pingpong": false,
+  "ax": 74,
+  "ay": 125,
+  "align": "center"
  },
  "boar_charge": {
   "src": "../assets/sprites/boar_charge.png",
@@ -5448,6 +5592,18 @@ window.SPRITE_DATA = {
   "ay": 301,
   "align": "feet"
  },
+ "jonathan_ledge": {
+  "src": "../assets/sprites/jonathan_ledge.png",
+  "frames": 16,
+  "w": 164,
+  "h": 233,
+  "ms": 110,
+  "loop": false,
+  "pingpong": false,
+  "ax": 102,
+  "ay": 231,
+  "align": "feet"
+ },
  "jonathan_rope": {
   "src": "../assets/sprites/jonathan_rope.png",
   "frames": 10,
@@ -5591,6 +5747,18 @@ window.SPRITE_DATA = {
   "ax": 91,
   "ay": 275,
   "align": "feet"
+ },
+ "jonathan_wallclimb": {
+  "src": "../assets/sprites/jonathan_wallclimb.png",
+  "frames": 12,
+  "w": 96,
+  "h": 246,
+  "ms": 174,
+  "loop": true,
+  "pingpong": false,
+  "ax": 48,
+  "ay": 124,
+  "align": "center"
  },
  "judah_builder_clap": {
   "src": "../assets/sprites/judah_builder_clap.png",

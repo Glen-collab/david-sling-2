@@ -30,7 +30,7 @@ const P2_CHARS = {
   armorbearer: {
     name: "the armor-bearer", w: 26, h: 66, lowH: 30, walk: 250, run: 400, jump: 900, crawl: 140, lamp: 170,
     idle: "armorbearer_idle", walkA: "armorbearer_walk", runA: "armorbearer_run", jumpA: "armorbearer_jump", hit: "armorbearer_hit",
-    climbA: "armorbearer_climb", ropeA: "armorbearer_rope",   // (Glen 11-07, from his videos: back view on ladders, side-on on ropes)
+    climbA: "armorbearer_climb", ropeA: "armorbearer_rope",   // (Glen 11-07, from his videos: back view on ladders, side-on on ropes; 12-11: rock face and pull-over, one clip)
     crawlA: "armorbearer_crawl", talk: "armorbearer_talk",
     wallA: "armorbearer_wallclimb", swimA: "armorbearer_swim", treadA: "armorbearer_tread", ledgeA: "armorbearer_ledge",   // (Glen 12-11, his four videos)
     act: { sheet: "armorbearer_pickup", time: 0.75, kind: "gather" },
@@ -38,7 +38,8 @@ const P2_CHARS = {
   jonathan: {
     name: "Jonathan", w: 30, h: 100, walk: 270, run: 440, jump: 1000,
     idle: "jonathan_idle", walkA: "jonathan_walk", runA: "jonathan_run", jumpA: "jonathan_jump", hit: "jonathan_hit", talk: "jonathan_talk",
-    climbA: "jonathan_climb", ropeA: "jonathan_rope",   // (Glen 11-07, from his videos: the back-view climb on ladders; side-on, hand over hand, on ropes)
+    climbA: "jonathan_climb", ropeA: "jonathan_rope", wallA: "jonathan_wallclimb", ledgeA: "jonathan_ledge",
+    // (Glen 11-07, from his videos: the back-view climb on ladders; side-on, hand over hand, on ropes; 12-11: rock face and pull-over, one clip)
     act: { sheet: "jonathan_shoot", time: 0.8, at: 0.66, kind: "arrow", ang: 0 },
     actUp: { sheet: "jonathan_shoot_high", time: 0.8, at: 0.5, kind: "arrow", ang: -0.75 },
     act2: { sheet: "jonathan_sword_slash", time: 0.5, from: 0.22, to: 0.55, kind: "melee", reach: [30, 95], y: [-105, -22] },
@@ -46,7 +47,7 @@ const P2_CHARS = {
   abishai: {
     name: "Abishai", w: 30, h: 108, lowH: 64, walk: 260, run: 400, jump: 950, crawl: 130,
     idle: "abishai_idle", walkA: "abishai_walk", runA: "abishai_walk", jumpA: "abishai_jump", hit: "abishai_hit",   // (Glen 11-08: jump and hit from his still sheet)
-    climbA: "abishai_climb", ropeA: "abishai_rope",   // (Glen 11-08, his videos: back view on ladders; the rope frames picked by hand)
+    climbA: "abishai_climb", ropeA: "abishai_rope", wallA: "abishai_wallclimb", swimA: "abishai_swim", treadA: "abishai_tread", ledgeA: "abishai_ledge",   // (Glen 11-08, his videos: back view on ladders; the rope frames picked by hand)
     crawlA: "abishai_sneak", talk: "abishai_talk",
     act: { sheet: "abishai_thrust", time: 0.6, from: 0.3, to: 0.65, kind: "melee", reach: [40, 135], y: [-80, -24] },
   },
@@ -54,7 +55,7 @@ const P2_CHARS = {
     name: "Benaiah", w: 36, h: 118, lowH: 70, walk: 240, run: 380, jump: 900, crawl: 0, strong: true,
     idle: "benaiah_idle", walkA: "benaiah_walk", runA: "benaiah_run", jumpA: null, airFrame: ["benaiah_run", 2], hit: "benaiah_hit",
     crouch: ["benaiah_lift", 5], talk: "benaiah_talk", pushA: "benaiah_push",
-    climbA: "benaiah_climb", ropeA: "benaiah_rope",   // (Glen 11-08, his videos: back view on ladders, the video's ladder erased; the rope frames picked by hand)
+    climbA: "benaiah_climb", ropeA: "benaiah_rope", wallA: "benaiah_wallclimb", swimA: "benaiah_swim", treadA: "benaiah_tread", ledgeA: "benaiah_ledge",   // (Glen 11-08, his videos: back view on ladders, the video's ladder erased; the rope frames picked by hand)
     act: { sheet: "benaiah_swing", time: 0.85, from: 0.3, to: 0.62, kind: "melee", reach: [30, 120], y: [-95, -24] },
     actUp: { sheet: "benaiah_smash", time: 0.9, from: 0.52, to: 0.66, kind: "melee", heavy: true, reach: [40, 110], y: [-60, -8] },
   },
@@ -62,7 +63,7 @@ const P2_CHARS = {
     name: "Asahel", w: 28, h: 104, lowH: 50, walk: 290, run: 520, sprint: 650, jump: 1060, crawl: 0, longJump: 1.35,
     idle: "asahel_idle", walkA: "asahel_walk", runA: "asahel_run", sprintA: "asahel_sprint", jumpA: "asahel_long_jump", hit: "asahel_hit",
     crouch: ["asahel_slide", 3], talk: "asahel_talk", slideA: "asahel_slide", skidA: "asahel_skid",
-    climbA: "asahel_climb", ropeA: "asahel_rope",   // (Glen 11-08, his videos: back view on ladders; the rope frames picked by hand)
+    climbA: "asahel_climb", ropeA: "asahel_rope", wallA: "asahel_wallclimb", swimA: "asahel_swim", treadA: "asahel_tread", ledgeA: "asahel_ledge",   // (Glen 11-08, his videos: back view on ladders; the rope frames picked by hand)
     act: { sheet: "asahel_throw2", time: 0.85, at: 0.72, kind: "javelin", ang: -0.12 },
     actRun: { sheet: "asahel_run_throw", time: 0.65, at: 0.55, kind: "javelin", ang: -0.08 },
   },
@@ -80,6 +81,11 @@ Object.assign(TUNE.SPRITE_SIZE, Object.fromEntries(Object.keys(SPR).filter(n => 
 //  ends this far in from the edge; ms a frame. Someone without the sheets climbs on his ladder frames, swims on his jump.
 const P2M = {
   armorbearer: { WALL: { HANDS: 50, FEET: 108 }, TREAD: { WL: 75, FEET: 242 }, SWIM: { UP: 100 }, LEDGE: { HANDS: 75, LIFT: 141, ON: 3, IN: 115 } },
+  jonathan: { WALL: { HANDS: 40, FEET: 105 }, TREAD: null, SWIM: { UP: 0 }, LEDGE: { HANDS: 38, LIFT: 215, FROM: 3, ON: 10, IN: 70 } },   // FROM: hangs reaching till this frame
+  // (12-11, Glen's clips; their pull-ups are a step up onto a block, so the edge sits lower on the sheet: LIFT)
+  abishai: { WALL: { HANDS: 54, FEET: 107 }, TREAD: { WL: 99, FEET: 242 }, SWIM: { UP: 100 }, LEDGE: { HANDS: 15, LIFT: 100, ON: 8, IN: 60 } },
+  benaiah: { WALL: { HANDS: 65, FEET: 106 }, TREAD: { WL: 107, FEET: 244 }, SWIM: { UP: 100 }, LEDGE: { HANDS: 45, LIFT: 195, FROM: 1, ON: 5, IN: 60 } },
+  asahel: { WALL: { HANDS: 45, FEET: 103 }, TREAD: { WL: 107, FEET: 244 }, SWIM: { UP: 100 }, LEDGE: { HANDS: 15, LIFT: 115, ON: 8, IN: 60 } },
   any: { WALL: { HANDS: 0, FEET: 0 }, TREAD: null, SWIM: { UP: 0 }, LEDGE: null },
 };
 const p2M = () => P2M[p2.who] || P2M.any;
@@ -293,7 +299,7 @@ function p2WallFace(w, x, reach, slack) {
 function p2LedgeTime(C) { return SPR[C.ledgeA].frames * SPR[C.ledgeA].ms / 1000; }
 function p2Over(C) {   // the pull-over's frame, and where it's drawn: frame 0 his hands on the edge; on top by frame ON, then in
   const c = p2.wall, L = p2M().LEDGE, n = SPR[C.ledgeA].frames, k = p2Sc(C.ledgeA);
-  const u = Math.min(1, c.t / p2LedgeTime(C)), fi = Math.min(n - 1, Math.floor((c.over > 0 ? u : 1 - u) * n)), on = Math.min(1, fi / L.ON);
+  const u = Math.min(1, c.t / p2LedgeTime(C)), fi = Math.min(n - 1, Math.floor((c.over > 0 ? u : 1 - u) * n)), F = L.FROM || 0, on = Math.max(0, Math.min(1, (fi - F) / (L.ON - F)));
   const x = c.fx + c.f * (-L.HANDS + (L.HANDS + L.IN) * (fi <= L.ON ? on * 0.9 : 0.9 + 0.1 * (fi - L.ON) / Math.max(1, n - 1 - L.ON))) * k;
   return { fi, x, y: c.w.top + L.LIFT * k * (1 - on) };
 }
