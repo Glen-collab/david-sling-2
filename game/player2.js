@@ -52,7 +52,7 @@ const P2_CHARS = {
     idle: "abishai_idle", walkA: "abishai_walk", runA: "abishai_walk", jumpA: "abishai_jump", hit: "abishai_hit",   // (Glen 11-08: jump and hit from his still sheet)
     climbA: "abishai_climb", ropeA: "abishai_rope", wallA: "abishai_wallclimb", swimA: "abishai_swim", treadA: "abishai_tread", ledgeA: "abishai_ledge",   // (Glen 11-08, his videos: back view on ladders; the rope frames picked by hand)
     crawlA: "abishai_sneak", talk: "abishai_talk",
-    act: { sheet: "abishai_thrust", time: 0.5, from: 0.26, to: 0.62, kind: "melee", reach: [50, 170], y: [-80, -24], lunge: [0.18, 0.45, 46] },   // (Glen 12-16: a better thrust: quicker, farther, and he steps into it)
+    act: { sheet: "abishai_lunge", time: 0.5, from: 0.48, to: 0.95, kind: "melee", reach: [80, 140], y: [-80, -30], lunge: [0.05, 0.75, 30] },   // (Glen 12-16: his new step-and-thrust clip, from Part Three: the hit while the spear is out; the step slides him just enough that his planted foot stays put)
   },
   benaiah: {
     name: "Benaiah", w: 36, h: 118, lowH: 70, walk: 240, run: 380, jump: 900, crawl: 0, strong: true,
