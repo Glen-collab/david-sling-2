@@ -3389,6 +3389,11 @@ for (const name of window.ITEM_LIST || []) {
   ITEM[name] = img;
 }
 TER.cave_rock_tile = ITEM.cave_rock_tile; TER.cave_rock_top = ITEM.cave_rock_top;   // Glen's damp cave rock, used inside caves
+function drawThrownSpear(x, y, a, len, alpha = 1) {   // (Glen 12-16) his spear picture (assets/items/spear.png, level, tip to the right): its point at (x, y), pointing along angle a, len long; false till it loads
+  const img = ITEM.spear; if (!img || !img.naturalWidth) return false;
+  const th = img.naturalHeight * len / img.naturalWidth;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(a); ctx.drawImage(img, -len, -th / 2, len, th); ctx.restore(); return true;
+}
 function drawItem(name, x, y, size, alpha = 1) {   // (x, y) = bottom-centre
   const img = ITEM[name]; if (!img || !img.naturalWidth) return;
   const w = img.naturalWidth * size, h = img.naturalHeight * size;

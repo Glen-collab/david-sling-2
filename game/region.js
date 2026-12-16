@@ -1957,7 +1957,9 @@ function drawHarpRoom(camX) {
       ctx.fillStyle = g; ctx.fillRect(x - p.r, p.y - p.r, p.r * 2, p.r * 2);
     }
   }
-  for (const y of hr.stuck) { const k = KIT.hr_spearwall, im = kitImg("hr_spearwall"); if (im) ctx.drawImage(im, Math.round(hr.wallX - 30 - camX), Math.round(y - k.h / 2), k.w * 0.8, k.h * 0.8); }
+  for (const y of hr.stuck) {   // (Glen 12-16: his new spear, its point in the wall where it struck, the shaft sagging a little)
+    if (!drawThrownSpear(hr.wallX + 14 - camX, y, Math.PI + 0.07, 188)) { const k = KIT.hr_spearwall, im = kitImg("hr_spearwall"); if (im) ctx.drawImage(im, Math.round(hr.wallX - 30 - camX), Math.round(y - k.h / 2), k.w * 0.8, k.h * 0.8); }
+  }
   if (hr.empty) {}   // (gone)
   else if (hr.phase === "calm") drawSprite("saul_sit", Math.min(SPR.saul_sit.frames - 1, Math.floor(hr.t * 1000 / SPR.saul_sit.ms)), x, GR * T, -1, SAUL_BIG,
                                           Math.max(0, Math.min(1, 1 - ((hr.goT || 0) - SAUL_MUSIC.LEAVE_AT) / SAUL_MUSIC.LEAVE_TIME)));   // (fading: he goes)   // (Glen's purple Saul throughout: he sinks down, quiet)
@@ -1968,10 +1970,10 @@ function drawHarpRoom(camX) {
     ctx.fillText("!", x, GR * T - 200); ctx.restore();
   }
   const sp = hr.spear;
-  if (sp) {   // the spear in flight, point first
+  if (sp) {   // the spear in flight, point first (Glen's spear picture, 12-16)
     const sx = sp.x - camX;
-    ctx.save(); ctx.strokeStyle = "#6b4626"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sx + 8, sp.y); ctx.lineTo(sx + 170, sp.y); ctx.stroke();
-    ctx.fillStyle = "#b9c0c8"; ctx.beginPath(); ctx.moveTo(sx - 18, sp.y); ctx.lineTo(sx + 10, sp.y - 7); ctx.lineTo(sx + 10, sp.y + 7); ctx.closePath(); ctx.fill(); ctx.restore();
+    if (!drawThrownSpear(sx - 18, sp.y, Math.PI, 188)) { ctx.save(); ctx.strokeStyle = "#6b4626"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sx + 8, sp.y); ctx.lineTo(sx + 170, sp.y); ctx.stroke();
+    ctx.fillStyle = "#b9c0c8"; ctx.beginPath(); ctx.moveTo(sx - 18, sp.y); ctx.lineTo(sx + 10, sp.y - 7); ctx.lineTo(sx + 10, sp.y + 7); ctx.closePath(); ctx.fill(); ctx.restore(); }
   }
   if (Math.abs(david.x - hr.stoolX) < 140 && !david.harp && hr.phase !== "calm" && david.onGround) upHint(hr.stoolX - camX, GR * T - 170);
   if (hr.phase === "play" || hr.phase === "throw") {   // the king's heart: from troubled to calm

@@ -982,7 +982,7 @@ function r2Draw(camX) {
     else if (F && (F.phase === "fly" || F.phase === "done")) drawSprite("saul_feast_throw", TH.frames - 1, r2.saulX - camX, gy, -1, SAUL_BIG);
     else drawSprite("saul_feast_eat", frameOf("saul_feast_eat", r2.t), r2.saulX - camX, gy, -1, SAUL_BIG);
     const sp = r2.spear;
-    if (sp) { ctx.save(); ctx.strokeStyle = "#3a2410"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(sp.x - camX - R2.SPEAR.LEN / 2, sp.y); ctx.lineTo(sp.x - camX + R2.SPEAR.LEN / 2, sp.y); ctx.stroke();
+    if (sp && !drawThrownSpear(sp.x - camX - R2.SPEAR.LEN / 2 - 26, sp.y, Math.PI, R2.SPEAR.LEN + 26)) { ctx.save(); ctx.strokeStyle = "#3a2410"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(sp.x - camX - R2.SPEAR.LEN / 2, sp.y); ctx.lineTo(sp.x - camX + R2.SPEAR.LEN / 2, sp.y); ctx.stroke();
       ctx.fillStyle = "#c9ccd2"; ctx.beginPath(); ctx.moveTo(sp.x - camX - R2.SPEAR.LEN / 2 - 26, sp.y); ctx.lineTo(sp.x - camX - R2.SPEAR.LEN / 2, sp.y - 8); ctx.lineTo(sp.x - camX - R2.SPEAR.LEN / 2, sp.y + 8); ctx.closePath(); ctx.fill(); ctx.restore(); }
   }
   // Saul's men (stealth), and the wolves

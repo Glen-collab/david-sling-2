@@ -615,7 +615,8 @@ function jrDrawBattle(camX) {
       ctx.fillStyle = "#9aa0a6"; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.fill();
       ctx.fillStyle = "#e8dcc4"; ctx.fillRect(-24, -4, 7, 3); ctx.fillRect(-24, 1, 7, 3); ctx.restore();
     } else if (s_.kind === "spear") {   // his spear: a long shaft, the point leading
-      const ang = Math.atan2(s_.vy, s_.vx); ctx.save(); ctx.translate(x, s_.y); ctx.rotate(ang);
+      const ang = Math.atan2(s_.vy, s_.vx); if (drawThrownSpear(x + Math.cos(ang) * 30, s_.y + Math.sin(ang) * 30, ang, 88)) continue;   // (Glen's spear picture, 12-16)
+      ctx.save(); ctx.translate(x, s_.y); ctx.rotate(ang);
       ctx.strokeStyle = "#6b4a28"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-58, 0); ctx.lineTo(16, 0); ctx.stroke();
       ctx.fillStyle = "#a8aeb4"; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(14, -5); ctx.lineTo(14, 5); ctx.fill(); ctx.restore();
     } else { ctx.fillStyle = "#6e665c"; ctx.beginPath(); ctx.arc(x, s_.y, 6, 0, Math.PI * 2); ctx.fill(); }
