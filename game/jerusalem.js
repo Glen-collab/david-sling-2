@@ -375,7 +375,7 @@ function jrShaft(dt, d, free) {
 //  it was going, off its end and down onto the next, Donkey Kong's barrels; into the water at the bottom. A stone breaks one
 function jrRocks(dt, d, w) {
   const R = JR.CLIMB.ROCK, live = jr.throwers.filter(t => t.hp > 0);
-  for (const t of jr.throwers) { t.t += dt; t.flash = Math.max(0, t.flash - dt); if (t.throwT > 0) t.throwT -= dt; if (t.hp <= 0) t.gone += dt; }
+  for (const t of jr.throwers) { t.t += dt; t.flash = Math.max(0, t.flash - dt); if (t.cool > 0) t.cool -= dt; if (t.throwT > 0) t.throwT -= dt; if (t.hp <= 0) t.gone += dt; }
   // (Glen's clip, 12-06: jeb_throw) the next one winds up THROW_LEAD s before his rock leaves his hand
   if (live.length && !jr.windup && jr.rockT - dt <= JR.CLIMB.THROW_LEAD) { const t = jr.windup = live[jr.rockSide++ % live.length]; t.throwT = t.throwLen = SPR.jeb_throw ? SPR.jeb_throw.frames * SPR.jeb_throw.ms / 1000 : 0.5; }
   if (live.length && (jr.rockT -= dt) <= 0) {
@@ -416,7 +416,9 @@ function jrStoneHits(s) {
   for (const t of jr.throwers) {
     if (t.unseen) continue;
     if (t.hp <= 0 || Math.abs(s.x - t.x) > 26 || s.y > t.y || s.y < t.y - 130) continue;
-    t.hp--; t.flash = 0.3; stoneHit(s); sfx("lion_hit", t.x, 0.5, 1.4);
+    if (t.cool > 0) return true;   // (a sword stroke is a stone each frame: one stroke, one hit)
+    if (typeof p2Weak === "function" && p2Weak(s, t)) return true;
+    t.cool = s.sword ? 0.35 : 0; t.hp--; t.flash = 0.3; if (!s.sword) stoneHit(s); sfx("lion_hit", t.x, 0.5, 1.4);
     const left = jr.throwers.filter(q => q.hp > 0).length;
     toast(t.hp > 0 ? `Got him! (${JR.CLIMB.JEB_HP - t.hp} of ${JR.CLIMB.JEB_HP})` : left ? "He drops his rocks and runs! One more." : "They've run! Up and into the city.");
     return true;
@@ -492,6 +494,7 @@ function jrFoeHit(s) {
     const ground = f.kind === "gspear", sk = SCALE * JR.ZION.JEB_K;
     if (ground ? (Math.abs(s.x - f.x) > 28 * sk + 8 || s.y > f.y + 4 || s.y < f.y - 230 * sk) : (Math.abs(s.x - f.x) > 30 || s.y > (f.cut ?? f.y) - 20 || s.y < f.y - 110)) continue;
     if (f.cool > 0) return true;   // (one sword stroke, one hit)
+    if (typeof p2Weak === "function" && p2Weak(s, f)) return true;   // (the armor-bearer's little stones: player2.js)
     if (!ground && f.st !== "up") { if (!s.sword) stoneHit(s, 0.4); if (!jr.coverTold) { jr.coverTold = true; toast("He's down behind cover. Hit him as he rises!"); } return true; }
     f.hp -= s.charged ? 2 : 1; f.flash = 0.3; f.cool = 0.35; if (!s.sword) stoneHit(s); sfx("lion_hit", f.x, 0.5, 1.4);
     if (!ground) { f.st = "hide"; f.t = 0; f.wait = JR.ZION.HIDE[1]; }

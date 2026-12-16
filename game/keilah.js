@@ -459,6 +459,7 @@ function k4StoneHits(s) {
   if (r.id === "floors") for (const q of k4.raiders) {
     if (q.state === "hit" || q.state === "flee") continue;
     if (Math.abs(s.x - q.x) < K4.RAID.HIT && s.y < q.y + 4 && s.y > q.y - 230 * SCALE * K4.RAID.K) {
+      if (typeof p2Weak === "function" && p2Weak(s, q)) return true;   // (the armor-bearer's little stones: player2.js)
       if (q.carry) { q.carry = false; q.f.sacks = Math.min(K4.RAID.SACKS, q.f.sacks + 1); }   // (he drops it: back on the floor)
       q.state = "hit"; q.t = 0; q.dir = Math.sign(q.x - david.x) || 1; sfx("stone_hit", q.x, 0.4, 1.2);
       if (typeof stoneHit === "function") stoneHit(s, 0.6);

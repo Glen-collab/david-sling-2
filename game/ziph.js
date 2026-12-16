@@ -487,6 +487,7 @@ function z5StoneHits(s) {
   if (r.id === "hachilah") for (const l of z5.lookouts) {
     if (l.state === "down" || l.state === "lit") continue;
     if (Math.abs(s.x - l.x) < Z5.LOOK.HIT && s.y < l.y + 4 && s.y > l.y - 300 * SCALE * Z5.LOOK.K) {
+      if (typeof p2Weak === "function" && p2Weak(s, l)) return true;   // (the armor-bearer's little stones: player2.js)
       l.state = "down"; l.t = 0; l.dir = Math.sign(l.x - david.x) || 1; l.facing = l.dir; sfx("stone_hit", l.x, 0.4, 1.1);
       z5Tell("down", "The lookout runs off, unhurt. His fire stays dark.");
       if (!s.sword && typeof stoneHit === "function") stoneHit(s, 0.6);

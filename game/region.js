@@ -1669,6 +1669,7 @@ function philHit(b, s) {
   if (!(b.state === "wait" || b.state === "run" || b.state === "back" || b.state === "hold")) return false;
   if (!(Math.abs(s.x - b.x) < 30 && s.y > b.y - 125 && s.y < b.y + 4)) return false;
   if (b.cool > 0) return true;   // (one sword stroke, one hit)
+  if (typeof p2Weak === "function" && p2Weak(s, b)) return true;   // (the armor-bearer's little stones: player2.js)
   b.cool = s.sword ? 0.3 : 0.05; b.flash = 0.25;
   b.hp -= s.charged || s.power ? PHIL.HP : strDamage();
   if (typeof stoneHit === "function" && !s.sword) stoneHit(s);

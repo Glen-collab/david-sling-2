@@ -22,6 +22,8 @@ const P2 = {
   ACCEL: 2600, FRICTION: 2400,
   PUSH_T: 0.45,       // Benaiah leaning on a boulder this long moves it one tile
   ARROW_SPEED: 1150, JAVELIN_SPEED: 1000,
+  PEBBLE_SPEED: 820, PEBBLES: 3,   // (Glen 12-16) the armor-bearer's stones: how fast, how many he picks up at once
+  WEAK_EVERY: 4,      // his stones only sting the big ones (soldiers, jackals): one in this many counts as a hit
 };
 
 // Each character: body box (w, h, crouching h), speeds, jump, sprite sheets, and what B (act), Up+B (actUp) and X (act2) do.
@@ -33,7 +35,8 @@ const P2_CHARS = {
     climbA: "armorbearer_climb", ropeA: "armorbearer_rope",   // (Glen 11-07, from his videos: back view on ladders, side-on on ropes; 12-11: rock face and pull-over, one clip)
     crawlA: "armorbearer_crawl", talk: "armorbearer_talk",
     wallA: "armorbearer_wallclimb", swimA: "armorbearer_swim", treadA: "armorbearer_tread", ledgeA: "armorbearer_ledge",   // (Glen 12-11, his four videos)
-    act: { sheet: "armorbearer_pickup", time: 0.75, kind: "gather" },
+    act: { sheet: "armorbearer_pickup", time: 0.75, kind: "gather" },   // B with no stones: bends down, picks up P2.PEBBLES (and the olives)
+    throwA: { sheet: "armorbearer_walk", fr: [2, 5], time: 0.32, at: 0.45, kind: "pebble" },   // B with stones: throws one (stand-in frames till his throw clip)
   },
   jonathan: {
     name: "Jonathan", w: 30, h: 100, walk: 270, run: 440, jump: 1000,
@@ -49,7 +52,7 @@ const P2_CHARS = {
     idle: "abishai_idle", walkA: "abishai_walk", runA: "abishai_walk", jumpA: "abishai_jump", hit: "abishai_hit",   // (Glen 11-08: jump and hit from his still sheet)
     climbA: "abishai_climb", ropeA: "abishai_rope", wallA: "abishai_wallclimb", swimA: "abishai_swim", treadA: "abishai_tread", ledgeA: "abishai_ledge",   // (Glen 11-08, his videos: back view on ladders; the rope frames picked by hand)
     crawlA: "abishai_sneak", talk: "abishai_talk",
-    act: { sheet: "abishai_thrust", time: 0.6, from: 0.3, to: 0.65, kind: "melee", reach: [40, 135], y: [-80, -24] },
+    act: { sheet: "abishai_thrust", time: 0.5, from: 0.26, to: 0.62, kind: "melee", reach: [50, 170], y: [-80, -24], lunge: [0.18, 0.45, 46] },   // (Glen 12-16: a better thrust: quicker, farther, and he steps into it)
   },
   benaiah: {
     name: "Benaiah", w: 36, h: 118, lowH: 70, walk: 240, run: 380, jump: 900, crawl: 0, strong: true,
@@ -387,6 +390,7 @@ function p2Moves(C, dt) {
   if (!p2.act && !p2.low) {
     let m = null;
     if (pressed2("x") && C.act2) m = C.act2;
+    else if (pressed2("b") && C.throwA && p2.pebbles > 0) m = C.throwA;
     else if (pressed2("b")) m = held2("up") && C.actUp ? C.actUp : held2("down") && C.actDown ? C.actDown : Math.abs(p2.vx) > C.run * 0.7 && C.actRun ? C.actRun : C.act;
     if (m) { p2.act = { m, t: 0, done: false }; if (m.kind === "melee") sfx("sling_throw", p2.x, 0.4, m.heavy ? 0.6 : 0.9); }
   }
@@ -412,10 +416,32 @@ function p2Moves(C, dt) {
       p2.toldSpare = true; toast("We don't strike Saul's men. Hide from them instead.");
     }
   }
-  if (m.kind === "gather" && !a.done && u > 0.4) { a.done = true; p2Gather(C, 70); }
+  if (m.lunge && u > m.lunge[0] && u < m.lunge[1] && p2.onGround) {   // a step into the thrust (not through a wall)
+    const nx = p2.x + p2.facing * m.lunge[2] * dt / ((m.lunge[1] - m.lunge[0]) * m.time);
+    if (!isSolid(Math.floor((nx + p2.facing * C.w / 2) / T), Math.floor((p2.y - 30) / T))) p2.x = nx;
+  }
+  if (m.kind === "pebble" && !a.done && u >= m.at) {
+    a.done = true; p2.pebbles--;
+    const low = p2LowTarget(), ang = low ? -0.05 : -0.22;
+    stones.push({ x: p2.x + p2.facing * 24, y: p2.y - (low ? 30 : 52), vx: Math.cos(ang) * P2.PEBBLE_SPEED * p2.facing + p2.vx * 0.3, vy: Math.sin(ang) * P2.PEBBLE_SPEED,
+      life: 1.4, weak: true, small: true, grav: 0.8 });
+    sfx("sling_throw", p2.x, 0.3, 1.5);
+  }
+  if (m.kind === "gather" && !a.done && u > 0.4) { a.done = true; p2Gather(C, 70); if (C.throwA) { p2.pebbles = P2.PEBBLES; if (!p2.toldPebbles) { p2.toldPebbles = true; toast("Stones! B throws one. Good for snakes and scorpions."); } } }
   if (a.t >= m.time) p2.act = null;
 }
 
+// (Glen 12-16) the armor-bearer's stones: "minimal to everything else". A big target (a soldier, a jackal, the Rephaim)
+//  counts one in P2.WEAK_EVERY of them as a hit; the rest just sting. Snakes, scorpions, rats, bats, bugs and jars: as David's.
+function p2Weak(s, t) {
+  if (!s.weak) return false;
+  t.weakN = (t.weakN || 0) + 1;
+  if (t.weakN % P2.WEAK_EVERY === 0) return false;
+  s.life = 0; sfx("stone_hit", s.x, 0.25, 1.7);
+  for (let k = 0; k < 3; k++) bits.push({ x: s.x, y: s.y, vx: -Math.sign(s.vx || 1) * Math.random() * 160, vy: -Math.random() * 160, life: 0.35, color: "#a09888" });
+  if (!p2.toldWeak) { p2.toldWeak = true; toast("His little stones only sting the big ones. Best on snakes and scorpions."); }
+  return true;
+}
 function p2LowTarget() {
   const ahead = x => (x - p2.x) * p2.facing > 0 && Math.abs(x - p2.x) < 11 * T;
   for (const sn of snakes) if (!sn.gone && sn.kind !== "whip" && ahead(snakeMid(sn)) && Math.abs(sn.y - p2.y) < 40) return true;
@@ -464,7 +490,8 @@ function p2CaveLights() { return p2.on && P2C().lamp ? [[p2.x, p2.y - 50, P2C().
 function p2Sheet() {   // [sheet, frame]
   const C = P2C(), now = p2.t;
   if (p2.ladder) { const a = p2.ladder.rope && C.ropeA && SPR[C.ropeA] ? C.ropeA : C.climbA && SPR[C.climbA] ? C.climbA : C.walkA; return [a, Math.floor((p2.climbD || 0) / (a === C.ropeA ? 10 : a === C.climbA ? 14 : 26)) % SPR[a].frames]; }   // (on a ladder: his climb sheet, or stepping up it on his walk frames)
-  if (p2.act) { const m = p2.act.m, n = SPR[m.sheet].frames; return [m.sheet, Math.min(n - 1, Math.floor(p2.act.t / m.time * n))]; }
+  if (p2.act) { const m = p2.act.m, n = SPR[m.sheet].frames, u = Math.min(0.999, p2.act.t / m.time);
+    return [m.sheet, m.fr ? m.fr[0] + Math.floor(u * (m.fr[1] - m.fr[0] + 1)) : Math.min(n - 1, Math.floor(u * n))]; }
   if (p2.hitT > 0 && C.hit) { const n = SPR[C.hit].frames; return [C.hit, Math.min(n - 1, Math.floor((1 - p2.hitT / P2.HIT_T) * n))]; }
   if (p2.slideT > 0) return [C.slideA, p2.slideT > 0.45 ? 1 : p2.slideT > 0.12 ? 3 : 4];
   if (!p2.onGround) {
@@ -491,7 +518,9 @@ function drawP2(camX) {
   // a little "2" over his head, so a young player can find himself
   const C = P2C(), hx = p2.x - camX, hy = p2.y - (p2.low ? C.lowH : C.h) - 30;
   ctx.save(); ctx.fillStyle = "rgba(255,215,90,0.92)"; ctx.beginPath(); ctx.moveTo(hx - 9, hy); ctx.lineTo(hx + 9, hy); ctx.lineTo(hx, hy + 10); ctx.closePath(); ctx.fill();
-  ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#3a2a10"; ctx.fillText("2", hx, hy - 3); ctx.restore();
+  ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#3a2a10"; ctx.fillText("2", hx, hy - 3);
+  for (let k = 0; k < (p2.who === "armorbearer" ? p2.pebbles || 0 : 0); k++) { ctx.fillStyle = "#8d8577"; ctx.beginPath(); ctx.arc(hx + 16 + k * 9, hy - 8, 3.5, 0, 7); ctx.fill(); }   // his stones
+  ctx.restore();
 }
 // arrows and javelins in flight (drawStones skips them: s.p2)
 function drawP2Shots(camX) {

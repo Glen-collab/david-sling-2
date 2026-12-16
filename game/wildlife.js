@@ -224,6 +224,7 @@ function wildHit(b, s) {
     b.state = "flee"; b.t = 0; b.facing = s.x < b.x ? 1 : -1; if (typeof stoneHit === "function") stoneHit(s, 0.6);
     if (!wildTold.ibexGone) { wildTold.ibexGone = true; toast("The ibex bounds away!"); } return true; }
   if (W_.tough) { if (!wildTold.ibex) { wildTold.ibex = true; toast("The ibex is too tough for that. Jump over it!"); } if (typeof stoneHit === "function" && !s.sword) stoneHit(s, 0.3); b.cool = 0.3; return true; }
+  if (!W_.swarm && typeof p2Weak === "function" && p2Weak(s, b)) return true;   // (the armor-bearer's little stones: player2.js)
   b.cool = s.sword ? WILD_TUNE.HIT_COOL : 0.05; b.flash = WILD_TUNE.FLASH;
   b.hp -= s.charged || s.power ? 9 : 1;
   if (typeof stoneHit === "function" && !s.sword) stoneHit(s, 0.6);

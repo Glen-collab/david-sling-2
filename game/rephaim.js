@@ -250,6 +250,7 @@ function rphHit(s) {
   const c = rph.cap; if (!rphIn("grove") || !c || c.st === "flee") return false;
   if (Math.abs(s.x - c.x) > 34 || s.y > c.y + 4 || s.y < c.y - 140) return false;
   if (c.cool > 0) return true;   // (one sword stroke, one hit)
+  if (typeof p2Weak === "function" && p2Weak(s, c)) return true;   // (the armor-bearer's little stones: player2.js)
   c.cool = s.sword ? 0.35 : 0.05;
   if (!rphOpen(c) && Math.sign(s.vx || -c.dir) !== c.dir) {   // (on his shield; from behind it gets through)
     if (!s.sword) stoneHit(s, 0.4); sfx("stone_hit", c.x, 0.6, 1.6);

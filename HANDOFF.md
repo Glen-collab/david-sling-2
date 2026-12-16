@@ -65,7 +65,13 @@ Last updated 2026-11-03. Read START_HERE.md and DESIGN.md first.
   cut at frame 79), abishai_/benaiah_/asahel_ wallclimb, swim, tread, ledge. Glen's tread clips draw a line at the water's
   surface that keying cuts out of the body: the gap row is the waterline (P2M TREAD.WL), filled by blending the rows around it.
   The men's pull-ups are a step up onto a block (lower LIFT; LEDGE.FROM = frames he hangs before rising); their size lists
-  are in world2.js. Tests: tools/tests/p2swim.js (?room=river|pool&who=), p2wall.js (?wall=i&who=; it teaches the wall skill). Never costs David a heart:
+  are in world2.js. Tests: tools/tests/p2swim.js (?room=river|pool&who=), p2wall.js (?wall=i&who=; it teaches the wall skill).
+  (12-16) Fighting: every man's B hits what a sling stone hits (each world's foe code takes `s.sword` strokes). Abishai's
+  thrust is quicker and longer and steps in (act.lunge). The armor-bearer: B with no stones bends and picks up P2.PEBBLES
+  (and the olives), B with stones throws one (stand-in walk frames till Glen's throw clip; dots by his "2" show how many).
+  His stones are `s.weak`: snakes, scorpions, rats, bats, bugs and jars as David's; on big foes p2Weak() lets only one in
+  P2.WEAK_EVERY count (called in philHit, wildHit, jrFoeHit, jr throwers, rphHit, Keilah raiders, Carmel hunters, Ziph
+  lookouts). Test: tools/tests/p2fight.js (#9-15). Never costs David a heart:
   a fall, a cave door or getting far behind brings him back beside David; animals knock him back.
   - armor-bearer (0.7 size): crawls (Down) under rock one tile high, gathers olives (B bends down and reaches), lamp
     lights caves (`p2CaveLights`, caves.js)

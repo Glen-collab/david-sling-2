@@ -359,6 +359,7 @@ function c6StoneHits(s) {
     const H_ = C6.HUNT[h.kind];
     if (Math.abs(s.x - h.x) > H_.box || s.y < h.y - 110 || s.y > h.y + 6) continue;
     if (h.cool > 0 && h.state === "dazed") return true;
+    if (typeof p2Weak === "function" && p2Weak(s, h)) return true;   // (the armor-bearer's little stones: player2.js)
     h.hp--;
     if (typeof sfx === "function") sfx("stone_hit", h.x, 0.5, 0.9);
     if (h.state === "carry" && h.target) { Object.assign(h.target, { state: "stray", x: h.x, y: FOOT, hx: h.x, runT: 0 }); h.target = null; c6Tell("dropped", "It dropped the lamb!"); }
